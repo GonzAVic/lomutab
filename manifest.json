@@ -1,0 +1,9 @@
+{
+  "manifest_version": 3,
+  "name": "LomuTab",
+  "version": "0.1.0",
+  "description": "A modular new tab dashboard. Free, open source.",
+  "chrome_url_overrides": { "newtab": "src/newtab/index.html" },
+  "background": { "service_worker": "src/background/index.js", "type": "module" },
+  "permissions": ["storage", "geolocation", "bookmarks", "notifications"]
+}
