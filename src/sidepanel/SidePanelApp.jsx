@@ -1,7 +1,7 @@
 import React, { useState, useEffect, Suspense } from 'react'
 import { WIDGET_REGISTRY } from '../widgets/registry'
 import { useAppearance } from '../shared/useAppearance'
-import { TooltipProvider } from '../components/ui/tooltip'
+import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from '../components/ui/tooltip'
 import * as Icons from 'lucide-react'
 
 const SIDE_PANEL_WIDGETS = WIDGET_REGISTRY.filter((w) => w.sidePanelComponent)
@@ -59,25 +59,28 @@ export default function SidePanelApp() {
           <span className="text-sm font-semibold text-primary">LomuTab</span>
         </div>
 
-        {/* Widget selector */}
+        {/* Widget selector — icon-only with tooltips, scales to any number of widgets */}
         <div className="flex gap-1 border-b px-3 py-2 shrink-0">
           {SIDE_PANEL_WIDGETS.map((w) => {
             const Icon = Icons[w.icon] ?? Icons.LayoutGrid
             const isActive = w.id === activeId
             return (
-              <button
-                key={w.id}
-                onClick={() => setActiveId(w.id)}
-                title={w.name}
-                className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
-                  isActive
-                    ? 'bg-primary text-primary-foreground'
-                    : 'text-muted-foreground hover:bg-accent hover:text-foreground'
-                }`}
-              >
-                <Icon className="h-3.5 w-3.5" />
-                {w.name}
-              </button>
+              <Tooltip key={w.id}>
+                <TooltipTrigger asChild>
+                  <button
+                    onClick={() => setActiveId(w.id)}
+                    aria-label={w.name}
+                    className={`flex items-center justify-center rounded-lg p-2 transition-colors ${
+                      isActive
+                        ? 'bg-primary text-primary-foreground'
+                        : 'text-muted-foreground hover:bg-accent hover:text-foreground'
+                    }`}
+                  >
+                    <Icon className="h-4 w-4" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent side="bottom">{w.name}</TooltipContent>
+              </Tooltip>
             )
           })}
         </div>
