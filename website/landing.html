@@ -1,0 +1,1171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>LomuTab — Your new tab, your way.</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --indigo:        #6366f1;
+    --indigo-hover:  #4f46e5;
+    --indigo-soft:   #eef0ff;
+    --bg-light:      #f7f7f7;
+    --bg-dark:       #0a0a0f;
+    --card-light:    #ffffff;
+    --card-dark:     #111118;
+    --text-dark:     #0a0a0f;
+    --text-light:    #f9f9f9;
+    --text-muted:    #71717a;
+    --text-muted-dark: #71717a;
+    --line:          #e7e7ea;
+    --line-dark:     #1f1f28;
+
+    --max:           1200px;
+    --gutter:        clamp(20px, 4vw, 56px);
+    --radius-sm:     6px;
+    --radius:        12px;
+    --radius-lg:     20px;
+    --radius-xl:     28px;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background: var(--bg-light);
+    color: var(--text-dark);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "ss01", "cv11";
+    line-height: 1.5;
+  }
+
+  /* ============ NAV ============ */
+  .topnav {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(247,247,247,0.78);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topnav-inner {
+    max-width: var(--max);
+    margin: 0 auto;
+    padding: 14px var(--gutter);
+    display: flex;
+    align-items: center;
+    gap: 32px;
+  }
+  .brandmark {
+    display: flex; align-items: center; gap: 10px;
+    font-weight: 700; font-size: 15px; letter-spacing: -0.01em;
+    text-decoration: none; color: var(--text-dark);
+  }
+  .brandmark .glyph { width: 22px; height: 22px; }
+  .topnav nav {
+    display: flex; gap: 24px; margin-left: auto;
+    font-size: 13px; color: var(--text-muted);
+  }
+  .topnav nav a {
+    color: var(--text-muted); text-decoration: none;
+    transition: color 0.15s ease;
+  }
+  .topnav nav a:hover { color: var(--text-dark); }
+  .topnav .cta-mini {
+    background: var(--text-dark);
+    color: var(--text-light);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background 0.15s ease;
+  }
+  .topnav .cta-mini:hover { background: var(--indigo); }
+
+  /* ============ LAYOUT ============ */
+  main { display: block; }
+
+  .container {
+    max-width: var(--max);
+    margin: 0 auto;
+    padding-left: var(--gutter);
+    padding-right: var(--gutter);
+  }
+
+  section { padding: 120px 0; }
+  .section-pro { padding: 120px 0; }
+
+  .section-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--indigo);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .section-title {
+    font-size: clamp(36px, 5vw, 56px);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    margin: 0 0 20px;
+    text-wrap: balance;
+  }
+  .section-sub {
+    font-size: 18px;
+    color: var(--text-muted);
+    max-width: 56ch;
+    margin: 0;
+    text-wrap: pretty;
+  }
+
+  /* ============ HERO ============ */
+  .hero {
+    padding: 96px 0 80px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-inner {
+    text-align: center;
+    max-width: 880px;
+    margin: 0 auto;
+    padding-bottom: 88px;
+  }
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    background: var(--card-light);
+    border: 1px solid var(--line);
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+    margin-bottom: 32px;
+  }
+  .hero-eyebrow .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--indigo);
+    box-shadow: 0 0 0 4px rgba(99,102,241,0.18);
+  }
+  .hero-title {
+    font-size: clamp(56px, 8.5vw, 112px);
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    line-height: 0.95;
+    margin: 0 0 28px;
+    text-wrap: balance;
+  }
+  .hero-title em {
+    font-style: normal;
+    color: var(--indigo);
+    font-style: italic;
+    font-weight: 700;
+  }
+  .hero-sub {
+    font-size: clamp(17px, 1.6vw, 21px);
+    color: var(--text-muted);
+    max-width: 56ch;
+    margin: 0 auto 40px;
+    text-wrap: pretty;
+    line-height: 1.5;
+  }
+  .hero-ctas {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 22px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.15s ease;
+    border: 1px solid transparent;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .btn-primary {
+    background: var(--indigo);
+    color: white;
+    box-shadow: 0 1px 0 rgba(255,255,255,0.15) inset, 0 4px 12px rgba(99,102,241,0.25);
+  }
+  .btn-primary:hover {
+    background: var(--indigo-hover);
+    transform: translateY(-1px);
+  }
+  .btn-secondary {
+    background: var(--card-light);
+    color: var(--text-dark);
+    border-color: var(--line);
+  }
+  .btn-secondary:hover {
+    border-color: var(--text-muted);
+  }
+  .hero-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+    display: inline-flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .hero-meta .sep { opacity: 0.4; }
+
+  /* ============ HERO PRODUCT VISUAL ============ */
+  .product-frame {
+    max-width: 1100px;
+    margin: 0 auto;
+    border-radius: 20px 20px 0 0;
+    background: var(--card-light);
+    border: 1px solid var(--line);
+    border-bottom: none;
+    box-shadow: 0 24px 64px rgba(10,10,15,0.08), 0 4px 12px rgba(10,10,15,0.04);
+    overflow: hidden;
+  }
+  .browser-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    background: #f0f0f2;
+    border-bottom: 1px solid var(--line);
+  }
+  .browser-dots { display: flex; gap: 6px; }
+  .browser-dots span {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: #d4d4d8;
+  }
+  .browser-url {
+    flex: 1;
+    background: white;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    max-width: 360px;
+    margin: 0 auto;
+    text-align: center;
+  }
+  .dashboard {
+    padding: 28px;
+    background: var(--bg-light);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-auto-rows: 130px;
+    gap: 14px;
+  }
+  .dwidget {
+    background: var(--card-light);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    position: relative;
+  }
+  .dwidget .dw-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    color: var(--text-muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .dwidget .dw-value {
+    font-weight: 700;
+    font-size: 28px;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  .dwidget .dw-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  /* Dashboard layout */
+  .dw-clock { grid-column: span 2; grid-row: span 1; }
+  .dw-clock .dw-value { font-size: 56px; font-feature-settings: "tnum"; }
+  .dw-weather { grid-column: span 1; }
+  .dw-weather .icon {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+    box-shadow: 0 2px 8px rgba(251,191,36,0.3);
+  }
+  .dw-pomodoro { grid-column: span 1; }
+  .dw-pomodoro .pomo-circle {
+    width: 56px; height: 56px;
+    margin: 0 auto;
+  }
+  .dw-pomodoro { align-items: center; text-align: center; }
+  .dw-notes { grid-column: span 2; grid-row: span 2; }
+  .dw-notes .notes-line {
+    height: 8px; background: var(--line); border-radius: 4px; margin-bottom: 8px;
+  }
+  .dw-notes .notes-line.short { width: 70%; }
+  .dw-notes .notes-line.indigo { background: var(--indigo-soft); }
+  .dw-bookmarks { grid-column: span 2; }
+  .dw-bookmarks .bm-row {
+    display: flex; gap: 6px; margin-top: 8px;
+  }
+  .dw-bookmarks .bm-tile {
+    flex: 1;
+    background: var(--bg-light);
+    border-radius: 6px;
+    padding: 8px 6px;
+    text-align: center;
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+  .dw-bookmarks .bm-tile .fav {
+    width: 14px; height: 14px;
+    border-radius: 3px;
+    margin: 0 auto 4px;
+  }
+  .dw-calc { grid-column: span 2; }
+  .dw-calc .calc-display {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 22px;
+    font-weight: 600;
+    text-align: right;
+    color: var(--text-dark);
+  }
+  .dw-calc .calc-keys {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px;
+  }
+  .dw-calc .calc-keys span {
+    background: var(--bg-light);
+    border-radius: 4px;
+    height: 14px;
+  }
+  .dw-calc .calc-keys span.ind { background: var(--indigo); }
+  .dw-cal { grid-column: span 1; }
+  .dw-cal .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+    margin-top: 6px;
+  }
+  .dw-cal .cal-grid span {
+    aspect-ratio: 1;
+    background: var(--bg-light);
+    border-radius: 2px;
+  }
+  .dw-cal .cal-grid span.t { background: var(--indigo); }
+
+  /* ============ WIDGET LIST (Free / Pro shared) ============ */
+  .widgets-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: var(--card-light);
+  }
+  .widget-row {
+    display: grid;
+    grid-template-columns: 56px 200px 1fr auto;
+    gap: 24px;
+    align-items: center;
+    padding: 24px 28px;
+    border-bottom: 1px solid var(--line);
+    transition: background 0.15s ease;
+  }
+  .widget-row:last-child { border-bottom: none; }
+  .widget-row:hover { background: var(--bg-light); }
+  .widget-icon {
+    width: 56px; height: 56px;
+    border-radius: 12px;
+    display: grid; place-items: center;
+    background: var(--indigo-soft);
+    color: var(--indigo);
+    flex-shrink: 0;
+  }
+  .widget-icon svg { width: 24px; height: 24px; }
+  .widget-name {
+    font-weight: 600;
+    font-size: 17px;
+    letter-spacing: -0.01em;
+  }
+  .widget-name .meta {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+  .widget-desc {
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+  .widget-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    padding: 4px 10px;
+    border-radius: 100px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border: 1px solid var(--line);
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .widget-tag.free { color: var(--indigo); border-color: rgba(99,102,241,0.3); background: var(--indigo-soft); }
+  .widget-tag.pro  { color: white; background: var(--text-dark); border-color: var(--text-dark); }
+
+  /* ============ FREE / PRO ============ */
+  .section-header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 32px;
+    margin-bottom: 72px;
+  }
+  .section-header-actions { display: flex; gap: 8px; }
+
+  /* Pro section is dark */
+  .section-pro {
+    background: var(--bg-dark);
+    color: var(--text-light);
+  }
+  .section-pro .section-eyebrow { color: #a5b4fc; }
+  .section-pro .section-sub { color: rgba(249,249,249,0.6); }
+  .section-pro .widgets-list {
+    background: var(--card-dark);
+    border-color: var(--line-dark);
+  }
+  .section-pro .widget-row {
+    border-bottom-color: var(--line-dark);
+  }
+  .section-pro .widget-row:hover { background: rgba(255,255,255,0.02); }
+  .section-pro .widget-icon {
+    background: rgba(99,102,241,0.15);
+    color: #a5b4fc;
+  }
+  .section-pro .widget-name { color: var(--text-light); }
+  .section-pro .widget-name .meta { color: rgba(249,249,249,0.45); }
+  .section-pro .widget-desc { color: rgba(249,249,249,0.55); }
+  .section-pro .widget-tag {
+    border-color: rgba(255,255,255,0.12);
+    color: rgba(249,249,249,0.6);
+  }
+  .section-pro .widget-tag.pro {
+    color: var(--bg-dark);
+    background: var(--text-light);
+    border-color: var(--text-light);
+  }
+  .section-pro .pro-cta {
+    margin-top: 56px;
+    padding: 28px 32px;
+    background: var(--card-dark);
+    border: 1px solid var(--line-dark);
+    border-radius: var(--radius-lg);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .section-pro .pro-cta .pc-text {
+    font-size: 17px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+  .section-pro .pro-cta .pc-sub {
+    font-size: 13px;
+    color: rgba(249,249,249,0.5);
+    margin-top: 4px;
+  }
+  .section-pro .btn-primary { background: var(--indigo); }
+  .section-pro .btn-secondary {
+    background: transparent;
+    color: var(--text-light);
+    border-color: var(--line-dark);
+  }
+
+  /* ============ HOW IT WORKS ============ */
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  .step {
+    background: var(--card-light);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 32px;
+    position: relative;
+    transition: all 0.2s ease;
+  }
+  .step:hover {
+    border-color: rgba(99,102,241,0.3);
+    transform: translateY(-2px);
+  }
+  .step .step-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--indigo);
+    margin-bottom: 28px;
+    letter-spacing: 0.06em;
+  }
+  .step .step-visual {
+    height: 120px;
+    background: var(--bg-light);
+    border-radius: var(--radius);
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+  }
+  .step .step-name {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0 0 8px;
+  }
+  .step .step-desc {
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.5;
+    margin: 0;
+  }
+  /* Step illustrations using CSS only */
+  .si-install {
+    width: 64px; height: 64px;
+    background: var(--indigo);
+    border-radius: 14px;
+    display: grid; place-items: center;
+    box-shadow: 0 8px 24px rgba(99,102,241,0.3);
+  }
+  .si-install svg { width: 28px; height: 28px; color: white; }
+  .si-add {
+    display: grid;
+    grid-template-columns: repeat(3, 32px);
+    grid-template-rows: repeat(2, 32px);
+    gap: 6px;
+  }
+  .si-add span {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+  }
+  .si-add span.active {
+    background: var(--indigo-soft);
+    border-color: var(--indigo);
+    border-style: dashed;
+  }
+  .si-customize {
+    width: 80px; height: 56px;
+    border: 2px dashed var(--indigo);
+    border-radius: 8px;
+    background: var(--indigo-soft);
+    position: relative;
+  }
+  .si-customize::after {
+    content: "";
+    position: absolute;
+    bottom: -6px; right: -6px;
+    width: 12px; height: 12px;
+    background: var(--indigo);
+    border: 2px solid white;
+    border-radius: 50%;
+  }
+
+  /* ============ PHILOSOPHY ============ */
+  .philosophy-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0;
+    border-top: 1px solid var(--line);
+  }
+  .phil-item {
+    padding: 40px 0;
+    border-bottom: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+  .phil-item:nth-child(odd) { padding-right: 40px; border-right: 1px solid var(--line); }
+  .phil-item:nth-child(even) { padding-left: 40px; }
+  .phil-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    background: var(--indigo-soft);
+    color: var(--indigo);
+    display: grid; place-items: center;
+    flex-shrink: 0;
+  }
+  .phil-icon svg { width: 20px; height: 20px; }
+  .phil-name {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    margin: 0 0 6px;
+  }
+  .phil-desc {
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.5;
+    margin: 0;
+    text-wrap: pretty;
+  }
+
+  /* ============ FINAL CTA ============ */
+  .final-cta {
+    background: var(--bg-dark);
+    color: var(--text-light);
+    text-align: center;
+    padding: 120px 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .final-cta::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 100%, rgba(99,102,241,0.2) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .final-cta-inner { position: relative; z-index: 1; max-width: 760px; margin: 0 auto; }
+  .final-cta h2 {
+    font-size: clamp(40px, 6vw, 72px);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 0.98;
+    margin: 0 0 24px;
+    text-wrap: balance;
+  }
+  .final-cta h2 em {
+    font-style: italic;
+    font-weight: 700;
+    color: #a5b4fc;
+  }
+  .final-cta p {
+    font-size: 18px;
+    color: rgba(249,249,249,0.6);
+    margin: 0 0 40px;
+  }
+
+  /* ============ FOOTER ============ */
+  footer {
+    background: var(--bg-dark);
+    color: rgba(249,249,249,0.6);
+    padding: 48px var(--gutter);
+    border-top: 1px solid var(--line-dark);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.02em;
+  }
+  footer .foot-inner {
+    max-width: var(--max);
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  footer a { color: var(--text-light); text-decoration: none; }
+  footer a:hover { color: var(--indigo); }
+  footer .heart { color: var(--indigo); }
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width: 900px) {
+    section { padding: 80px 0; }
+    .section-pro { padding: 80px 0; }
+    .final-cta { padding: 80px 0; }
+    .hero { padding: 56px 0 64px; }
+    .hero-inner { padding-bottom: 64px; }
+    .section-header { margin-bottom: 48px; }
+    .widget-row {
+      grid-template-columns: 48px 1fr auto;
+      gap: 16px;
+      padding: 20px;
+    }
+    .widget-row .widget-desc { grid-column: 2 / -1; }
+    .widget-row .widget-name { grid-column: 2 / -1; }
+    .widget-row .widget-tag { grid-column: 2 / -1; justify-self: start; }
+    .steps { grid-template-columns: 1fr; }
+    .philosophy-grid { grid-template-columns: 1fr; }
+    .phil-item:nth-child(odd) { padding-right: 0; border-right: none; }
+    .phil-item:nth-child(even) { padding-left: 0; }
+    .dashboard { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 110px; }
+    .dw-clock, .dw-notes, .dw-bookmarks, .dw-calc { grid-column: span 2; }
+    .dw-weather, .dw-pomodoro, .dw-cal { grid-column: span 1; }
+    .section-header { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- ============ NAV ============ -->
+  <header class="topnav">
+    <div class="topnav-inner">
+      <a href="#" class="brandmark">
+        <svg class="glyph" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="0" y="0" width="100" height="100" rx="22" fill="#6366f1"/>
+          <rect x="22" y="22" width="22" height="22" rx="6" fill="#ffffff" opacity="0.95"/>
+          <rect x="56" y="22" width="22" height="22" rx="6" fill="#ffffff" opacity="0.7"/>
+          <rect x="22" y="56" width="22" height="22" rx="6" fill="#ffffff" opacity="0.55"/>
+          <rect x="56" y="56" width="22" height="22" rx="6" fill="#ffffff" opacity="0.85"/>
+        </svg>
+        LomuTab
+      </a>
+      <nav>
+        <a href="#widgets">Widgets</a>
+        <a href="#pro">Pro</a>
+        <a href="#how">How it works</a>
+        <a href="#philosophy">Philosophy</a>
+      </nav>
+      <a href="#" class="cta-mini">Add to Chrome</a>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ============ HERO ============ -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-inner">
+          <div class="hero-eyebrow">
+            <span class="dot"></span>
+            <span>Free, open source &amp; no account required</span>
+          </div>
+          <h1 class="hero-title">
+            Your new tab,<br/>
+            <em>your way.</em>
+          </h1>
+          <p class="hero-sub">
+            A modular dashboard that replaces your new tab with the tools you actually use.
+            Drag it, resize it, make it yours.
+          </p>
+          <div class="hero-ctas">
+            <a href="#" class="btn btn-primary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/>
+                <circle cx="12" cy="12" r="4"/>
+                <line x1="21.17" y1="8" x2="12" y2="8"/>
+                <line x1="3.95" y1="6.06" x2="8.54" y2="14"/>
+                <line x1="10.88" y1="21.94" x2="15.46" y2="14"/>
+              </svg>
+              Add to Chrome — it's free
+            </a>
+            <a href="#widgets" class="btn btn-secondary">
+              See all widgets
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <polyline points="19 12 12 19 5 12"/>
+              </svg>
+            </a>
+          </div>
+          <div class="hero-meta">
+            <span>v1.0.4</span>
+            <span class="sep">·</span>
+            <span>Loads in &lt; 500ms</span>
+            <span class="sep">·</span>
+            <span>No tracking</span>
+          </div>
+        </div>
+
+        <!-- Product preview -->
+        <div class="product-frame">
+          <div class="browser-bar">
+            <div class="browser-dots"><span></span><span></span><span></span></div>
+            <div class="browser-url">chrome://newtab</div>
+            <div style="width: 40px;"></div>
+          </div>
+          <div class="dashboard">
+            <!-- Clock -->
+            <div class="dwidget dw-clock">
+              <div class="dw-label">Clock · local</div>
+              <div class="dw-value">14:32</div>
+              <div class="dw-sub">Tuesday, May 5</div>
+            </div>
+            <!-- Weather -->
+            <div class="dwidget dw-weather">
+              <div class="dw-label">Weather</div>
+              <div class="icon"></div>
+              <div>
+                <div class="dw-value" style="font-size: 22px;">22°</div>
+                <div class="dw-sub">Madrid</div>
+              </div>
+            </div>
+            <!-- Pomodoro -->
+            <div class="dwidget dw-pomodoro">
+              <div class="dw-label">Pomodoro</div>
+              <svg class="pomo-circle" viewBox="0 0 60 60">
+                <circle cx="30" cy="30" r="26" fill="none" stroke="#eef0ff" stroke-width="4"/>
+                <circle cx="30" cy="30" r="26" fill="none" stroke="#6366f1" stroke-width="4" stroke-linecap="round" stroke-dasharray="163" stroke-dashoffset="40" transform="rotate(-90 30 30)"/>
+                <text x="30" y="34" text-anchor="middle" fill="#0a0a0f" font-size="13" font-weight="700" font-family="Inter">18:42</text>
+              </svg>
+              <div class="dw-sub">Focus · 3/4</div>
+            </div>
+            <!-- Notes -->
+            <div class="dwidget dw-notes">
+              <div class="dw-label" style="margin-bottom: 12px;">Notes</div>
+              <div style="flex: 1;">
+                <div class="notes-line indigo" style="width: 40%;"></div>
+                <div class="notes-line"></div>
+                <div class="notes-line"></div>
+                <div class="notes-line short"></div>
+                <div class="notes-line" style="margin-top: 14px;"></div>
+                <div class="notes-line short"></div>
+              </div>
+              <div class="dw-sub">Saved · 2m ago</div>
+            </div>
+            <!-- Bookmarks -->
+            <div class="dwidget dw-bookmarks">
+              <div class="dw-label">Bookmarks</div>
+              <div class="bm-row">
+                <div class="bm-tile"><div class="fav" style="background: #ef4444;"></div>GitHub</div>
+                <div class="bm-tile"><div class="fav" style="background: #10b981;"></div>Linear</div>
+                <div class="bm-tile"><div class="fav" style="background: #6366f1;"></div>Figma</div>
+                <div class="bm-tile"><div class="fav" style="background: #f59e0b;"></div>Mail</div>
+              </div>
+            </div>
+            <!-- Calculator -->
+            <div class="dwidget dw-calc">
+              <div class="dw-label">Calculator</div>
+              <div class="calc-display">128 × 4 = 512</div>
+              <div class="calc-keys">
+                <span></span><span></span><span></span><span class="ind"></span>
+                <span></span><span></span><span></span><span class="ind"></span>
+              </div>
+            </div>
+            <!-- Calendar -->
+            <div class="dwidget dw-cal">
+              <div class="dw-label">May</div>
+              <div class="cal-grid">
+                <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                <span></span><span></span><span></span><span></span><span class="t"></span><span></span><span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FREE WIDGETS ============ -->
+    <section id="widgets" class="container">
+      <div class="section-header">
+        <div>
+          <div class="section-eyebrow">— Free forever</div>
+          <h2 class="section-title">Everything you need,<br/>no credit card required.</h2>
+        </div>
+        <p class="section-sub">
+          Seven widgets in the box. Add as many copies as you want — two clocks for two timezones,
+          three notes for three projects, your call.
+        </p>
+      </div>
+
+      <div class="widgets-list">
+        <!-- Clock -->
+        <div class="widget-row">
+          <div class="widget-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+          </div>
+          <div class="widget-name">Clock<span class="meta">Live time</span></div>
+          <div class="widget-desc">Live time with timezone support and 12h / 24h format.</div>
+          <span class="widget-tag free">Free</span>
+        </div>
+        <!-- World Clock -->
+        <div class="widget-row">
+          <div class="widget-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18z"/></svg>
+          </div>
+          <div class="widget-name">World Clock<span class="meta">Multi-timezone</span></div>
+          <div class="widget-desc">Multiple timezones at a glance, with day-offset indicators when it's already tomorrow somewhere.</div>
+          <span class="widget-tag free">Free</span>
+        </div>
+        <!-- Calendar -->
+        <div class="widget-row">
+          <div class="widget-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="16" y1="3" x2="16" y2="7"/></svg>
+          </div>
+          <div class="widget-name">Calendar<span class="meta">Monthly view</span></div>
+          <div class="widget-desc">Monthly view with today highlighted and your week-start preference.</div>
+          <span class="widget-tag free">Free</span>
+        </div>
+        <!-- Bookmarks -->
+        <div class="widget-row">
+          <div class="widget-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          </div>
+          <div class="widget-name">Bookmarks<span class="meta">With favicons</span></div>
+          <div class="widget-desc">Quick access to your bookmarks and folders, rendered with their real favicons.</div>
+          <span class="widget-tag free">Free</span>
+        </div>
+        <!-- Notes -->
+        <div class="widget-row">
+          <div class="widget-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          </div>
+          <div class="widget-name">Notes<span class="meta">Plain text</span></div>
+          <div class="widget-desc">Write and save notes instantly — always there when you open a tab.</div>
+          <span class="widget-tag free">Free</span>
+        </div>
+        <!-- Calculator -->
+        <div class="widget-row">
+          <div class="widget-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="14" x2="8" y2="14"/><line x1="12" y1="14" x2="12" y2="14"/><line x1="16" y1="14" x2="16" y2="14"/><line x1="8" y1="18" x2="8" y2="18"/><line x1="12" y1="18" x2="12" y2="18"/><line x1="16" y1="18" x2="16" y2="18"/></svg>
+          </div>
+          <div class="widget-name">Calculator<span class="meta">+ unit converter</span></div>
+          <div class="widget-desc">Full calculator and unit converter — length, weight, temperature, all built in.</div>
+          <span class="widget-tag free">Free</span>
+        </div>
+        <!-- Pomodoro -->
+        <div class="widget-row">
+          <div class="widget-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><polyline points="12 9 12 13 15 15"/><line x1="9" y1="2" x2="15" y2="2"/></svg>
+          </div>
+          <div class="widget-name">Pomodoro<span class="meta">25 / 5</span></div>
+          <div class="widget-desc">25/5 focus timer with circular progress and daily session tracking.</div>
+          <span class="widget-tag free">Free</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PRO ============ -->
+    <section id="pro" class="section-pro">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <div class="section-eyebrow">— Pro</div>
+            <h2 class="section-title">Go further<br/>with Pro.</h2>
+          </div>
+          <p class="section-sub">
+            For power users who want more out of every new tab.
+            One purchase, all current and future Pro widgets.
+          </p>
+        </div>
+
+        <div class="widgets-list">
+          <!-- Weather -->
+          <div class="widget-row">
+            <div class="widget-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 18a4 4 0 0 0 .9-7.9 6 6 0 0 0-11.6-1.4A5 5 0 0 0 7 18z"/></svg>
+            </div>
+            <div class="widget-name">Weather<span class="meta">Live · 10 min refresh</span></div>
+            <div class="widget-desc">Current weather for any city — temperature, humidity, wind. Updates every 10 minutes.</div>
+            <span class="widget-tag pro">Pro</span>
+          </div>
+          <!-- Color Tools -->
+          <div class="widget-row">
+            <div class="widget-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="8" cy="9" r="1.2"/><circle cx="15" cy="8" r="1.2"/><circle cx="17" cy="13" r="1.2"/><path d="M12 21a3 3 0 0 0 0-6c-1.5 0-2 1-3 1s-2-.5-2-2a3 3 0 0 1 3-3"/></svg>
+            </div>
+            <div class="widget-name">Color Tools<span class="meta">HEX / RGB / HSL</span></div>
+            <div class="widget-desc">HEX, RGB and HSL converter with a saved palette and one-click copy.</div>
+            <span class="widget-tag pro">Pro</span>
+          </div>
+          <!-- Notes Pro -->
+          <div class="widget-row">
+            <div class="widget-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+            </div>
+            <div class="widget-name">Notes Pro<span class="meta">Rich text · autosave</span></div>
+            <div class="widget-desc">Rich text editor with bold, italic, headings, lists and code blocks. Auto-saves as you type.</div>
+            <span class="widget-tag pro">Pro</span>
+          </div>
+          <!-- More coming -->
+          <div class="widget-row">
+            <div class="widget-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            </div>
+            <div class="widget-name">More coming<span class="meta">RSS · Calendar · Habits</span></div>
+            <div class="widget-desc">RSS feeds, Google Calendar integration, habit tracker and more — all included in Pro.</div>
+            <span class="widget-tag pro">Soon</span>
+          </div>
+        </div>
+
+        <div class="pro-cta">
+          <div>
+            <div class="pc-text">Get Pro — coming soon</div>
+            <div class="pc-sub">Drop your email and we'll let you know when it ships.</div>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <a href="#" class="btn btn-secondary">Notify me</a>
+            <a href="#" class="btn btn-primary">Get Pro</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ HOW IT WORKS ============ -->
+    <section id="how" class="container">
+      <div class="section-header">
+        <div>
+          <div class="section-eyebrow">— How it works</div>
+          <h2 class="section-title">Simple by design.</h2>
+        </div>
+        <p class="section-sub">
+          Three steps. No setup wizard, no onboarding screens, no account.
+          Open a new tab and you're already there.
+        </p>
+      </div>
+
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">— 01</div>
+          <div class="step-visual">
+            <div class="si-install">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            </div>
+          </div>
+          <h3 class="step-name">Install</h3>
+          <p class="step-desc">Add LomuTab to Chrome in one click. No account, no email, no setup.</p>
+        </div>
+
+        <div class="step">
+          <div class="step-num">— 02</div>
+          <div class="step-visual">
+            <div class="si-add">
+              <span></span><span></span><span class="active"></span>
+              <span></span><span></span><span></span>
+            </div>
+          </div>
+          <h3 class="step-name">Add widgets</h3>
+          <p class="step-desc">Pick from the widget library and drop them onto your grid. Add as many copies as you want.</p>
+        </div>
+
+        <div class="step">
+          <div class="step-num">— 03</div>
+          <div class="step-visual">
+            <div class="si-customize"></div>
+          </div>
+          <h3 class="step-name">Make it yours</h3>
+          <p class="step-desc">Drag, resize and configure each widget exactly how you want it. Save layouts, switch themes.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PHILOSOPHY ============ -->
+    <section id="philosophy" class="container">
+      <div class="section-header">
+        <div>
+          <div class="section-eyebrow">— Philosophy</div>
+          <h2 class="section-title">Built different.</h2>
+        </div>
+        <p class="section-sub">
+          The defaults we picked. The things we don't do.
+          The reasons we built this in the first place.
+        </p>
+      </div>
+
+      <div class="philosophy-grid">
+        <div class="phil-item">
+          <div class="phil-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6z"/></svg>
+          </div>
+          <div>
+            <h3 class="phil-name">No account required</h3>
+            <p class="phil-desc">Everything saves locally in your browser. Open it anywhere, take it nowhere — your data stays on your machine.</p>
+          </div>
+        </div>
+
+        <div class="phil-item">
+          <div class="phil-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="4.5" y1="4.5" x2="19.5" y2="19.5"/></svg>
+          </div>
+          <div>
+            <h3 class="phil-name">No tracking, no ads</h3>
+            <p class="phil-desc">Your data never leaves your device. We don't have a server to send it to, and we'd like to keep it that way.</p>
+          </div>
+        </div>
+
+        <div class="phil-item">
+          <div class="phil-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M21 13a9 9 0 0 1-9 9 9 9 0 0 1-9-9 9 9 0 0 1 9-9c0 5 4 9 9 9z"/></svg>
+          </div>
+          <div>
+            <h3 class="phil-name">Light &amp; dark mode</h3>
+            <p class="phil-desc">Follows your system theme automatically, or set it manually. Both modes are designed, not auto-inverted.</p>
+          </div>
+        </div>
+
+        <div class="phil-item">
+          <div class="phil-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>
+          </div>
+          <div>
+            <h3 class="phil-name">Multiple instances</h3>
+            <p class="phil-desc">Two clocks for two timezones. Three notes for three projects. As many copies of any widget as you need.</p>
+          </div>
+        </div>
+
+        <div class="phil-item">
+          <div class="phil-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          </div>
+          <div>
+            <h3 class="phil-name">Fast</h3>
+            <p class="phil-desc">Loads in under 500ms. Lazy-loads only the widgets you actually use — no bloat from things you don't.</p>
+          </div>
+        </div>
+
+        <div class="phil-item">
+          <div class="phil-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          </div>
+          <div>
+            <h3 class="phil-name">Open source</h3>
+            <p class="phil-desc">Read the code. Fork it. Send a PR. The whole thing is on GitHub — contribute or adapt it to your taste.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FINAL CTA ============ -->
+    <section class="final-cta">
+      <div class="container">
+        <div class="final-cta-inner">
+          <h2>Open a new tab.<br/><em>Make it yours.</em></h2>
+          <p>Free, forever. One click. No account.</p>
+          <a href="#" class="btn btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/>
+              <circle cx="12" cy="12" r="4"/>
+              <line x1="21.17" y1="8" x2="12" y2="8"/>
+              <line x1="3.95" y1="6.06" x2="8.54" y2="14"/>
+              <line x1="10.88" y1="21.94" x2="15.46" y2="14"/>
+            </svg>
+            Add to Chrome — it's free
+          </a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer>
+    <div class="foot-inner">
+      <span>LomuTab — Free &amp; open source · Built with <span class="heart">♥</span> using React + shadcn/ui</span>
+      <span><a href="#">github.com/lomutab</a>  ·  <a href="#">privacy</a>  ·  <a href="#">contact</a></span>
+    </div>
+  </footer>
+
+</body>
+</html>

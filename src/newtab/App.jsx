@@ -6,6 +6,7 @@ import { useLayout } from './useLayout'
 import { useAppearance } from '@/shared/useAppearance'
 import GridLayout from './GridLayout'
 import WidgetPicker from './WidgetPicker'
+import StatusBar from './StatusBar'
 
 const MODES = [
   { value: 'light', icon: Sun, label: 'Light' },
@@ -93,12 +94,7 @@ export default function App() {
           onAdd={addWidget}
         />
 
-        {/* Footer */}
-        <footer className="fixed bottom-2 left-1/2 -translate-x-1/2">
-          <p className="text-[10px] text-muted-foreground/40 select-none">
-            LomuTab — free & open source
-          </p>
-        </footer>
+        <StatusBar />
       </div>
     </TooltipProvider>
   )
