@@ -11,14 +11,14 @@ function useCurrentTab() {
 
   useEffect(() => {
     chrome.tabs.query({ active: true, currentWindow: true }, ([t]) => {
-      if (t) setTab({ url: t.url, title: t.title, favIconUrl: t.favIconUrl })
+      if (t) setTab({ id: t.id, url: t.url, title: t.title, favIconUrl: t.favIconUrl })
     })
 
     const listener = (tabId, changeInfo, t) => {
       if (changeInfo.status === 'complete') {
         chrome.tabs.query({ active: true, currentWindow: true }, ([active]) => {
           if (active?.id === tabId) {
-            setTab({ url: active.url, title: active.title, favIconUrl: active.favIconUrl })
+            setTab({ id: active.id, url: active.url, title: active.title, favIconUrl: active.favIconUrl })
           }
         })
       }
@@ -26,7 +26,7 @@ function useCurrentTab() {
     chrome.tabs.onUpdated.addListener(listener)
     chrome.tabs.onActivated.addListener(() => {
       chrome.tabs.query({ active: true, currentWindow: true }, ([active]) => {
-        if (active) setTab({ url: active.url, title: active.title, favIconUrl: active.favIconUrl })
+        if (active) setTab({ id: active.id, url: active.url, title: active.title, favIconUrl: active.favIconUrl })
       })
     })
     return () => chrome.tabs.onUpdated.removeListener(listener)
