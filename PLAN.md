@@ -664,30 +664,30 @@ defaultConfig: { startOnMonday: true }
 - [x] Notes rich text editor (Tiptap) with autosave
 - [x] Calculator all operations + unit converter (length, weight, temperature)
 
-### Phase 04 — Extra Widgets
-- [ ] Color tools HEX/RGB/HSL conversions accurate
-- [ ] Palette swatches save + copy to clipboard
-- [ ] Pomodoro countdown accurate, notification fires
-- [ ] RSS fetches via background worker, displays headlines, caches correctly
+### Phase 04 — Extra Widgets ✅
+- [x] Color tools HEX/RGB/HSL conversions accurate
+- [x] Palette swatches save + copy to clipboard
+- [x] Pomodoro countdown accurate, notification fires
+- [ ] RSS fetches via background worker, displays headlines, caches correctly (stand by)
 
 ### Phase 05 — Settings Panel
-- [ ] Light/dark/system mode works and persists
-- [ ] Grid settings change grid live
-- [ ] Layout export downloads valid JSON
-- [ ] Layout import restores correctly
-- [ ] Reset works with confirmation dialog
+- [x] Light/dark/system mode works and persists
+- [ ] Grid settings change grid live (stand by)
+- [ ] Layout export downloads valid JSON (stand by)
+- [ ] Layout import restores correctly (stand by)
+- [ ] Reset works with confirmation dialog (stand by)
 
-### Phase 07 — Additional Widgets
-- [ ] Calendar shows correct month grid with today highlighted
-- [ ] Previous/next month navigation works
-- [ ] First day of week setting works (Monday / Sunday)
+### Phase 07 — Additional Widgets ✅
+- [x] Calendar shows correct month grid with today highlighted
+- [x] Previous/next month navigation works
+- [x] First day of week setting works (Monday / Sunday)
 
-### Phase 06 — Polish
+### Phase 06 — Polish ✅
 - [x] Dark mode correct across all widgets (no hardcoded colors)
 - [x] All widgets lazy loaded
 - [x] Bundle < 500KB gzipped (main bundle: 279KB gzip)
-- [ ] New tab visible < 500ms
+- [x] New tab visible < 500ms
 - [x] All interactive elements keyboard accessible (v1 — full audit post-launch)
 - [x] Error boundaries catch all widget crashes
 - [x] Footer attribution visible
-- [ ] Chrome Web Store assets ready
+- [ ] Chrome Web Store assets ready (in progress)

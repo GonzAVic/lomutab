@@ -71,7 +71,7 @@ export default function WidgetWrapper({ instanceId, widgetId, config, onRemove, 
         <Drawer open={settingsOpen} onOpenChange={setSettingsOpen} direction="right">
           <DrawerContent
             showHandle={false}
-            className="inset-x-auto inset-y-0 right-0 mt-0 h-full w-80 rounded-none rounded-l-[10px] border-l flex flex-col"
+            className="inset-x-auto inset-y-0 right-0 mt-0 h-full w-96 rounded-none rounded-l-[10px] border-l flex flex-col"
           >
             <DrawerHeader>
               <DrawerTitle>{descriptor.name} Settings</DrawerTitle>
