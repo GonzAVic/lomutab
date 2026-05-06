@@ -583,6 +583,35 @@ shadcn/ui CSS variables handle most of it automatically. Watch for:
 
 ---
 
+### Phase 07 — Additional Widgets
+
+#### Calendar
+- Month grid view with day-of-week headers (Mo Tu We Th Fr Sa Su)
+- Highlight today's date with primary color
+- Navigate previous/next month with arrow buttons
+- Show current month + year in the header
+- No external library — built with native `Date` JS
+- No events system in v1 — purely visual calendar
+- Settings: first day of week (Monday / Sunday)
+
+**Files:**
+```
+src/widgets/calendar/
+├── index.js
+├── CalendarWidget.jsx
+└── CalendarSettings.jsx
+```
+
+**Descriptor:**
+```js
+defaultSize: { w: 2, h: 3 }
+minSize:     { w: 2, h: 3 }
+maxSize:     { w: 4, h: 4 }
+defaultConfig: { startOnMonday: true }
+```
+
+---
+
 ## 6. Decisions Log
 
 | Date | Decision | Why |
@@ -643,18 +672,22 @@ shadcn/ui CSS variables handle most of it automatically. Watch for:
 
 ### Phase 05 — Settings Panel
 - [ ] Light/dark/system mode works and persists
-- [ ] Background color applies immediately
 - [ ] Grid settings change grid live
 - [ ] Layout export downloads valid JSON
 - [ ] Layout import restores correctly
 - [ ] Reset works with confirmation dialog
 
+### Phase 07 — Additional Widgets
+- [ ] Calendar shows correct month grid with today highlighted
+- [ ] Previous/next month navigation works
+- [ ] First day of week setting works (Monday / Sunday)
+
 ### Phase 06 — Polish
-- [ ] Dark mode correct across all widgets (no hardcoded colors)
-- [ ] All widgets lazy loaded
-- [ ] Bundle < 500KB gzipped
+- [x] Dark mode correct across all widgets (no hardcoded colors)
+- [x] All widgets lazy loaded
+- [x] Bundle < 500KB gzipped (main bundle: 279KB gzip)
 - [ ] New tab visible < 500ms
-- [ ] All interactive elements keyboard accessible
-- [ ] Error boundaries catch all widget crashes
-- [ ] Footer attribution visible
+- [x] All interactive elements keyboard accessible (v1 — full audit post-launch)
+- [x] Error boundaries catch all widget crashes
+- [x] Footer attribution visible
 - [ ] Chrome Web Store assets ready

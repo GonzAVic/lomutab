@@ -77,7 +77,9 @@ export default function WidgetWrapper({ instanceId, widgetId, config, onRemove, 
               <DrawerTitle>{descriptor.name} Settings</DrawerTitle>
             </DrawerHeader>
             <div className="flex-1 overflow-y-auto p-4 pb-8">
-              <descriptor.settingsComponent config={draftConfig} onChange={setDraftConfig} />
+              <React.Suspense fallback={<div className="text-sm text-muted-foreground">Loading…</div>}>
+                <descriptor.settingsComponent config={draftConfig} onChange={setDraftConfig} instanceId={instanceId} />
+              </React.Suspense>
             </div>
             <div className="flex justify-end gap-2 border-t p-4">
               <Button variant="outline" onClick={() => setSettingsOpen(false)}>Cancel</Button>

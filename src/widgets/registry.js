@@ -1,13 +1,151 @@
-import clockDescriptor from './clock'
-import worldClockDescriptor from './world-clock'
-import calculatorDescriptor from './calculator'
-import bookmarksDescriptor from './bookmarks'
-import notesDescriptor from './notes'
-import weatherDescriptor from './weather'
-import pomodoroDescriptor from './pomodoro'
-import colorToolsDescriptor from './color-tools'
+import { lazy } from 'react'
 
-export const WIDGET_REGISTRY = [clockDescriptor, worldClockDescriptor, calculatorDescriptor, bookmarksDescriptor, notesDescriptor, weatherDescriptor, pomodoroDescriptor, colorToolsDescriptor]
+function lazyWidget(importFn) {
+  const Component = lazy(importFn)
+  return Component
+}
+
+export const WIDGET_REGISTRY = [
+  {
+    id: 'clock',
+    name: 'Clock',
+    description: 'Live time and date with timezone support',
+    icon: 'Clock',
+    category: 'utilities',
+    component: lazyWidget(() => import('./clock/ClockWidget')),
+    settingsComponent: lazyWidget(() => import('./clock/ClockSettings')),
+    defaultSize: { w: 2, h: 2 },
+    minSize: { w: 1, h: 1 },
+    maxSize: { w: 6, h: 6 },
+    defaultConfig: { timezone: 'local', format: '24h', showDate: true, showSeconds: true },
+    permissions: [],
+  },
+  {
+    id: 'world-clock',
+    name: 'World Clock',
+    description: 'Multiple timezones at a glance',
+    icon: 'Globe',
+    category: 'utilities',
+    component: lazyWidget(() => import('./world-clock/WorldClockWidget')),
+    settingsComponent: lazyWidget(() => import('./world-clock/WorldClockSettings')),
+    defaultSize: { w: 2, h: 3 },
+    minSize: { w: 1, h: 2 },
+    maxSize: { w: 6, h: 6 },
+    defaultConfig: {
+      clocks: [
+        { label: 'New York', timezone: 'America/New_York' },
+        { label: 'London', timezone: 'Europe/London' },
+        { label: 'Tokyo', timezone: 'Asia/Tokyo' },
+      ],
+      format: '24h',
+    },
+    permissions: [],
+  },
+  {
+    id: 'calculator',
+    name: 'Calculator',
+    description: 'Calculator and unit converter',
+    icon: 'Calculator',
+    category: 'utilities',
+    component: lazyWidget(() => import('./calculator/CalculatorWidget')),
+    settingsComponent: null,
+    defaultSize: { w: 2, h: 4 },
+    minSize: { w: 2, h: 4 },
+    maxSize: { w: 3, h: 6 },
+    defaultConfig: {},
+    permissions: [],
+  },
+  {
+    id: 'bookmarks',
+    name: 'Bookmarks',
+    description: 'Quick access to your bookmarks and folders',
+    icon: 'Bookmark',
+    category: 'utilities',
+    component: lazyWidget(() => import('./bookmarks/BookmarksWidget')),
+    settingsComponent: lazyWidget(() => import('./bookmarks/BookmarksSettings')),
+    defaultSize: { w: 2, h: 3 },
+    minSize: { w: 1, h: 2 },
+    maxSize: { w: 6, h: 6 },
+    defaultConfig: { rootFolderId: '1' },
+    permissions: ['bookmarks'],
+  },
+  {
+    id: 'notes',
+    name: 'Notes',
+    description: 'Rich text notes with autosave',
+    icon: 'NotebookPen',
+    category: 'productivity',
+    component: lazyWidget(() => import('./notes/NotesWidget')),
+    settingsComponent: lazyWidget(() => import('./notes/NotesSettings')),
+    defaultSize: { w: 2, h: 3 },
+    minSize: { w: 1, h: 2 },
+    maxSize: { w: 6, h: 6 },
+    defaultConfig: { fontSize: 'sm' },
+    permissions: [],
+  },
+  {
+    id: 'weather',
+    name: 'Weather',
+    description: 'Current weather for any city',
+    icon: 'CloudSun',
+    category: 'info',
+    component: lazyWidget(() => import('./weather/WeatherWidget')),
+    settingsComponent: lazyWidget(() => import('./weather/WeatherSettings')),
+    defaultSize: { w: 2, h: 2 },
+    minSize: { w: 2, h: 2 },
+    maxSize: { w: 4, h: 3 },
+    defaultConfig: { apiKey: '', city: '', units: 'metric' },
+    permissions: [],
+  },
+  {
+    id: 'pomodoro',
+    name: 'Pomodoro',
+    description: '25/5 focus timer with session tracking',
+    icon: 'Timer',
+    category: 'productivity',
+    component: lazyWidget(() => import('./pomodoro/PomodoroWidget')),
+    settingsComponent: lazyWidget(() => import('./pomodoro/PomodoroSettings')),
+    defaultSize: { w: 2, h: 3 },
+    minSize: { w: 2, h: 3 },
+    maxSize: { w: 3, h: 4 },
+    defaultConfig: {
+      workDuration: 25,
+      breakDuration: 5,
+      longBreakDuration: 15,
+      sessionsUntilLongBreak: 4,
+      autoStart: false,
+    },
+    permissions: [],
+  },
+  {
+    id: 'calendar',
+    name: 'Calendar',
+    description: 'Monthly calendar with today highlighted',
+    icon: 'CalendarDays',
+    category: 'utilities',
+    component: lazyWidget(() => import('./calendar/CalendarWidget')),
+    settingsComponent: lazyWidget(() => import('./calendar/CalendarSettings')),
+    defaultSize: { w: 2, h: 3 },
+    minSize: { w: 2, h: 3 },
+    maxSize: { w: 4, h: 4 },
+    defaultConfig: { startOnMonday: true },
+    permissions: [],
+  },
+  {
+    id: 'color-tools',
+    name: 'Color Tools',
+    description: 'HEX, RGB and HSL color converter with palette',
+    icon: 'Pipette',
+    category: 'utilities',
+    component: lazyWidget(() => import('./color-tools/ColorToolsWidget')),
+    settingsComponent: lazyWidget(() => import('./color-tools/ColorToolsSettings')),
+    defaultSize: { w: 2, h: 4 },
+    minSize: { w: 2, h: 3 },
+    maxSize: { w: 3, h: 6 },
+    defaultConfig: { palette: [], paletteSize: 10, copyFormat: 'hex' },
+    permissions: [],
+  },
+]
 
 export function getWidget(id) {
   return WIDGET_REGISTRY.find((w) => w.id === id) ?? null
