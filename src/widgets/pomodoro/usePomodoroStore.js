@@ -80,8 +80,10 @@ export function usePomodoroStore(config = {}) {
       stateRef.current = clean
     }
 
-    chrome.storage.onChanged.addListener(onChanged)
-    return () => chrome.storage.onChanged.removeListener(onChanged)
+    if (typeof chrome !== 'undefined' && chrome.storage?.onChanged) {
+      chrome.storage.onChanged.addListener(onChanged)
+      return () => chrome.storage.onChanged.removeListener(onChanged)
+    }
   }, [])
 
   // Manage interval based on running state

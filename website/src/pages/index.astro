@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro'
+import WidgetDemo from '../components/WidgetDemo.jsx'
 ---
 
 <Base>
@@ -527,6 +528,18 @@ import Base from '../layouts/Base.astro'
             <p class="phil-desc">Share notes, bookmark collections and color palettes via a link. No account needed to view — just open and use.</p>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- ============ WIDGET DEMO ============ -->
+    <section class="widget-demo-section">
+      <div class="container">
+        <div class="widget-demo-header">
+          <p class="widget-demo-eyebrow">Live preview</p>
+          <h2 class="widget-demo-heading">Try it <em>right now.</em></h2>
+          <p class="widget-demo-sub">These are the actual widgets — not screenshots. Click, type, interact. This is exactly what you get on every new tab.</p>
+        </div>
+        <WidgetDemo client:only="react" />
       </div>
     </section>
 

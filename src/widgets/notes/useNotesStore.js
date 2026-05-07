@@ -34,8 +34,10 @@ export function useNotesStore() {
       applyMeta(newVal, setNotes)
     }
 
-    chrome.storage.onChanged.addListener(onChanged)
-    return () => chrome.storage.onChanged.removeListener(onChanged)
+    if (typeof chrome !== 'undefined' && chrome.storage?.onChanged) {
+      chrome.storage.onChanged.addListener(onChanged)
+      return () => chrome.storage.onChanged.removeListener(onChanged)
+    }
   }, [])
 
   const writeMeta = useCallback((updater) => {
@@ -119,8 +121,10 @@ export function useNoteContent(noteId, editor) {
       editor.commands.setContent(newVal.content ?? newVal)
     }
 
-    chrome.storage.onChanged.addListener(onChanged)
-    return () => chrome.storage.onChanged.removeListener(onChanged)
+    if (typeof chrome !== 'undefined' && chrome.storage?.onChanged) {
+      chrome.storage.onChanged.addListener(onChanged)
+      return () => chrome.storage.onChanged.removeListener(onChanged)
+    }
   }, [editor, noteId])
 
   useEffect(() => () => clearTimeout(saveTimer.current), [])
