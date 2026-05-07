@@ -1,18 +1,17 @@
 import React from 'react'
-import { Responsive, WidthProvider } from 'react-grid-layout/legacy'
+import RGL, { WidthProvider } from 'react-grid-layout/legacy'
 import WidgetWrapper from './WidgetWrapper'
 import 'react-grid-layout/css/styles.css'
 import 'react-resizable/css/styles.css'
 
-const ResponsiveGrid = WidthProvider(Responsive)
+const Grid = WidthProvider(RGL)
 
 export default function GridLayout({ layout, widgets, onLayoutChange, onRemove, onConfigChange }) {
   return (
-    <ResponsiveGrid
+    <Grid
       className="layout min-h-screen"
-      layouts={{ lg: layout }}
-      breakpoints={{ lg: 1200, md: 996, sm: 768 }}
-      cols={{ lg: 12, md: 10, sm: 6 }}
+      layout={layout}
+      cols={12}
       rowHeight={80}
       margin={[12, 12]}
       containerPadding={[12, 12]}
@@ -36,6 +35,6 @@ export default function GridLayout({ layout, widgets, onLayoutChange, onRemove, 
           </div>
         )
       })}
-    </ResponsiveGrid>
+    </Grid>
   )
 }

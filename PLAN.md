@@ -103,8 +103,7 @@ lomutab/
     │   ├── notes/
     │   ├── calculator/
     │   ├── color-tools/
-    │   ├── pomodoro/
-    │   └── rss/
+    │   └── pomodoro/
     └── shared/
         ├── globals.css           ← Tailwind base + shadcn/ui CSS variables
         ├── storage.js            ← chrome.storage helpers
@@ -182,7 +181,6 @@ export default {
 | `lomutab_widgets` | `Record<instanceId, WidgetMeta>` | Maps instance IDs → widget type + config |
 | `colorMode` | `'light' \| 'dark' \| 'system'` | Theme preference |
 | `bgColor` | `string` | Background hex color |
-| `gridSettings` | `object` | cols, rowHeight, gap |
 
 **`chrome.storage.local`** (device only, 10MB quota)
 
@@ -190,7 +188,6 @@ export default {
 |-----|-------------|
 | `notes_content_{instanceId}` | Notes widget text |
 | `weather_cache_{instanceId}` | Weather API response + `cachedAt` timestamp |
-| `rss_cache_{instanceId}` | Parsed RSS feed + `cachedAt` timestamp |
 | `pomodoro_sessions_{instanceId}` | Today's completed sessions |
 
 **Cache TTLs:**
@@ -198,7 +195,6 @@ export default {
 | Data | TTL |
 |------|-----|
 | Weather | 10 minutes |
-| RSS | 30 minutes |
 
 ---
 
@@ -477,8 +473,8 @@ npx shadcn@latest add slider tabs alert skeleton
 
 ### Phase 04 — Extra Widgets
 
-**Goal:** Three more widgets that round out LomuTab as a daily driver.
-**Time:** 4–5 hours
+**Goal:** Two more widgets that round out LomuTab as a daily driver.
+**Time:** 3–4 hours
 
 #### Color Tools
 - `<input type="color">` + shadcn `<Input>` for hex
@@ -491,25 +487,6 @@ npx shadcn@latest add slider tabs alert skeleton
 - `chrome.notifications` on session end
 - Session count in `chrome.storage.local`
 - Settings: durations via `<Slider>`, auto-start `<Switch>`
-
-#### RSS Feed
-- DOMParser for XML — no lib
-- Fetch via background service worker (CORS bypass)
-- Cache TTL 30 min
-- Settings: feed URL `<Input>`, max items `<Select>`, refresh interval
-
-**Background worker RSS handler:**
-```js
-chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  if (message.type === 'FETCH_RSS') {
-    fetch(message.url)
-      .then((r) => r.text())
-      .then((text) => sendResponse({ ok: true, text }))
-      .catch((err) => sendResponse({ ok: false, error: err.message }))
-    return true
-  }
-})
-```
 
 ---
 
@@ -530,17 +507,7 @@ npx shadcn@latest add dialog
 #### Appearance
 - Color mode: three `<Button variant="outline">` pills — Light / Dark / System
 - Dark mode: toggle `dark` class on `document.documentElement`
-- Background color: native `<input type="color">`
 - `useAppearance` hook persists to `chrome.storage.sync`
-
-#### Grid
-- Column count, row height, gap — all `<Slider>`
-- Compact mode `<Switch>`
-
-#### Layout Management
-- Export → `lomutab-layout.json` download
-- Import → file input → parse + restore
-- Reset → shadcn `<Dialog>` confirm → restore defaults
 
 #### About
 - Version, GitHub link, attribution
@@ -574,12 +541,6 @@ shadcn/ui CSS variables handle most of it automatically. Watch for:
 // text-muted-foreground/40 → hover:text-muted-foreground/90 transition
 "Built with ❤️ for the community · Free forever · Open source"
 ```
-
-#### Chrome Web Store prep
-- Version `1.0.0` in manifest
-- Permission justifications ready
-- Screenshots 1280×800px, promo tile 440×280px
-- Privacy policy URL
 
 ---
 
@@ -668,14 +629,9 @@ defaultConfig: { startOnMonday: true }
 - [x] Color tools HEX/RGB/HSL conversions accurate
 - [x] Palette swatches save + copy to clipboard
 - [x] Pomodoro countdown accurate, notification fires
-- [ ] RSS fetches via background worker, displays headlines, caches correctly (stand by)
 
-### Phase 05 — Settings Panel
+### Phase 05 — Settings Panel ✅
 - [x] Light/dark/system mode works and persists
-- [ ] Grid settings change grid live (stand by)
-- [ ] Layout export downloads valid JSON (stand by)
-- [ ] Layout import restores correctly (stand by)
-- [ ] Reset works with confirmation dialog (stand by)
 
 ### Phase 07 — Additional Widgets ✅
 - [x] Calendar shows correct month grid with today highlighted
@@ -690,4 +646,3 @@ defaultConfig: { startOnMonday: true }
 - [x] All interactive elements keyboard accessible (v1 — full audit post-launch)
 - [x] Error boundaries catch all widget crashes
 - [x] Footer attribution visible
-- [ ] Chrome Web Store assets ready (in progress)

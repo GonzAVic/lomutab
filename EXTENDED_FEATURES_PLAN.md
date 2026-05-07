@@ -108,11 +108,63 @@ Caja de texto en el widget que al hacer submit añade un bloque al final de una 
 
 ---
 
+## 5. GIF Recorder
+
+**Qué es:** Herramienta en el side panel que graba las interacciones del usuario en la pestaña activa (clicks, scroll, typing) y genera un GIF animado descargable. Útil para compartir flujos, demos rápidas, o explicar pasos en Slack/Notion/PRs sin grabar vídeo.
+
+**Flujo de usuario:**
+1. Usuario abre el side panel y selecciona "GIF Recorder"
+2. Click en "Start Recording" — el panel muestra un indicador de grabación activa
+3. El usuario interactúa con la página normalmente (clicks, scroll, typing)
+4. Cada interacción relevante dispara una captura de pantalla automáticamente
+5. Click en "Stop" — el panel muestra los frames capturados en orden con thumbnails
+6. El usuario puede eliminar frames individuales o reordenarlos
+7. Slider para controlar la velocidad (delay entre frames: 0.3s–2s)
+8. Click en "Export GIF" → se genera y descarga el GIF animado
+
+**Eventos que capturan frame:**
+- `click` — captura inmediata tras cada click
+- `keydown` — debounce 600ms tras la última tecla (captura al terminar de escribir, no en cada letra)
+- `scroll` — scroll-end detection con setTimeout 300ms (captura cuando el scroll se detiene)
+- Ignorados: `mousemove`, `mouseover`, `focus`, `resize` — demasiado ruido
+
+**Datos:**
+- Los frames viven solo en memoria del side panel durante la sesión — no se persisten en storage
+- Cada frame: `{ dataURL, eventType, timestamp }`
+- Al cerrar el panel sin exportar, los frames se descartan
+
+**Arquitectura:**
+
+```
+[Side Panel]          [Background SW]        [Content Script]
+     │                      │                      │
+  "Start" ──────────────────┤                      │
+     │                      ├─ activar listeners ──►│
+     │                      │                      │
+     │                      │◄── evento usuario ────│
+     │                      │    (click/key/scroll) │
+     │                      │                      │
+     │                      ├─ captureVisibleTab()  │
+     │◄───── frame (dataURL)─┤                      │
+     │                      │                      │
+  "Stop" ──► preview + edit ──► export GIF          │
+```
+
+**Consideraciones técnicas:**
+- `captureVisibleTab` solo puede llamarse desde el background service worker — el content script detecta el evento y notifica al background, el background captura y reenvía el frame al side panel
+- Generación de GIF: usar `omggif` (encoder puro JS, sin Web Worker) — evita fricciones con MV3 y los restrictions de workers en extensiones. Suficientemente rápido para GIFs de hasta 40–50 frames
+- El side panel debe permanecer abierto durante la grabación para recibir los frames; si se cierra, la grabación se cancela limpiamente
+- Limitar a N frames máximo en free (ej. 15 frames) para controlar el tamaño del GIF y el tiempo de encoding; ilimitado en Pro
+- El estado de grabación activa se guarda en `chrome.storage.session` para coordinación entre background y content script (se limpia automáticamente al cerrar el browser)
+
+---
+
 ## Resumen rápido
 
-| Feature              | Complejidad | Tier sugerido       | Dependencia externa         |
-|----------------------|-------------|---------------------|-----------------------------|
-| Google Calendar      | Alta        | Free (read) / Pro (write) | Google Cloud OAuth    |
-| HTTP Triggers        | Media       | Free (3) / Pro (∞) | Ninguna                     |
-| Screenshot + Editor  | Media-alta  | Free (capture) / Pro (editor) | Ninguna          |
-| Notion Widget        | Media       | Pro                 | Notion Integration Token    |
+| Feature              | Complejidad | Tier sugerido              | Dependencia externa      |
+|----------------------|-------------|----------------------------|--------------------------|
+| Google Calendar      | Alta        | Free (read) / Pro (write)  | Google Cloud OAuth       |
+| HTTP Triggers        | Media       | Free (3) / Pro (∞)         | Ninguna                  |
+| Screenshot + Editor  | Media-alta  | Free (capture) / Pro (editor) | Ninguna               |
+| Notion Widget        | Media       | Pro                        | Notion Integration Token |
+| GIF Recorder         | Media-alta  | Free (15f) / Pro (∞)       | Ninguna                  |
