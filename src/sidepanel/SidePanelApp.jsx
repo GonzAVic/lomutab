@@ -1,6 +1,5 @@
 import React, { useState, useEffect, Suspense } from 'react'
 import { WIDGET_REGISTRY } from '../widgets/registry'
-import { useAppearance } from '../shared/useAppearance'
 import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from '../components/ui/tooltip'
 import * as Icons from 'lucide-react'
 
@@ -36,20 +35,11 @@ function useCurrentTab() {
 }
 
 export default function SidePanelApp() {
-  const { colorMode, setMode } = useAppearance()
   const [activeId, setActiveId] = useState(SIDE_PANEL_WIDGETS[0]?.id ?? null)
   const currentTab = useCurrentTab()
 
   const activeWidget = SIDE_PANEL_WIDGETS.find((w) => w.id === activeId)
   const SidePanelComponent = activeWidget?.sidePanelComponent ?? null
-
-  if (SIDE_PANEL_WIDGETS.length === 0) {
-    return (
-      <div className="flex h-screen items-center justify-center p-6 text-center text-sm text-muted-foreground">
-        No widgets available in side panel yet.
-      </div>
-    )
-  }
 
   return (
     <TooltipProvider>
@@ -59,8 +49,8 @@ export default function SidePanelApp() {
           <span className="text-sm font-semibold text-primary">LomuTab</span>
         </div>
 
-        {/* Widget selector — icon-only with tooltips, scales to any number of widgets */}
-        <div className="flex gap-1 border-b px-3 py-2 shrink-0">
+        {/* Tool selector */}
+        <div className="flex items-center gap-1 border-b px-3 py-2 shrink-0">
           {SIDE_PANEL_WIDGETS.map((w) => {
             const Icon = Icons[w.icon] ?? Icons.LayoutGrid
             const isActive = w.id === activeId
@@ -85,7 +75,7 @@ export default function SidePanelApp() {
           })}
         </div>
 
-        {/* Active widget */}
+        {/* Active view */}
         <div className="flex-1 overflow-hidden">
           {SidePanelComponent && (
             <Suspense fallback={

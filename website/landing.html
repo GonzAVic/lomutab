@@ -263,112 +263,147 @@
     margin: 0 auto;
     text-align: center;
   }
+  /* ── Dashboard shell ── */
   .dashboard {
-    padding: 28px;
+    padding: 10px;
     background: var(--bg-light);
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    grid-auto-rows: 130px;
-    gap: 14px;
+    grid-template-rows: 168px 168px 216px;
+    gap: 8px;
   }
   .dwidget {
     background: var(--card-light);
     border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 16px;
+    border-radius: 12px;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
     overflow: hidden;
     position: relative;
   }
-  .dwidget .dw-label {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 9px;
-    color: var(--text-muted);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-  .dwidget .dw-value {
-    font-weight: 700;
-    font-size: 28px;
-    letter-spacing: -0.02em;
-    line-height: 1;
-  }
-  .dwidget .dw-sub {
+  /* Widget header bar — matches WidgetWrapper */
+  .dw-hdr {
+    height: 32px;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    border-bottom: 1px solid var(--line);
     font-size: 11px;
+    font-weight: 500;
     color: var(--text-muted);
+    flex-shrink: 0;
+    letter-spacing: 0;
   }
-  /* Dashboard layout */
-  .dw-clock { grid-column: span 2; grid-row: span 1; }
-  .dw-clock .dw-value { font-size: 56px; font-feature-settings: "tnum"; }
-  .dw-weather { grid-column: span 1; }
-  .dw-weather .icon {
-    width: 32px; height: 32px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
-    box-shadow: 0 2px 8px rgba(251,191,36,0.3);
+  .dw-body {
+    flex: 1; overflow: hidden;
+    padding: 10px 12px;
+    display: flex; flex-direction: column;
   }
-  .dw-pomodoro { grid-column: span 1; }
-  .dw-pomodoro .pomo-circle {
-    width: 56px; height: 56px;
-    margin: 0 auto;
+
+  /* ── Grid positions ── */
+  .dw-clock      { grid-column: 1;     grid-row: 1; }
+  .dw-bookmarks  { grid-column: 1;     grid-row: 2; }
+  .dw-notes      { grid-column: 2 / 4; grid-row: 1 / 3; }
+  .dw-colortools { grid-column: 4;     grid-row: 1; }
+  .dw-cal        { grid-column: 4;     grid-row: 2; }
+  .dw-pomodoro   { grid-column: 1 / 3; grid-row: 3; }
+  .dw-tabmanager { grid-column: 3;     grid-row: 3; }
+  .dw-calc       { grid-column: 4;     grid-row: 3; }
+
+  /* ── Clock ── */
+  .clock-time {
+    font-size: 50px; font-weight: 700;
+    letter-spacing: -0.04em; line-height: 1;
+    font-feature-settings: "tnum";
+    margin-top: 8px;
   }
-  .dw-pomodoro { align-items: center; text-align: center; }
-  .dw-notes { grid-column: span 2; grid-row: span 2; }
-  .dw-notes .notes-line {
-    height: 8px; background: var(--line); border-radius: 4px; margin-bottom: 8px;
+  .clock-date { font-size: 11px; color: var(--text-muted); margin-top: 6px; }
+
+  /* ── Notes ── */
+  .notes-tb {
+    display: flex; align-items: center; gap: 1px;
+    padding-bottom: 8px; border-bottom: 1px solid var(--line);
+    margin-bottom: 8px; flex-shrink: 0;
   }
-  .dw-notes .notes-line.short { width: 70%; }
-  .dw-notes .notes-line.indigo { background: var(--indigo-soft); }
-  .dw-bookmarks { grid-column: span 2; }
-  .dw-bookmarks .bm-row {
-    display: flex; gap: 6px; margin-top: 8px;
+  .notes-tb button {
+    background: none; border: none;
+    width: 22px; height: 22px; border-radius: 4px;
+    cursor: default; font-size: 11px; font-family: inherit;
+    color: var(--text-muted); display: grid; place-items: center;
+    padding: 0;
   }
-  .dw-bookmarks .bm-tile {
-    flex: 1;
-    background: var(--bg-light);
-    border-radius: 6px;
-    padding: 8px 6px;
-    text-align: center;
-    font-size: 10px;
-    color: var(--text-muted);
-  }
-  .dw-bookmarks .bm-tile .fav {
-    width: 14px; height: 14px;
-    border-radius: 3px;
-    margin: 0 auto 4px;
-  }
-  .dw-calc { grid-column: span 2; }
-  .dw-calc .calc-display {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 22px;
-    font-weight: 600;
-    text-align: right;
-    color: var(--text-dark);
-  }
-  .dw-calc .calc-keys {
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px;
-  }
-  .dw-calc .calc-keys span {
-    background: var(--bg-light);
-    border-radius: 4px;
-    height: 14px;
-  }
-  .dw-calc .calc-keys span.ind { background: var(--indigo); }
-  .dw-cal { grid-column: span 1; }
-  .dw-cal .cal-grid {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 2px;
-    margin-top: 6px;
-  }
-  .dw-cal .cal-grid span {
-    aspect-ratio: 1;
-    background: var(--bg-light);
-    border-radius: 2px;
-  }
-  .dw-cal .cal-grid span.t { background: var(--indigo); }
+  .notes-tb .tbsep { width: 1px; height: 13px; background: var(--line); margin: 0 3px; }
+  .notes-tb .tbcount { margin-left: auto; font-size: 10px; color: var(--text-muted); font-family: 'JetBrains Mono',monospace; }
+  .notes-content { flex: 1; font-size: 12px; line-height: 1.6; overflow: hidden; }
+  .notes-content h3 { font-size: 13px; font-weight: 700; margin: 0 0 5px; letter-spacing: -0.01em; }
+  .notes-content ul, .notes-content ol { margin: 0 0 10px; padding-left: 15px; }
+  .notes-content li { color: var(--text-muted); margin-bottom: 2px; font-size: 12px; }
+
+  /* ── Color Tools ── */
+  .ct-swatch-row { display: flex; gap: 7px; align-items: center; margin-bottom: 7px; }
+  .ct-swatch { width: 34px; height: 34px; border-radius: 8px; flex-shrink: 0; border: 1px solid rgba(0,0,0,0.08); }
+  .ct-hex { flex: 1; background: var(--bg-light); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; font-family: 'JetBrains Mono',monospace; font-size: 11px; font-weight: 600; }
+  .ct-copy { width: 24px; height: 24px; border-radius: 5px; border: 1px solid var(--line); background: var(--bg-light); display: grid; place-items: center; flex-shrink: 0; }
+  .ct-copy svg { width: 11px; height: 11px; color: var(--text-muted); }
+  .ct-section-lbl { font-size: 9px; font-family: 'JetBrains Mono',monospace; letter-spacing: 0.08em; color: var(--text-muted); margin: 5px 0 3px; display: flex; align-items: center; justify-content: space-between; }
+  .ct-section-lbl svg { width: 10px; height: 10px; color: var(--text-muted); }
+  .ct-fields { display: flex; gap: 4px; }
+  .ct-field { flex: 1; background: var(--bg-light); border: 1px solid var(--line); border-radius: 5px; padding: 4px 5px; font-family: 'JetBrains Mono',monospace; font-size: 10px; display: flex; gap: 3px; align-items: center; }
+  .ct-fl { color: var(--text-muted); font-size: 9px; }
+  .ct-palette-row { display: flex; gap: 4px; margin-top: 5px; }
+  .ct-pal-sw { width: 18px; height: 18px; border-radius: 4px; border: 1px solid rgba(0,0,0,0.08); }
+
+  /* ── Calendar ── */
+  .cal-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; }
+  .cal-nav-title { font-size: 11px; font-weight: 600; }
+  .cal-nav-btn { width: 18px; height: 18px; display: grid; place-items: center; border-radius: 4px; background: var(--bg-light); border: 1px solid var(--line); font-size: 10px; color: var(--text-muted); cursor: default; line-height: 1; }
+  .cal-wdays { display: grid; grid-template-columns: repeat(7,1fr); gap: 2px; margin-bottom: 2px; }
+  .cal-wdays span { text-align: center; font-size: 8px; font-weight: 600; color: var(--text-muted); letter-spacing: 0.02em; }
+  .cal-days { display: grid; grid-template-columns: repeat(7,1fr); gap: 2px; }
+  .cal-days span { aspect-ratio: 1; display: grid; place-items: center; font-size: 9px; border-radius: 50%; color: var(--text-muted); }
+  .cal-days span.today { background: var(--indigo); color: white; font-weight: 700; }
+
+  /* ── Bookmarks ── */
+  .bm-list { display: flex; flex-direction: column; gap: 0; }
+  .bm-item { display: flex; align-items: center; gap: 7px; padding: 4px 4px; border-radius: 6px; font-size: 11px; cursor: default; }
+  .bm-item:hover { background: var(--bg-light); }
+  .bm-item svg { width: 12px; height: 12px; color: var(--text-muted); flex-shrink: 0; }
+  .bm-item-name { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bm-arrow { color: var(--text-muted); font-size: 10px; }
+
+  /* ── Pomodoro ── */
+  .pomo-tabs { display: flex; border-bottom: 1px solid var(--line); margin: -10px -12px 8px; padding: 0 12px; flex-shrink: 0; }
+  .pomo-tab { padding: 5px 8px; font-size: 10px; font-weight: 500; color: var(--text-muted); border-bottom: 2px solid transparent; margin-bottom: -1px; cursor: default; }
+  .pomo-tab.active { color: var(--indigo); border-bottom-color: var(--indigo); }
+  .pomo-ring-wrap { flex: 1; display: flex; align-items: center; justify-content: center; }
+  .pomo-controls { display: flex; align-items: center; justify-content: center; gap: 14px; flex-shrink: 0; margin-top: 6px; }
+  .pomo-btn { width: 28px; height: 28px; border-radius: 50%; background: var(--bg-light); border: 1px solid var(--line); display: grid; place-items: center; cursor: default; }
+  .pomo-btn.play { width: 36px; height: 36px; background: var(--indigo); border-color: var(--indigo); color: white; }
+  .pomo-btn svg { width: 13px; height: 13px; }
+  .pomo-session { display: flex; align-items: center; justify-content: center; gap: 4px; margin-top: 6px; flex-shrink: 0; font-size: 9px; color: var(--text-muted); }
+  .pomo-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--bg-light); border: 1px solid var(--line); }
+  .pomo-dot.done { background: var(--indigo); border-color: var(--indigo); }
+
+  /* ── Tab Manager ── */
+  .tm-stats { font-size: 10px; color: var(--text-muted); margin-bottom: 7px; flex-shrink: 0; }
+  .tm-group { display: flex; align-items: center; gap: 5px; padding: 4px 5px; border-radius: 6px; cursor: default; }
+  .tm-group:hover { background: var(--bg-light); }
+  .tm-group svg { width: 10px; height: 10px; color: var(--text-muted); flex-shrink: 0; }
+  .tm-gname { flex: 1; font-size: 11px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tm-count { font-size: 9px; font-weight: 600; color: var(--indigo); background: var(--indigo-soft); border-radius: 10px; padding: 1px 6px; flex-shrink: 0; }
+  .tm-tab-item { display: flex; align-items: center; gap: 5px; padding: 2px 5px 2px 20px; font-size: 10px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tm-fav { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+  /* ── Calculator ── */
+  .calc-tabs { display: flex; border-bottom: 1px solid var(--line); margin: -10px -12px 8px; padding: 0 12px; flex-shrink: 0; }
+  .calc-tab { padding: 5px 10px; font-size: 10px; font-weight: 500; color: var(--text-muted); border-bottom: 2px solid transparent; margin-bottom: -1px; cursor: default; }
+  .calc-tab.active { color: var(--text-dark); border-bottom-color: var(--text-dark); }
+  .calc-disp { text-align: right; font-family: 'JetBrains Mono',monospace; font-size: 26px; font-weight: 500; letter-spacing: -0.02em; margin-bottom: 6px; flex-shrink: 0; }
+  .calc-keys { display: grid; grid-template-columns: repeat(4,1fr); gap: 3px; flex: 1; }
+  .calc-key { border-radius: 5px; background: var(--bg-light); border: 1px solid var(--line); display: grid; place-items: center; font-size: 10px; font-weight: 500; cursor: default; }
+  .calc-key.op { background: var(--indigo-soft); color: var(--indigo); border-color: transparent; }
+  .calc-key.eq { background: var(--indigo); color: white; border-color: transparent; grid-row: span 2; }
+  .calc-key.zero { grid-column: span 2; justify-items: start; padding-left: 12px; }
 
   /* ============ WIDGET LIST (Free / Pro shared) ============ */
   .widgets-list {
@@ -691,6 +726,80 @@
   footer a:hover { color: var(--indigo); }
   footer .heart { color: var(--indigo); }
 
+  /* ============ INTERACTIVE DEMO ============ */
+  .demo-shell { position: relative; }
+
+  .demo-fab {
+    position: absolute; bottom: 16px; right: 16px;
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--indigo); color: white; border: none;
+    font-size: 22px; line-height: 1; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 12px rgba(99,102,241,0.35);
+    transition: transform 0.15s, box-shadow 0.15s;
+    z-index: 10; font-family: inherit; padding: 0;
+  }
+  .demo-fab:hover { transform: scale(1.1); box-shadow: 0 6px 18px rgba(99,102,241,0.45); }
+  .demo-fab.open { transform: rotate(45deg); }
+
+  .demo-picker-overlay {
+    position: absolute; inset: 0;
+    background: rgba(10,10,15,0.12);
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .demo-picker-overlay.open { opacity: 1; pointer-events: all; }
+
+  .demo-picker-panel {
+    position: absolute; top: 0; right: 0; bottom: 0; width: 200px;
+    background: var(--card-light); border-left: 1px solid var(--line);
+    transform: translateX(100%);
+    transition: transform 0.25s cubic-bezier(0.4,0,0.2,1);
+    display: flex; flex-direction: column;
+  }
+  .demo-picker-overlay.open .demo-picker-panel { transform: translateX(0); }
+
+  .demo-picker-hdr {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 14px; border-bottom: 1px solid var(--line);
+    font-size: 12px; font-weight: 600;
+  }
+  .demo-picker-hdr button {
+    background: none; border: none; color: var(--text-muted);
+    cursor: pointer; font-size: 18px; line-height: 1; padding: 0 2px;
+  }
+  .demo-picker-hdr button:hover { color: var(--text-dark); }
+
+  .demo-picker-items { padding: 8px; display: flex; flex-direction: column; gap: 3px; }
+
+  .demo-picker-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 10px; border-radius: 8px; cursor: pointer;
+    border: 1px solid transparent; transition: background 0.12s, border-color 0.12s;
+  }
+  .demo-picker-item:hover { background: var(--bg-light); border-color: var(--line); }
+
+  .demo-picker-ico {
+    width: 30px; height: 30px; border-radius: 7px;
+    background: var(--indigo-soft); color: var(--indigo);
+    display: grid; place-items: center; flex-shrink: 0;
+  }
+  .demo-picker-ico svg { width: 15px; height: 15px; }
+  .demo-picker-wname { font-size: 11px; font-weight: 600; }
+  .demo-picker-wdesc { font-size: 10px; color: var(--text-muted); margin-top: 1px; }
+
+  @keyframes widgetIn {
+    from { opacity: 0; transform: scale(0.92) translateY(6px); }
+    to   { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .dw-added { animation: widgetIn 0.3s cubic-bezier(0.34,1.4,0.64,1) forwards; transition: opacity 0.4s, transform 0.4s; }
+
+  @keyframes pomoDash {
+    0%   { stroke-dashoffset: 40; }
+    100% { stroke-dashoffset: 163; }
+  }
+  .pomo-ring { animation: pomoDash 25s linear infinite; }
+
   /* ============ RESPONSIVE ============ */
   @media (max-width: 900px) {
     section { padding: 80px 0; }
@@ -796,73 +905,207 @@
             <div class="browser-url">chrome://newtab</div>
             <div style="width: 40px;"></div>
           </div>
+          <div class="demo-shell">
           <div class="dashboard">
+
             <!-- Clock -->
             <div class="dwidget dw-clock">
-              <div class="dw-label">Clock · local</div>
-              <div class="dw-value">14:32</div>
-              <div class="dw-sub">Tuesday, May 5</div>
-            </div>
-            <!-- Weather -->
-            <div class="dwidget dw-weather">
-              <div class="dw-label">Weather</div>
-              <div class="icon"></div>
-              <div>
-                <div class="dw-value" style="font-size: 22px;">22°</div>
-                <div class="dw-sub">Madrid</div>
+              <div class="dw-hdr">Clock</div>
+              <div class="dw-body">
+                <div class="clock-time" id="demoClock">14:27</div>
+                <div class="clock-date" id="demoDate">Wednesday, May 6</div>
               </div>
             </div>
-            <!-- Pomodoro -->
-            <div class="dwidget dw-pomodoro">
-              <div class="dw-label">Pomodoro</div>
-              <svg class="pomo-circle" viewBox="0 0 60 60">
-                <circle cx="30" cy="30" r="26" fill="none" stroke="#eef0ff" stroke-width="4"/>
-                <circle cx="30" cy="30" r="26" fill="none" stroke="#6366f1" stroke-width="4" stroke-linecap="round" stroke-dasharray="163" stroke-dashoffset="40" transform="rotate(-90 30 30)"/>
-                <text x="30" y="34" text-anchor="middle" fill="#0a0a0f" font-size="13" font-weight="700" font-family="Inter">18:42</text>
-              </svg>
-              <div class="dw-sub">Focus · 3/4</div>
-            </div>
-            <!-- Notes -->
-            <div class="dwidget dw-notes">
-              <div class="dw-label" style="margin-bottom: 12px;">Notes</div>
-              <div style="flex: 1;">
-                <div class="notes-line indigo" style="width: 40%;"></div>
-                <div class="notes-line"></div>
-                <div class="notes-line"></div>
-                <div class="notes-line short"></div>
-                <div class="notes-line" style="margin-top: 14px;"></div>
-                <div class="notes-line short"></div>
-              </div>
-              <div class="dw-sub">Saved · 2m ago</div>
-            </div>
+
             <!-- Bookmarks -->
             <div class="dwidget dw-bookmarks">
-              <div class="dw-label">Bookmarks</div>
-              <div class="bm-row">
-                <div class="bm-tile"><div class="fav" style="background: #ef4444;"></div>GitHub</div>
-                <div class="bm-tile"><div class="fav" style="background: #10b981;"></div>Linear</div>
-                <div class="bm-tile"><div class="fav" style="background: #6366f1;"></div>Figma</div>
-                <div class="bm-tile"><div class="fav" style="background: #f59e0b;"></div>Mail</div>
+              <div class="dw-hdr">Bookmarks</div>
+              <div class="dw-body bm-list" style="padding:6px 8px;gap:0">
+                <div class="bm-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg><span class="bm-item-name">Free Design Tools</span><span class="bm-arrow">›</span></div>
+                <div class="bm-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg><span class="bm-item-name">Color Websites</span><span class="bm-arrow">›</span></div>
+                <div class="bm-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg><span class="bm-item-name">Figma plugins</span><span class="bm-arrow">›</span></div>
+                <div class="bm-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg><span class="bm-item-name">CSS shape generators</span><span class="bm-arrow">›</span></div>
               </div>
             </div>
-            <!-- Calculator -->
-            <div class="dwidget dw-calc">
-              <div class="dw-label">Calculator</div>
-              <div class="calc-display">128 × 4 = 512</div>
-              <div class="calc-keys">
-                <span></span><span></span><span></span><span class="ind"></span>
-                <span></span><span></span><span></span><span class="ind"></span>
+
+            <!-- Notes -->
+            <div class="dwidget dw-notes">
+              <div class="dw-hdr">Notes</div>
+              <div class="dw-body">
+                <div class="notes-tb">
+                  <button style="font-weight:800">B</button>
+                  <button style="font-style:italic">I</button>
+                  <button style="font-size:10px;font-weight:600">H2</button>
+                  <div class="tbsep"></div>
+                  <button><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="9" y1="6" x2="20" y2="6"/><line x1="9" y1="12" x2="20" y2="12"/><line x1="9" y1="18" x2="20" y2="18"/><circle cx="5" cy="6" r="1"/><circle cx="5" cy="12" r="1"/><circle cx="5" cy="18" r="1"/></svg></button>
+                  <button><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/><path d="M4 10h2"/><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></button>
+                  <button><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></button>
+                  <span class="tbcount">49</span>
+                </div>
+                <div class="notes-content">
+                  <h3>Today ideas</h3>
+                  <ul><li>todo 1</li><li>todo 2</li></ul>
+                  <h3>Grocery list</h3>
+                  <ol><li>Thing 1</li><li>Thing 2</li></ol>
+                </div>
               </div>
             </div>
+
+            <!-- Color Tools -->
+            <div class="dwidget dw-colortools">
+              <div class="dw-hdr">Color Tools</div>
+              <div class="dw-body">
+                <div class="ct-swatch-row">
+                  <div class="ct-swatch" style="background:#6366f1"></div>
+                  <div class="ct-hex">#6366F1</div>
+                  <div class="ct-copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></div>
+                </div>
+                <div class="ct-section-lbl">RGB <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></div>
+                <div class="ct-fields">
+                  <div class="ct-field"><span class="ct-fl">R</span>99</div>
+                  <div class="ct-field"><span class="ct-fl">G</span>102</div>
+                  <div class="ct-field"><span class="ct-fl">B</span>241</div>
+                </div>
+                <div class="ct-section-lbl">HSL <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></div>
+                <div class="ct-fields">
+                  <div class="ct-field"><span class="ct-fl">H</span>239</div>
+                  <div class="ct-field"><span class="ct-fl">S</span>84</div>
+                  <div class="ct-field"><span class="ct-fl">L</span>67</div>
+                </div>
+                <div class="ct-section-lbl">PALETTE</div>
+                <div class="ct-palette-row">
+                  <div class="ct-pal-sw" style="background:#6366f1"></div>
+                </div>
+              </div>
+            </div>
+
             <!-- Calendar -->
             <div class="dwidget dw-cal">
-              <div class="dw-label">May</div>
-              <div class="cal-grid">
-                <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
-                <span></span><span></span><span></span><span></span><span class="t"></span><span></span><span></span>
+              <div class="dw-hdr">Calendar</div>
+              <div class="dw-body" style="padding:8px 10px">
+                <div class="cal-nav">
+                  <div class="cal-nav-btn">‹</div>
+                  <div class="cal-nav-title" id="demoCalTitle">May 2026</div>
+                  <div class="cal-nav-btn">›</div>
+                </div>
+                <div class="cal-wdays"><span>MO</span><span>TU</span><span>WE</span><span>TH</span><span>FR</span><span>SA</span><span>SU</span></div>
+                <div class="cal-days" id="demoCalGrid"></div>
+              </div>
+            </div>
+
+            <!-- Pomodoro -->
+            <div class="dwidget dw-pomodoro">
+              <div class="dw-hdr">Pomodoro</div>
+              <div class="dw-body">
+                <div class="pomo-tabs">
+                  <div class="pomo-tab active">Focus</div>
+                  <div class="pomo-tab">Break</div>
+                  <div class="pomo-tab">Long Break</div>
+                </div>
+                <div class="pomo-ring-wrap">
+                  <svg width="100" height="100" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="42" fill="none" stroke="#eef0ff" stroke-width="5"/>
+                    <circle class="pomo-ring" cx="50" cy="50" r="42" fill="none" stroke="#6366f1" stroke-width="5" stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="65" transform="rotate(-90 50 50)"/>
+                    <text id="demoPomoTime" x="50" y="54" text-anchor="middle" fill="#0a0a0f" font-size="18" font-weight="700" font-family="Inter,system-ui">25:00</text>
+                    <text x="50" y="68" text-anchor="middle" fill="#71717a" font-size="9" font-family="Inter,system-ui">Focus</text>
+                  </svg>
+                </div>
+                <div class="pomo-controls">
+                  <div class="pomo-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.86"/></svg></div>
+                  <div class="pomo-btn play"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+                  <div class="pomo-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg></div>
+                </div>
+                <div class="pomo-session">
+                  <div class="pomo-dot done"></div><div class="pomo-dot done"></div><div class="pomo-dot done"></div><div class="pomo-dot"></div>
+                  <span style="margin-left:5px">16 today</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab Manager -->
+            <div class="dwidget dw-tabmanager">
+              <div class="dw-hdr">Tab Manager</div>
+              <div class="dw-body" style="padding:8px 10px">
+                <div class="tm-stats">4 tabs · 3 sites</div>
+                <div class="tm-group">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                  <span class="tm-gname">claude.ai</span><span class="tm-count">2</span>
+                </div>
+                <div class="tm-group">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                  <span class="tm-gname">app.lemonsqueezy.com</span><span class="tm-count">1</span>
+                </div>
+                <div class="tm-tab-item"><div class="tm-fav" style="background:#f59e0b"></div>(360) How to Use Lemon Squeezy for Begi…</div>
+                <div class="tm-group">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                  <span class="tm-gname">www.youtube.com</span><span class="tm-count">1</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Calculator -->
+            <div class="dwidget dw-calc">
+              <div class="dw-hdr">Calculator</div>
+              <div class="dw-body">
+                <div class="calc-tabs">
+                  <div class="calc-tab active">Calculator</div>
+                  <div class="calc-tab">Convert</div>
+                </div>
+                <div class="calc-disp">0</div>
+                <div class="calc-keys">
+                  <div class="calc-key">AC</div><div class="calc-key">+/−</div><div class="calc-key">%</div><div class="calc-key op">÷</div>
+                  <div class="calc-key">7</div><div class="calc-key">8</div><div class="calc-key">9</div><div class="calc-key op">×</div>
+                  <div class="calc-key">4</div><div class="calc-key">5</div><div class="calc-key">6</div><div class="calc-key op">−</div>
+                  <div class="calc-key">1</div><div class="calc-key">2</div><div class="calc-key">3</div><div class="calc-key op">+</div>
+                  <div class="calc-key zero">0</div><div class="calc-key">.</div><div class="calc-key eq">=</div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Widget picker overlay -->
+          <div class="demo-picker-overlay" id="demoPickerOverlay">
+            <div class="demo-picker-panel">
+              <div class="demo-picker-hdr">
+                <span>Add widget</span>
+                <button onclick="closePicker()">×</button>
+              </div>
+              <div class="demo-picker-items">
+                <div class="demo-picker-item" onclick="addDemoWidget('tab-manager')">
+                  <div class="demo-picker-ico">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                  </div>
+                  <div>
+                    <div class="demo-picker-wname">Tab Manager</div>
+                    <div class="demo-picker-wdesc">Group tabs by domain</div>
+                  </div>
+                </div>
+                <div class="demo-picker-item" onclick="addDemoWidget('color-tools')">
+                  <div class="demo-picker-ico">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a5 5 0 0 1 5 5c0 5-5 8-5 8S7 12 7 7a5 5 0 0 1 5-5z"/><circle cx="12" cy="7" r="1.5"/></svg>
+                  </div>
+                  <div>
+                    <div class="demo-picker-wname">Color Tools</div>
+                    <div class="demo-picker-wdesc">HEX · RGB · HSL</div>
+                  </div>
+                </div>
+                <div class="demo-picker-item" onclick="addDemoWidget('world-clock')">
+                  <div class="demo-picker-ico">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18z"/></svg>
+                  </div>
+                  <div>
+                    <div class="demo-picker-wname">World Clock</div>
+                    <div class="demo-picker-wdesc">Multiple timezones</div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
+
+          <!-- FAB -->
+          <button class="demo-fab" id="demoFab" onclick="togglePicker()">+</button>
+          </div><!-- /demo-shell -->
         </div>
       </div>
     </section>
@@ -1167,5 +1410,158 @@
     </div>
   </footer>
 
+<script>
+  // ── Live clock ──────────────────────────────────────────────────────────────
+  const DAYS   = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']
+  const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December']
+  const MONTHS_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
+
+  function updateClock() {
+    const now = new Date()
+    const h = String(now.getHours()).padStart(2, '0')
+    const m = String(now.getMinutes()).padStart(2, '0')
+    document.getElementById('demoClock').textContent = `${h}:${m}`
+    document.getElementById('demoDate').textContent  = `${DAYS[now.getDay()]}, ${MONTHS[now.getMonth()]} ${now.getDate()}`
+  }
+  setInterval(updateClock, 1000)
+  updateClock()
+
+  // ── Live calendar ───────────────────────────────────────────────────────────
+  function buildCalendar() {
+    const now   = new Date()
+    const today = now.getDate()
+    const year  = now.getFullYear()
+    const month = now.getMonth()
+    const MONTHS_LONG = ['January','February','March','April','May','June','July','August','September','October','November','December']
+
+    document.getElementById('demoCalTitle').textContent = `${MONTHS_LONG[month]} ${year}`
+
+    const firstDay    = new Date(year, month, 1).getDay()
+    const startOffset = firstDay === 0 ? 6 : firstDay - 1
+    const daysInMonth = new Date(year, month + 1, 0).getDate()
+
+    const grid = document.getElementById('demoCalGrid')
+    grid.innerHTML = ''
+
+    // Empty cells before first day
+    for (let i = 0; i < startOffset; i++) {
+      grid.appendChild(document.createElement('span'))
+    }
+    // Day numbers (show up to 5 full weeks = 35 cells max)
+    const total = Math.min(35 - startOffset, daysInMonth)
+    for (let d = 1; d <= total; d++) {
+      const span = document.createElement('span')
+      span.textContent = d
+      if (d === today) span.classList.add('today')
+      grid.appendChild(span)
+    }
+  }
+  buildCalendar()
+
+  // ── Pomodoro countdown ──────────────────────────────────────────────────────
+  let pomoSeconds = 25 * 60
+  function tickPomo() {
+    pomoSeconds = pomoSeconds > 0 ? pomoSeconds - 1 : 25 * 60
+    const m = String(Math.floor(pomoSeconds / 60)).padStart(2, '0')
+    const s = String(pomoSeconds % 60).padStart(2, '0')
+    document.getElementById('demoPomoTime').textContent = `${m}:${s}`
+  }
+  setInterval(tickPomo, 1000)
+
+  // ── Widget picker ───────────────────────────────────────────────────────────
+  let pickerOpen = false
+  let resetTimer = null
+
+  function togglePicker() {
+    pickerOpen ? closePicker() : openPicker()
+  }
+  function openPicker() {
+    pickerOpen = true
+    document.getElementById('demoPickerOverlay').classList.add('open')
+    document.getElementById('demoFab').classList.add('open')
+  }
+  function closePicker() {
+    pickerOpen = false
+    document.getElementById('demoPickerOverlay').classList.remove('open')
+    document.getElementById('demoFab').classList.remove('open')
+  }
+
+  const WIDGET_CONTENT = {
+    'tab-manager': {
+      label: 'Tab Manager',
+      html: `<div class="dw-sub" style="margin-top:4px">3 sites · 8 tabs</div>
+             <div style="margin-top:8px;display:flex;flex-direction:column;gap:4px">
+               <div style="background:var(--bg-light);border-radius:6px;padding:5px 8px;font-size:10px;display:flex;justify-content:space-between">
+                 <span>claude.ai</span><span style="color:var(--indigo);font-weight:600">2</span>
+               </div>
+               <div style="background:var(--bg-light);border-radius:6px;padding:5px 8px;font-size:10px;display:flex;justify-content:space-between">
+                 <span>github.com</span><span style="color:var(--indigo);font-weight:600">4</span>
+               </div>
+             </div>`
+    },
+    'color-tools': {
+      label: 'Color Tools',
+      html: `<div style="margin-top:10px">
+               <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+                 <div style="width:28px;height:28px;border-radius:6px;background:#6366f1;flex-shrink:0"></div>
+                 <code style="font-size:11px;font-weight:600">#6366F1</code>
+               </div>
+               <div style="font-size:10px;color:var(--text-muted)">rgb(99, 102, 241)</div>
+               <div style="font-size:10px;color:var(--text-muted)">hsl(239, 84%, 67%)</div>
+             </div>`
+    },
+    'world-clock': {
+      label: 'World Clock',
+      html: `<div style="margin-top:10px;display:flex;flex-direction:column;gap:7px" id="demoWorldClock">
+               <div style="display:flex;justify-content:space-between;font-size:11px">
+                 <span style="color:var(--text-muted)">New York</span>
+                 <span style="font-weight:600" class="wc-ny"></span>
+               </div>
+               <div style="display:flex;justify-content:space-between;font-size:11px">
+                 <span style="color:var(--text-muted)">London</span>
+                 <span style="font-weight:600" class="wc-ldn"></span>
+               </div>
+               <div style="display:flex;justify-content:space-between;font-size:11px">
+                 <span style="color:var(--text-muted)">Tokyo</span>
+                 <span style="font-weight:600" class="wc-tky"></span>
+               </div>
+             </div>`
+    }
+  }
+
+  function updateWorldClocks() {
+    const fmt = tz => new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: tz })
+    document.querySelectorAll('.wc-ny').forEach(el  => el.textContent = fmt('America/New_York'))
+    document.querySelectorAll('.wc-ldn').forEach(el => el.textContent = fmt('Europe/London'))
+    document.querySelectorAll('.wc-tky').forEach(el => el.textContent = fmt('Asia/Tokyo'))
+  }
+
+  function addDemoWidget(type) {
+    closePicker()
+    clearTimeout(resetTimer)
+
+    document.querySelectorAll('.dw-added').forEach(el => el.remove())
+
+    const { label, html } = WIDGET_CONTENT[type]
+    const widget = document.createElement('div')
+    widget.className = 'dwidget dw-added'
+    widget.style.gridColumn = 'span 2'
+    widget.innerHTML = `<div class="dw-label">${label}</div>${html}`
+    document.querySelector('.dashboard').appendChild(widget)
+
+    if (type === 'world-clock') updateWorldClocks()
+
+    resetTimer = setTimeout(() => {
+      widget.style.opacity = '0'
+      widget.style.transform = 'scale(0.95)'
+      setTimeout(() => widget.remove(), 450)
+    }, 3500)
+  }
+
+  // Close picker when clicking the backdrop
+  document.getElementById('demoPickerOverlay').addEventListener('click', function(e) {
+    if (e.target === this) closePicker()
+  })
+</script>
 </body>
 </html>

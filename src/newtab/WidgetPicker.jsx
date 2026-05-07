@@ -4,14 +4,19 @@ import { WIDGET_REGISTRY } from '../widgets/registry'
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
+import { ProBadge } from '@/shared/ProGate'
+import { isProFeature } from '@/shared/plans'
+import { usePro } from '@/shared/ProContext'
 
 const CATEGORIES = ['all', 'utilities', 'productivity', 'info']
 
 export default function WidgetPicker({ open, onOpenChange, onAdd }) {
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('all')
+  const { isPro } = usePro()
 
   const filtered = WIDGET_REGISTRY.filter((w) => {
+    if (!w.component) return false          // side-panel-only widgets have no grid component
     const q = search.toLowerCase()
     const matchesSearch = w.name.toLowerCase().includes(q) || w.description.toLowerCase().includes(q)
     const matchesCategory = category === 'all' || w.category === category
@@ -62,6 +67,7 @@ export default function WidgetPicker({ open, onOpenChange, onAdd }) {
               <div className="grid grid-cols-1 gap-3 pb-2">
                 {filtered.map((widget) => {
                   const Icon = Icons[widget.icon] ?? Icons.LayoutGrid
+                  const locked = isProFeature(`widget:${widget.id}`) && !isPro
                   return (
                     <button
                       key={widget.id}
@@ -69,8 +75,11 @@ export default function WidgetPicker({ open, onOpenChange, onAdd }) {
                       onClick={() => handleAdd(widget.id)}
                     >
                       <Icon className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-                      <div>
-                        <p className="text-sm font-medium">{widget.name}</p>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2">
+                          <p className="text-sm font-medium">{widget.name}</p>
+                          {locked && <ProBadge />}
+                        </div>
                         <p className="text-xs text-muted-foreground">{widget.description}</p>
                       </div>
                     </button>

@@ -7,5 +7,12 @@
   "side_panel": { "default_path": "src/sidepanel/index.html" },
   "background": { "service_worker": "src/background/index.js", "type": "module" },
   "action": { "default_title": "Open LomuTab" },
-  "permissions": ["storage", "geolocation", "bookmarks", "notifications", "sidePanel", "tabs", "activeTab", "scripting", "system.cpu", "system.memory"]
+  "permissions": ["storage", "geolocation", "bookmarks", "notifications", "sidePanel", "tabs", "activeTab", "scripting", "system.cpu", "system.memory"],
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["src/content/clipboardCapture.js"],
+      "run_at": "document_idle"
+    }
+  ]
 }

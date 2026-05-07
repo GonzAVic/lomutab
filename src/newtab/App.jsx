@@ -1,23 +1,17 @@
 import React, { useState } from 'react'
-import { Plus, Sun, Moon, Monitor } from 'lucide-react'
+import { Plus, Settings } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { useLayout } from './useLayout'
-import { useAppearance } from '@/shared/useAppearance'
 import GridLayout from './GridLayout'
 import WidgetPicker from './WidgetPicker'
 import StatusBar from './StatusBar'
-
-const MODES = [
-  { value: 'light', icon: Sun, label: 'Light' },
-  { value: 'dark', icon: Moon, label: 'Dark' },
-  { value: 'system', icon: Monitor, label: 'System' },
-]
+import SettingsDrawer from '@/settings/SettingsDrawer'
 
 export default function App() {
   const [pickerOpen, setPickerOpen] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const { layout, widgets, loaded, addWidget, removeWidget, updateWidgetConfig, onLayoutChange } = useLayout()
-  const { colorMode, setMode } = useAppearance()
 
   if (!loaded) return null
 
@@ -48,29 +42,21 @@ export default function App() {
 
         {/* Fixed controls — bottom right */}
         <div className="fixed bottom-6 right-6 flex items-center gap-2">
-          {/* Theme toggle */}
-          <div className="flex items-center rounded-full border bg-background/80 p-1 shadow backdrop-blur-sm">
-            {MODES.map(({ value, icon: Icon, label }) => (
-              <Tooltip key={value}>
-                <TooltipTrigger asChild>
-                  <button
-                    onClick={() => setMode(value)}
-                    aria-label={label}
-                    className={`rounded-full p-1.5 transition-colors ${
-                      colorMode === value
-                        ? 'bg-primary text-primary-foreground'
-                        : 'text-muted-foreground hover:text-foreground'
-                    }`}
-                  >
-                    <Icon className="h-3.5 w-3.5" />
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent>{label}</TooltipContent>
-              </Tooltip>
-            ))}
-          </div>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                size="icon"
+                variant="outline"
+                className="h-10 w-10 rounded-full shadow-md bg-background/80 backdrop-blur-sm"
+                onClick={() => setSettingsOpen(true)}
+                aria-label="Settings"
+              >
+                <Settings className="h-4 w-4" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Settings</TooltipContent>
+          </Tooltip>
 
-          {/* Add widget */}
           {!isEmpty && (
             <Tooltip>
               <TooltipTrigger asChild>
@@ -93,6 +79,8 @@ export default function App() {
           onOpenChange={setPickerOpen}
           onAdd={addWidget}
         />
+
+        <SettingsDrawer open={settingsOpen} onOpenChange={setSettingsOpen} />
 
         <StatusBar />
       </div>

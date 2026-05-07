@@ -44,7 +44,7 @@ export default function WidgetWrapper({ instanceId, widgetId, config, onRemove, 
       {/* Widget content */}
       <div className="min-h-0 flex-1">
         <WidgetErrorBoundary>
-          {descriptor ? (
+          {descriptor?.component ? (
             <React.Suspense
               fallback={
                 <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
