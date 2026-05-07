@@ -25,5 +25,16 @@ export default {
       },
     },
   },
-  plugins: [require('tailwindcss-animate'), require('@tailwindcss/typography')],
+  plugins: [
+    require('tailwindcss-animate'),
+    require('@tailwindcss/typography'),
+    function ({ addUtilities }) {
+      addUtilities({
+        '.bg-checkerboard': {
+          backgroundImage: 'repeating-conic-gradient(#80808022 0% 25%, transparent 0% 50%)',
+          backgroundSize: '16px 16px',
+        },
+      })
+    },
+  ],
 }

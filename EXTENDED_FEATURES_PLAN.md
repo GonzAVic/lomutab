@@ -57,53 +57,88 @@ Features planeadas para implementar a futuro. Cada sección describe el flujo de
 
 ## 3. Screenshot + Editor
 
-**Qué es:** Herramienta que captura el viewport de la pestaña activa. Al capturar, aparece un helper flotante en el viewport con acciones rápidas y la opción de abrir el side panel para editar la imagen. El helper está diseñado como plataforma reutilizable para futuros features.
+**Qué es:** Herramienta que captura el viewport de la pestaña activa. Al capturar, aparece un helper flotante en el viewport con acciones rápidas y la opción de abrir el side panel para editar la imagen.
 
-**Flujo de usuario:**
-1. Usuario activa la captura — desde el side panel o un keyboard shortcut futuro
-2. `captureVisibleTab()` captura el viewport
-3. Aparece un **helper flotante** en la esquina inferior derecha del viewport con thumbnail de la captura
-4. El helper ofrece acciones rápidas: Download, Copy, Dismiss — y el botón principal "Edit in Side Panel"
-5. Click en "Edit in Side Panel" → abre el panel con el screenshot cargado en un canvas editable
-6. Herramientas de edición: crop, flecha, rectángulo, texto, difuminar área
-7. Export: "Download PNG" o "Copy to clipboard"
+---
+
+### ✅ Phase 1 — Captura + Helper flotante (implementado)
+
+**Flujo:**
+1. Usuario presiona "Capture screenshot" en el side panel
+2. `captureVisibleTab()` captura el viewport → guarda en `chrome.storage.session`
+3. Aparece un **helper flotante** (Shadow DOM, bottom-right, z-index máximo) con:
+   - Thumbnail de la captura (134px, object-fit top)
+   - Botones: Download, Copy PNG, Edit (abre side panel)
+   - Auto-dismiss 8s con barra de progreso animada
+   - Click en thumbnail → preview fullscreen en nueva pestaña
+
+**Archivos:**
+- `src/content/screenshotHelper.js` — Shadow DOM helper inyectado post-captura
+- `src/background/index.js` — handler `LOMU_SCREENSHOT` + `LOMU_SCREENSHOT_EDIT`
+- `manifest.json` — content script registrado + permisos
+
+---
+
+### ✅ Phase 2 — Editor con Konva (implementado)
+
+**Flujo:**
+1. Side panel muestra el screenshot cargado en un canvas editable (react-konva)
+2. Toolbar: Select, Arrow, Text, Highlight (rect), Redact (rect negro), Undo
+3. 6 colores predefinidos para las anotaciones
+4. Shapes almacenados en **coordenadas naturales** (resolución original) — el stage usa `scaleX/scaleY` para que todo escale correctamente al redimensionar el panel
+5. Texto: click para crear, doble click para editar (textarea flotante posicionada sobre el canvas)
+6. Delete/Backspace elimina el shape seleccionado
+7. Export: Download PNG o Copy PNG — siempre a resolución original via `pixelRatio = image.width / stageWidth`
+8. Botón "Retake" para capturar de nuevo sin perder el contexto del panel
+
+**Archivos:**
+- `src/widgets/screenshot/ScreenshotEditor.jsx` — editor Konva completo
+- `src/widgets/screenshot/ScreenshotSidePanel.jsx` — panel wrapper con hook de captura
+- `src/widgets/registry.js` — entrada `screenshot` (side-panel only)
+
+**Dependencias:** `konva@10`, `react-konva@18.2.10`
+
+---
+
+### Phase 3 — Crop + Blur real (pendiente)
+
+**Crop:**
+- El usuario dibuja una región sobre el canvas y aplica el recorte
+- La imagen base se reemplaza por la región recortada (nuevo naturalWidth/naturalHeight)
+- Todos los shapes existentes se offsetan por la región de crop
+- UI: herramienta "Crop" en toolbar → drag para definir región → botón "Apply Crop"
+
+**Blur / Pixelate:**
+- Alternativa al Redact negro sólido actual
+- Efecto pixelado sobre la región seleccionada — preserva contexto visual sin revelar contenido
+- Implementación: extraer ImageData de la región, reducir resolución y escalar de vuelta, re-inyectar en canvas como `KonvaImage`
+
+---
+
+### Phase 4 — Callouts numerados (pendiente)
+
+**Qué es:** Badges circulares con número auto-incremental (1, 2, 3…) que el usuario coloca sobre el screenshot para documentar pasos secuenciales — similar a Scribe pero estático.
+
+**Flujo:**
+- Herramienta "Step" en toolbar — al hacer click coloca un badge numerado
+- El contador se incrementa automáticamente con cada badge colocado
+- Al seleccionar un badge existente se puede cambiar el número manualmente
+- Opcional: línea de conexión entre badges en orden
+
+**Valor:** Convierte el editor en una herramienta de documentación de procesos, no solo de "marcar cosas". Diferenciador de producto frente a otras extensiones de screenshot.
 
 ---
 
 ### Helper flotante (Viewport Action Panel)
 
-El helper es un componente inyectado por el content script en el viewport de la página. Está diseñado como **plataforma reutilizable** — no solo para screenshots, sino para cualquier feature que necesite surfacear una acción al usuario mientras navega.
+Diseñado como **plataforma reutilizable** — la misma infraestructura Shadow DOM sirve para cualquier feature que necesite notificar al usuario mientras navega.
 
-**Diseño:**
-- Posición: fixed, bottom-right, con margen para no tapar el contenido
-- Contiene: thumbnail de la acción (screenshot, GIF frame, clipboard preview) + botones de acción
-- Auto-dismiss tras 8 segundos si el usuario no interactúa
-- Animación de entrada (slide-up) y salida (fade-out)
-- Botón X para cerrar manualmente
-
-**Implementación técnica:**
-- Inyectado como **Shadow DOM** para aislar estilos completamente de la página host — sin riesgo de conflictos CSS
-- El content script recibe el dataURL desde el background vía `chrome.runtime.onMessage`
-- "Open Side Panel" envía mensaje al background → `chrome.sidePanel.open()` → side panel recibe el screenshot via storage o mensaje directo
-- El helper se destruye del DOM al hacer cualquier acción o al auto-dismissarse
-
-**Usos futuros del helper (misma infraestructura):**
-- **GIF Recorder** → al terminar grabación: "GIF listo — Edit o Download"
-- **Clipboard** → al capturar un copy: "Guardado en tu historial"
+**Usos futuros:**
+- **GIF Recorder** → "GIF listo — Edit o Download"
+- **Clipboard** → "Guardado en tu historial"
 - **Cualquier acción background** → notificación contextual sin abrir el side panel
 
----
-
-**Datos:**
-- La captura nunca se guarda en storage — se pasa en memoria entre background → content script → side panel
-- Si el usuario cierra el helper sin editar, la imagen se descarta
-
-**Consideraciones técnicas:**
-- API: `chrome.tabs.captureVisibleTab()` — requiere permiso `activeTab`
-- Shadow DOM: `element.attachShadow({ mode: 'open' })` — estilos completamente aislados
-- La edición se hace sobre un `<canvas>` en el side panel con la imagen como base
-- Para el difuminado: pixelate región seleccionada sobre el ImageData del canvas
-- MVP: helper + download/copy sin editor; editor en v2
+**Nota:** No es posible detectar screenshots del sistema operativo (Cmd+Shift+3/4 en macOS) — el OS los intercepta antes de que Chrome los vea. El helper solo se activa por capturas internas de la extensión.
 
 ---
 
@@ -249,7 +284,7 @@ Caja de texto en el widget que al hacer submit añade un bloque al final de una 
 |----------------------|-------------|----------------------------|--------------------------|
 | Google Calendar      | Alta        | Free (read) / Pro (write)  | Google Cloud OAuth       |
 | HTTP Triggers        | Media       | Free (3) / Pro (∞)         | Ninguna                  |
-| Screenshot + Editor  | Media-alta  | Free (capture) / Pro (editor) | Ninguna               |
+| Screenshot + Editor  | Media-alta  | Free (capture+editor) / Pro (crop, blur, callouts) | Ninguna |
 | Notion Widget        | Media       | Pro                        | Notion Integration Token |
 | GIF Recorder         | Media-alta  | Free (15f) / Pro (∞)       | Ninguna                  |
 | Shareable Collections | Baja-media | Free                       | Página estática en web   |
