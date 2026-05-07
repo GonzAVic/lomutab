@@ -57,25 +57,53 @@ Features planeadas para implementar a futuro. Cada sección describe el flujo de
 
 ## 3. Screenshot + Editor
 
-**Qué es:** Herramienta en el side panel que captura el viewport de la pestaña activa, permite anotaciones básicas y exporta como PNG.
+**Qué es:** Herramienta que captura el viewport de la pestaña activa. Al capturar, aparece un helper flotante en el viewport con acciones rápidas y la opción de abrir el side panel para editar la imagen. El helper está diseñado como plataforma reutilizable para futuros features.
 
 **Flujo de usuario:**
-1. Usuario abre el side panel y selecciona "Screenshot"
-2. Click en "Capture" → captura el viewport visible de la pestaña activa
-3. La imagen aparece en un canvas editable dentro del panel
-4. Herramientas de edición: crop, flecha, rectángulo, texto, difuminar área (para datos sensibles)
-5. Botones: "Download PNG", "Copy to clipboard", "Open in new tab" (full size)
+1. Usuario activa la captura — desde el side panel o un keyboard shortcut futuro
+2. `captureVisibleTab()` captura el viewport
+3. Aparece un **helper flotante** en la esquina inferior derecha del viewport con thumbnail de la captura
+4. El helper ofrece acciones rápidas: Download, Copy, Dismiss — y el botón principal "Edit in Side Panel"
+5. Click en "Edit in Side Panel" → abre el panel con el screenshot cargado en un canvas editable
+6. Herramientas de edición: crop, flecha, rectángulo, texto, difuminar área
+7. Export: "Download PNG" o "Copy to clipboard"
+
+---
+
+### Helper flotante (Viewport Action Panel)
+
+El helper es un componente inyectado por el content script en el viewport de la página. Está diseñado como **plataforma reutilizable** — no solo para screenshots, sino para cualquier feature que necesite surfacear una acción al usuario mientras navega.
+
+**Diseño:**
+- Posición: fixed, bottom-right, con margen para no tapar el contenido
+- Contiene: thumbnail de la acción (screenshot, GIF frame, clipboard preview) + botones de acción
+- Auto-dismiss tras 8 segundos si el usuario no interactúa
+- Animación de entrada (slide-up) y salida (fade-out)
+- Botón X para cerrar manualmente
+
+**Implementación técnica:**
+- Inyectado como **Shadow DOM** para aislar estilos completamente de la página host — sin riesgo de conflictos CSS
+- El content script recibe el dataURL desde el background vía `chrome.runtime.onMessage`
+- "Open Side Panel" envía mensaje al background → `chrome.sidePanel.open()` → side panel recibe el screenshot via storage o mensaje directo
+- El helper se destruye del DOM al hacer cualquier acción o al auto-dismissarse
+
+**Usos futuros del helper (misma infraestructura):**
+- **GIF Recorder** → al terminar grabación: "GIF listo — Edit o Download"
+- **Clipboard** → al capturar un copy: "Guardado en tu historial"
+- **Cualquier acción background** → notificación contextual sin abrir el side panel
+
+---
 
 **Datos:**
-- La captura nunca se guarda en storage — vive solo en memoria mientras el panel está abierto
-- Historial opcional: últimas N capturas en `chrome.storage.local` (thumbnail + dataURL)
+- La captura nunca se guarda en storage — se pasa en memoria entre background → content script → side panel
+- Si el usuario cierra el helper sin editar, la imagen se descarta
 
 **Consideraciones técnicas:**
 - API: `chrome.tabs.captureVisibleTab()` — requiere permiso `activeTab`
+- Shadow DOM: `element.attachShadow({ mode: 'open' })` — estilos completamente aislados
 - La edición se hace sobre un `<canvas>` en el side panel con la imagen como base
 - Para el difuminado: pixelate región seleccionada sobre el ImageData del canvas
-- Alternativa más simple para MVP: captura + download sin editor, agregar editor en v2
-- Puede vivir como side panel tool (sin widget en el grid)
+- MVP: helper + download/copy sin editor; editor en v2
 
 ---
 
@@ -159,6 +187,62 @@ Caja de texto en el widget que al hacer submit añade un bloque al final de una 
 
 ---
 
+## 6. Shareable Collections (Growth Loop)
+
+**Qué es:** Botón "Share" en el widget de Bookmarks que genera un link con los datos de una carpeta o colección. El link abre una página pública en el sitio web de LomuTab que muestra los bookmarks de forma visual con un CTA para instalar la extensión. Loop de crecimiento orgánico — cada colección compartida es una puerta de entrada al producto.
+
+**Flujo de usuario:**
+1. Usuario tiene una carpeta de bookmarks en el widget
+2. Hover sobre la carpeta → aparece botón "Share"
+3. Click → se genera un link del tipo `lomutab.com/s?d=<base64>`
+4. Se copia al clipboard automáticamente con confirmación visual ("Link copied!")
+5. El receptor abre el link → ve una página limpia con los bookmarks organizados
+6. La página tiene branding de LomuTab + CTA: "Build your own dashboard → Install free"
+
+**La página de share (`/s`):**
+- Lee el query param `?d=` → decodifica base64 → parsea JSON
+- Renderiza los bookmarks en un grid con favicon, título y dominio
+- Header con el nombre de la colección y "Shared with LomuTab"
+- Footer con CTA de instalación + link a la landing page
+- Sin login, sin backend — todo el contenido está en la URL
+
+**Datos codificados en la URL:**
+```json
+{
+  "title": "Design Resources",
+  "author": "opcional — si el usuario quiere incluir su nombre",
+  "items": [
+    { "title": "Figma", "url": "https://figma.com", "favicon": "https://..." },
+    { "title": "Dribbble", "url": "https://dribbble.com", "favicon": "https://..." }
+  ]
+}
+```
+→ `JSON.stringify` → `btoa` → `encodeURIComponent` → query param `?d=`
+
+**Límites de URL:**
+- Navegadores modernos soportan URLs de ~32KB — suficiente para 50–100 bookmarks
+- Si la colección supera ~80 items, truncar con aviso: "Showing first 80 items"
+- Usar hash fragment (`#d=`) en vez de query param para que los datos no lleguen al servidor
+
+**Consideraciones técnicas:**
+- La página `/s` puede ser un HTML estático — no necesita backend ni base de datos
+- Los favicons se sirven desde la URL original del bookmark (pueden fallar si el sitio cambia) — fallback a inicial del dominio
+- El link es inmutable — si el usuario cambia sus bookmarks, el link viejo sigue apuntando a la colección original (esto es una feature, no un bug)
+- Para MVP: solo Bookmarks. Expandible a otros widgets después (ver abajo)
+
+**Expansión futura a otros widgets:**
+- **Notes** → compartir una nota como página legible (como Notion share)
+- **Dashboard layout** → compartir tu configuración de widgets como inspiración ("rate my setup")
+- **Pomodoro stats** → compartir tu racha semanal como imagen generada
+
+**Por qué es un buen growth loop:**
+- El receptor no necesita tener LomuTab instalado para ver el contenido → cero fricción
+- El contenido es útil por sí solo (bookmarks reales) → el receptor tiene motivo para abrirlo
+- El branding está presente en cada página compartida → impressions orgánicas
+- El CTA está en contexto → "si te gustó esto, instala la extensión y crea el tuyo"
+
+---
+
 ## Resumen rápido
 
 | Feature              | Complejidad | Tier sugerido              | Dependencia externa      |
@@ -168,3 +252,4 @@ Caja de texto en el widget que al hacer submit añade un bloque al final de una 
 | Screenshot + Editor  | Media-alta  | Free (capture) / Pro (editor) | Ninguna               |
 | Notion Widget        | Media       | Pro                        | Notion Integration Token |
 | GIF Recorder         | Media-alta  | Free (15f) / Pro (∞)       | Ninguna                  |
+| Shareable Collections | Baja-media | Free                       | Página estática en web   |

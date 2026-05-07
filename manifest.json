@@ -13,6 +13,14 @@
       "matches": ["<all_urls>"],
       "js": ["src/content/clipboardCapture.js"],
       "run_at": "document_idle"
+    },
+    {
+      "matches": ["<all_urls>"],
+      "js": ["src/content/screenshotHelper.js"],
+      "run_at": "document_idle"
     }
-  ]
+  ],
+  "externally_connectable": {
+    "matches": ["https://lomutab.com/*", "http://localhost:4321/*"]
+  }
 }

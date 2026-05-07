@@ -5,6 +5,49 @@ chrome.action.onClicked.addListener((tab) => {
 const CLIPBOARD_KEY = 'clipboard_history'
 const CLIPBOARD_MAX = 50
 
+// ── Screenshot ────────────────────────────────────────────────────────────────
+function getActiveTab(cb) {
+  chrome.tabs.query({ active: true, currentWindow: true }, ([tab]) => cb(tab ?? null))
+}
+
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message.type === 'LOMU_SCREENSHOT') {
+    getActiveTab((tab) => {
+      if (!tab) { sendResponse({ ok: false }); return }
+      chrome.tabs.captureVisibleTab(tab.windowId, { format: 'png' }, (dataURL) => {
+        if (chrome.runtime.lastError || !dataURL) { sendResponse({ ok: false }); return }
+        chrome.storage.session.set({ lomu_screenshot: dataURL })
+        chrome.tabs.sendMessage(tab.id, { type: 'LOMU_SCREENSHOT_TAKEN', dataURL })
+        sendResponse({ ok: true })
+      })
+    })
+    return true
+  }
+
+  if (message.type === 'LOMU_SCREENSHOT_EDIT') {
+    getActiveTab((tab) => {
+      if (tab) chrome.sidePanel.open({ windowId: tab.windowId })
+    })
+  }
+})
+
+chrome.runtime.onMessageExternal.addListener((message, sender, sendResponse) => {
+  if (message.type === 'LOMU_IMPORT_BOOKMARKS') {
+    const { title, items } = message
+    chrome.bookmarks.create({ title }, (folder) => {
+      let done = 0
+      if (!items.length) { sendResponse({ ok: true, folderId: folder.id }); return }
+      items.forEach(({ title: t, url }) => {
+        chrome.bookmarks.create({ parentId: folder.id, title: t, url }, () => {
+          done++
+          if (done === items.length) sendResponse({ ok: true, folderId: folder.id, folderTitle: title })
+        })
+      })
+    })
+    return true
+  }
+})
+
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.type === 'FETCH_RSS') {
     fetch(message.url)

@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shared Bookmarks · LomuTab</title>
+  <meta name="description" content="A curated bookmark collection shared with LomuTab." />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f6f6f7;
+      --surface: #ffffff;
+      --border: #e4e4e7;
+      --text: #09090b;
+      --muted: #71717a;
+      --primary: #6d28d9;
+      --primary-fg: #ffffff;
+      --radius: 10px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #09090b;
+        --surface: #18181b;
+        --border: #27272a;
+        --text: #fafafa;
+        --muted: #a1a1aa;
+      }
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* NAV */
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .logo {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    .cta-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--primary);
+      color: var(--primary-fg);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 8px;
+      text-decoration: none;
+      transition: opacity 0.15s;
+    }
+    .cta-nav:hover { opacity: 0.88; }
+
+    /* MAIN */
+    main {
+      flex: 1;
+      max-width: 720px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+
+    /* HEADER */
+    .collection-header {
+      margin-bottom: 28px;
+    }
+
+    .collection-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .collection-title {
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .collection-count {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* GRID */
+    .bookmarks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 12px;
+    }
+
+    .bookmark-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      text-decoration: none;
+      color: var(--text);
+      transition: border-color 0.15s, box-shadow 0.15s;
+      overflow: hidden;
+    }
+
+    .bookmark-card:hover {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 12%, transparent);
+    }
+
+    .bookmark-favicon {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      object-fit: contain;
+      flex-shrink: 0;
+      background: var(--bg);
+    }
+
+    .bookmark-favicon-fallback {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .bookmark-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .bookmark-title {
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bookmark-domain {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+
+    /* ERROR / EMPTY */
+    .message {
+      text-align: center;
+      padding: 80px 24px;
+      color: var(--muted);
+    }
+
+    .message h2 { font-size: 18px; color: var(--text); margin-bottom: 8px; }
+    .message p  { font-size: 14px; }
+
+    /* FOOTER CTA */
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 32px 24px;
+      text-align: center;
+    }
+
+    .footer-label {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .cta-big {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--primary);
+      color: var(--primary-fg);
+      font-size: 14px;
+      font-weight: 700;
+      padding: 12px 24px;
+      border-radius: 10px;
+      text-decoration: none;
+      transition: opacity 0.15s;
+    }
+    .cta-big:hover { opacity: 0.88; }
+
+    .footer-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="logo" href="./landing.html">LomuTab</a>
+  <a class="cta-nav" href="https://chrome.google.com/webstore" target="_blank">
+    Install free →
+  </a>
+</nav>
+
+<main id="main">
+  <div class="message">
+    <h2>Loading collection…</h2>
+  </div>
+</main>
+
+<footer>
+  <p class="footer-label">Want to build your own bookmark dashboard?</p>
+  <a class="cta-big" href="https://chrome.google.com/webstore" target="_blank">
+    Get LomuTab — it's free
+  </a>
+  <p class="footer-sub">A modular new tab dashboard · Free forever · Open source</p>
+</footer>
+
+<script>
+  function getFaviconUrl(url) {
+    try {
+      const { hostname } = new URL(url)
+      return `https://www.google.com/s2/favicons?domain=${hostname}&sz=32`
+    } catch {
+      return null
+    }
+  }
+
+  function getDomain(url) {
+    try { return new URL(url).hostname.replace('www.', '') }
+    catch { return url }
+  }
+
+  function decode(hash) {
+    const raw = hash.startsWith('#d=') ? hash.slice(3) : hash.slice(1)
+    if (!raw) return null
+    try {
+      return JSON.parse(decodeURIComponent(escape(atob(raw))))
+    } catch {
+      return null
+    }
+  }
+
+  function renderFavicon(url, title) {
+    const src = getFaviconUrl(url)
+    if (!src) return `<div class="bookmark-favicon-fallback">${(title?.[0] ?? '?').toUpperCase()}</div>`
+    return `<img
+      class="bookmark-favicon"
+      src="${src}"
+      alt=""
+      onerror="this.outerHTML='<div class=\\"bookmark-favicon-fallback\\">${(title?.[0] ?? '?').toUpperCase()}</div>'"
+    />`
+  }
+
+  function render(data) {
+    const main = document.getElementById('main')
+
+    if (!data || !Array.isArray(data.items) || data.items.length === 0) {
+      main.innerHTML = `
+        <div class="message">
+          <h2>Nothing to show</h2>
+          <p>This collection appears to be empty or the link is invalid.</p>
+        </div>`
+      return
+    }
+
+    document.title = `${data.title} · LomuTab`
+
+    const cards = data.items.map(({ title, url }) => `
+      <a class="bookmark-card" href="${url}" target="_blank" rel="noopener noreferrer">
+        ${renderFavicon(url, title)}
+        <div class="bookmark-info">
+          <div class="bookmark-title">${title || getDomain(url)}</div>
+          <div class="bookmark-domain">${getDomain(url)}</div>
+        </div>
+      </a>
+    `).join('')
+
+    main.innerHTML = `
+      <div class="collection-header">
+        <p class="collection-label">Shared collection</p>
+        <h1 class="collection-title">${data.title}</h1>
+        <p class="collection-count">${data.items.length} bookmark${data.items.length !== 1 ? 's' : ''}</p>
+      </div>
+      <div class="bookmarks-grid">${cards}</div>
+    `
+  }
+
+  render(decode(location.hash))
+</script>
+
+</body>
+</html>
