@@ -187,6 +187,15 @@ import CallToAction from '../components/CallToAction.astro'
     margin-top: 1px;
   }
 
+  /* Note card */
+  :global(.note-card) {
+    background: var(--card-light);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 28px 32px;
+    margin-top: 24px;
+  }
+
   /* Empty / error */
   :global(.share-empty) {
     text-align: center;
@@ -220,11 +229,25 @@ import CallToAction from '../components/CallToAction.astro'
   }
 
   function decode(hash) {
-    const raw = hash.startsWith('#d=') ? hash.slice(3) : hash.slice(1)
+    let raw = ''
+    if (hash.startsWith('#d=') || hash.startsWith('#n=')) raw = hash.slice(3)
+    else raw = hash.slice(1)
     if (!raw) return null
     try { return JSON.parse(decodeURIComponent(escape(atob(raw)))) } catch {}
     try { return JSON.parse(atob(raw)) } catch {}
     return null
+  }
+
+  function sanitizeHTML(html) {
+    const doc = new DOMParser().parseFromString(html, 'text/html')
+    doc.querySelectorAll('script,style,iframe,object,embed,form').forEach(el => el.remove())
+    doc.querySelectorAll('*').forEach(el => {
+      [...el.attributes].forEach(attr => {
+        if (attr.name.startsWith('on')) el.removeAttribute(attr.name)
+        if (attr.name === 'href' && /^javascript:/i.test(attr.value)) el.removeAttribute(attr.name)
+      })
+    })
+    return doc.body.innerHTML
   }
 
   function faviconError(img) {
@@ -242,8 +265,21 @@ import CallToAction from '../components/CallToAction.astro'
     return `<img class="bookmark-favicon" src="${src}" alt="" data-fallback="${fallback}" onerror="faviconError(this)" />`
   }
 
+  function renderNote(data) {
+    const main = document.getElementById('main')
+    document.title = `${data.name || 'Note'} · LomuTab`
+    const html = sanitizeHTML(data.html || '')
+    main.innerHTML = `
+      <p class="collection-label">Shared note</p>
+      <h1 class="collection-title">${data.name || 'Note'}</h1>
+      <div class="note-card">
+        <div class="note-body">${html}</div>
+      </div>`
+  }
+
   function render(data) {
     const main = document.getElementById('main')
+    if (data?.type === 'note') { renderNote(data); return }
     if (!data || !Array.isArray(data.items) || data.items.length === 0) {
       main.innerHTML = `
         <div class="share-empty">

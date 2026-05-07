@@ -1,11 +1,12 @@
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { useEditor, EditorContent } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import Placeholder from '@tiptap/extension-placeholder'
 import CharacterCount from '@tiptap/extension-character-count'
-import { Bold, Italic, Heading2, List, ListOrdered, Code } from 'lucide-react'
+import { Bold, Italic, Heading2, List, ListOrdered, Code, Share2, Check } from 'lucide-react'
 import { cn } from '@/shared/utils'
-import { useNoteContent } from './useNotesStore'
+import { useNoteContent, useNotesStore } from './useNotesStore'
+import { buildNoteShareUrl } from './shareNote'
 
 function ToolbarButton({ onClick, active, children, title }) {
   return (
@@ -22,8 +23,35 @@ function ToolbarButton({ onClick, active, children, title }) {
   )
 }
 
+function ShareButton({ editor, noteName }) {
+  const [copied, setCopied] = useState(false)
+
+  function share() {
+    if (!editor) return
+    const html = editor.getHTML()
+    const url = buildNoteShareUrl(noteName || 'Note', html)
+    navigator.clipboard.writeText(url).then(() => {
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1500)
+    })
+  }
+
+  return (
+    <button
+      onMouseDown={(e) => e.preventDefault()}
+      onClick={share}
+      title="Copy share link"
+      className="rounded p-1 transition-colors hover:bg-accent text-muted-foreground"
+    >
+      {copied ? <Check className="h-3.5 w-3.5 text-green-500" /> : <Share2 className="h-3.5 w-3.5" />}
+    </button>
+  )
+}
+
 export default function NotesWidget({ config }) {
   const { fontSize = 'sm', noteId } = config
+  const { notes } = useNotesStore()
+  const noteName = notes.find((n) => n.id === noteId)?.name ?? 'Note'
 
   // saveRef lets onUpdate always call the latest save without recreating the editor
   const saveRef = useRef(null)
@@ -101,7 +129,10 @@ export default function NotesWidget({ config }) {
         <ToolbarButton onClick={() => editor.chain().focus().toggleCode().run()} active={editor?.isActive('code')} title="Inline code">
           <Code className="h-3.5 w-3.5" />
         </ToolbarButton>
-        <span className="ml-auto text-[10px] text-muted-foreground tabular-nums">{charCount}</span>
+        <div className="ml-auto flex items-center gap-1">
+          <ShareButton editor={editor} noteName={noteName} />
+          <span className="text-[10px] text-muted-foreground tabular-nums">{charCount}</span>
+        </div>
       </div>
 
       <EditorContent

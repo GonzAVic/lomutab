@@ -3,9 +3,10 @@ import { useEditor, EditorContent } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import Placeholder from '@tiptap/extension-placeholder'
 import CharacterCount from '@tiptap/extension-character-count'
-import { Bold, Italic, Heading2, List, ListOrdered, Code, Plus, Pencil, Trash2 } from 'lucide-react'
+import { Bold, Italic, Heading2, List, ListOrdered, Code, Plus, Pencil, Trash2, Share2, Check } from 'lucide-react'
 import { cn } from '@/shared/utils'
 import { useNotesStore, useNoteContent } from './useNotesStore'
+import { buildNoteShareUrl } from './shareNote'
 
 function ToolbarButton({ onClick, active, children, title }) {
   return (
@@ -18,6 +19,30 @@ function ToolbarButton({ onClick, active, children, title }) {
       )}
     >
       {children}
+    </button>
+  )
+}
+
+function ShareNoteButton({ editor, noteName }) {
+  const [copied, setCopied] = useState(false)
+
+  function share() {
+    if (!editor) return
+    const url = buildNoteShareUrl(noteName || 'Note', editor.getHTML())
+    navigator.clipboard.writeText(url).then(() => {
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1500)
+    })
+  }
+
+  return (
+    <button
+      onMouseDown={(e) => e.preventDefault()}
+      onClick={share}
+      title="Copy share link"
+      className="rounded p-1 transition-colors hover:bg-accent text-muted-foreground"
+    >
+      {copied ? <Check className="h-3.5 w-3.5 text-green-500" /> : <Share2 className="h-3.5 w-3.5" />}
     </button>
   )
 }
@@ -173,7 +198,10 @@ export default function NotesSidePanel() {
             <ToolbarButton onClick={() => editor.chain().focus().toggleCode().run()} active={editor?.isActive('code')} title="Inline code">
               <Code className="h-3.5 w-3.5" />
             </ToolbarButton>
-            <span className="ml-auto text-[10px] text-muted-foreground tabular-nums">{charCount}</span>
+            <div className="ml-auto flex items-center gap-1">
+              <ShareNoteButton editor={editor} noteName={activeNote.name} />
+              <span className="text-[10px] text-muted-foreground tabular-nums">{charCount}</span>
+            </div>
           </div>
 
           <EditorContent
