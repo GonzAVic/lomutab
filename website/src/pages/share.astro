@@ -1,19 +1,18 @@
 ---
 import Base from '../layouts/Base.astro'
-import CallToAction from '../components/CallToAction.astro'
 ---
 
-<Base title="Shared Bookmarks · LomuTab" description="A curated bookmark collection shared with LomuTab.">
+<Base title="Shared · LomuTab" description="Content shared with LomuTab.">
 
   <section class="share-section">
     <div class="container">
       <div id="main" class="share-main">
-        <p class="share-loading">Loading collection…</p>
+        <p class="share-loading">Loading…</p>
       </div>
     </div>
   </section>
 
-  <CallToAction />
+  <section id="share-cta" class="scta" style="display:none"></section>
 
 </Base>
 
@@ -95,28 +94,15 @@ import CallToAction from '../components/CallToAction.astro'
     box-shadow: 0 0 0 3px rgba(99,102,241,0.1);
   }
   :global(.install-prompt-glyph) {
-    width: 36px;
-    height: 36px;
+    width: 36px; height: 36px;
     flex-shrink: 0;
     border-radius: 8px;
   }
-  :global(.install-prompt-text) {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-  :global(.install-prompt-title) {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--text-dark);
-  }
-  :global(.install-prompt-sub) {
-    font-size: 12px;
-    color: var(--indigo);
-    font-weight: 500;
-  }
+  :global(.install-prompt-text) { display: flex; flex-direction: column; gap: 2px; }
+  :global(.install-prompt-title) { font-size: 13px; font-weight: 600; color: var(--text-dark); }
+  :global(.install-prompt-sub) { font-size: 12px; color: var(--indigo); font-weight: 500; }
 
-  /* Grid */
+  /* Bookmarks grid */
   :global(.bookmarks-grid) {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
@@ -136,25 +122,20 @@ import CallToAction from '../components/CallToAction.astro'
     transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
     overflow: hidden;
   }
-
   :global(.bookmark-card:hover) {
     border-color: var(--indigo);
     box-shadow: 0 0 0 3px rgba(99,102,241,0.1);
     transform: translateY(-1px);
   }
-
   :global(.bookmark-favicon) {
-    width: 24px;
-    height: 24px;
+    width: 24px; height: 24px;
     border-radius: 6px;
     object-fit: contain;
     flex-shrink: 0;
     background: var(--bg-light);
   }
-
   :global(.bookmark-favicon-fallback) {
-    width: 24px;
-    height: 24px;
+    width: 24px; height: 24px;
     border-radius: 6px;
     background: var(--indigo-soft);
     display: flex;
@@ -166,24 +147,15 @@ import CallToAction from '../components/CallToAction.astro'
     color: var(--indigo);
     flex-shrink: 0;
   }
-
   :global(.bookmark-info) { min-width: 0; flex: 1; }
-
   :global(.bookmark-title) {
-    font-size: 13px;
-    font-weight: 500;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    font-size: 13px; font-weight: 500;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     color: var(--text-dark);
   }
-
   :global(.bookmark-domain) {
-    font-size: 11px;
-    color: var(--text-muted);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    font-size: 11px; color: var(--text-muted);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     margin-top: 1px;
   }
 
@@ -197,21 +169,183 @@ import CallToAction from '../components/CallToAction.astro'
   }
 
   /* Empty / error */
-  :global(.share-empty) {
-    text-align: center;
-    padding: 80px 0;
+  :global(.share-empty) { text-align: center; padding: 80px 0; }
+  :global(.share-empty h2) { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 8px; }
+  :global(.share-empty p) { font-size: 15px; color: var(--text-muted); }
+
+  /* ── Contextual CTA ───────────────────────────────────────── */
+  .scta {
+    background: var(--bg-dark);
+    color: var(--text-light);
+    padding: 100px 0;
+    position: relative;
+    overflow: hidden;
   }
 
-  :global(.share-empty h2) {
-    font-size: 22px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    margin-bottom: 8px;
+  .scta::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 75% 50%, rgba(99,102,241,0.18) 0%, transparent 60%);
+    pointer-events: none;
   }
 
-  :global(.share-empty p) {
+  /* Two-column layout: text left, widget right */
+  :global(.scta-inner) {
+    position: relative;
+    z-index: 1;
+    max-width: var(--max);
+    margin: 0 auto;
+    padding: 0 var(--gutter);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+
+  :global(.scta-text) {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  /* Widget preview card */
+  :global(.scta-widget) {
+    background: #0e0e14;
+    border: 1px solid #22222e;
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow:
+      0 0 0 1px rgba(255,255,255,0.04) inset,
+      0 32px 80px rgba(0,0,0,0.6),
+      0 8px 24px rgba(99,102,241,0.08);
+    width: 100%;
+  }
+
+  :global(.scta-widget-titlebar) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #22222e;
+  }
+
+  :global(.scta-widget-dots) { display: flex; gap: 5px; }
+  :global(.scta-widget-dots span) {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #2e2e3e;
+  }
+  :global(.scta-widget-name) {
+    font-size: 11px;
+    font-weight: 600;
+    color: #3f3f52;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-left: 6px;
+  }
+
+  /* Bookmarks preview rows */
+  :global(.scta-bm-row) {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid #18181f;
+  }
+  :global(.scta-bm-row:last-child) { border-bottom: none; }
+  :global(.scta-bm-favicon) {
+    width: 22px; height: 22px;
+    border-radius: 6px;
+    background: #22222e;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+  :global(.scta-bm-favicon img) { width: 100%; height: 100%; object-fit: contain; }
+  :global(.scta-bm-text) { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  :global(.scta-bm-title) {
+    font-size: 13px; font-weight: 500; color: #c4c4cc;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  :global(.scta-bm-domain) { font-size: 11px; color: #3f3f52; }
+
+  /* Note preview */
+  :global(.scta-note-title) {
+    font-size: 14px; font-weight: 700; color: #e4e4e7; margin-bottom: 12px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  :global(.scta-note-line) {
+    height: 9px; border-radius: 5px; background: #1e1e2a; margin-bottom: 8px;
+  }
+  :global(.scta-note-line:last-child) { margin-bottom: 0; }
+
+  /* Palette preview swatches */
+  :global(.scta-palette-row) { display: flex; gap: 8px; }
+  :global(.scta-palette-swatch) {
+    flex: 1;
+    height: 64px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+
+  /* Text side */
+  :global(.scta-eyebrow) {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #a5b4fc;
+    margin-bottom: 18px;
+  }
+  :global(.scta-title) {
+    font-size: clamp(28px, 3.2vw, 48px);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+    margin-bottom: 18px;
+    text-wrap: balance;
+  }
+  :global(.scta-title em) { font-style: italic; font-weight: 700; color: #a5b4fc; }
+  :global(.scta-sub) {
+    font-size: 16px;
+    color: rgba(249,249,249,0.5);
+    margin-bottom: 36px;
+    line-height: 1.65;
+    text-wrap: pretty;
+    max-width: 42ch;
+  }
+  :global(.scta-btn) {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 26px;
+    background: var(--indigo);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
     font-size: 15px;
-    color: var(--text-muted);
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    font-family: inherit;
+    box-shadow: 0 1px 0 rgba(255,255,255,0.15) inset, 0 4px 20px rgba(99,102,241,0.35);
+    transition: background 0.15s, transform 0.15s;
+  }
+  :global(.scta-btn:hover) { background: var(--indigo-hover); transform: translateY(-1px); }
+  :global(.scta-meta) {
+    margin-top: 14px;
+    font-size: 12px;
+    color: rgba(249,249,249,0.28);
+  }
+
+  @media (max-width: 768px) {
+    :global(.scta-inner) {
+      grid-template-columns: 1fr;
+      gap: 48px;
+    }
+    :global(.scta-widget) { order: -1; }
   }
 </style>
 
@@ -230,7 +364,7 @@ import CallToAction from '../components/CallToAction.astro'
 
   function decode(hash) {
     let raw = ''
-    if (hash.startsWith('#d=') || hash.startsWith('#n=')) raw = hash.slice(3)
+    if (hash.startsWith('#d=') || hash.startsWith('#n=') || hash.startsWith('#p=')) raw = hash.slice(3)
     else raw = hash.slice(1)
     if (!raw) return null
     try { return JSON.parse(decodeURIComponent(escape(atob(raw)))) } catch {}
@@ -251,10 +385,9 @@ import CallToAction from '../components/CallToAction.astro'
   }
 
   function faviconError(img) {
-    const fallback = img.dataset.fallback
     const div = document.createElement('div')
     div.className = 'bookmark-favicon-fallback'
-    div.textContent = fallback
+    div.textContent = img.dataset.fallback
     img.replaceWith(div)
   }
 
@@ -263,6 +396,250 @@ import CallToAction from '../components/CallToAction.astro'
     const fallback = (title?.[0] ?? '?').toUpperCase()
     if (!src) return `<div class="bookmark-favicon-fallback">${fallback}</div>`
     return `<img class="bookmark-favicon" src="${src}" alt="" data-fallback="${fallback}" onerror="faviconError(this)" />`
+  }
+
+  // ── Contextual CTA ────────────────────────────────────────────
+
+  function showCTA(previewHTML, widgetName, title, sub) {
+    const el = document.getElementById('share-cta')
+    el.style.display = 'block'
+    el.innerHTML = `
+      <div class="scta-inner">
+        <div class="scta-text">
+          <p class="scta-eyebrow">LomuTab</p>
+          <h2 class="scta-title">${title}</h2>
+          <p class="scta-sub">${sub}</p>
+          <a class="scta-btn" href="https://chrome.google.com/webstore" target="_blank">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/>
+              <line x1="21.17" y1="8" x2="12" y2="8"/>
+              <line x1="3.95" y1="6.06" x2="8.54" y2="14"/>
+              <line x1="10.88" y1="21.94" x2="15.46" y2="14"/>
+            </svg>
+            Add to Chrome — it's free
+          </a>
+          <p class="scta-meta">Free forever · No account · One click</p>
+        </div>
+        <div class="scta-widget">
+          <div class="scta-widget-titlebar">
+            <div class="scta-widget-dots"><span></span><span></span><span></span></div>
+            <span class="scta-widget-name">${widgetName}</span>
+          </div>
+          ${previewHTML}
+        </div>
+      </div>`
+  }
+
+  function buildCalendarPreview() {
+    const now = new Date()
+    const year = now.getFullYear()
+    const month = now.getMonth()
+    const today = now.getDate()
+    const firstDay = new Date(year, month, 1).getDay()
+    const daysInMonth = new Date(year, month + 1, 0).getDate()
+    const monthName = now.toLocaleString('en-US', { month: 'long' })
+    const dayLabels = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']
+
+    let headers = ''
+    for (const d of dayLabels) {
+      headers += `<div style="font-size:10px;font-weight:600;color:#3f3f52;text-align:center;padding:2px 0">${d}</div>`
+    }
+
+    let cells = ''
+    for (let i = 0; i < firstDay; i++) cells += '<div></div>'
+    for (let d = 1; d <= daysInMonth; d++) {
+      if (d === today) {
+        cells += `<div style="font-size:11px;text-align:center;padding:3px 2px"><div style="background:#6366f1;color:#fff;font-weight:700;font-size:11px;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto">${d}</div></div>`
+      } else {
+        cells += `<div style="font-size:11px;text-align:center;padding:3px 2px;color:#52525b">${d}</div>`
+      }
+    }
+
+    return `<div>
+      <div style="font-size:13px;font-weight:600;color:#e4e4e7;margin-bottom:12px;text-align:center">${monthName} ${year}</div>
+      <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px">${headers}${cells}</div>
+    </div>`
+  }
+
+  const WIDGET_PREVIEWS = [
+    {
+      name: 'Clock',
+      title: 'Start every tab <em>on time.</em>',
+      sub: 'LomuTab puts a beautiful clock — and everything else you need — right on your new tab page. No distractions, just what matters.',
+      preview() {
+        const now = new Date()
+        const h = now.getHours().toString().padStart(2, '0')
+        const m = now.getMinutes().toString().padStart(2, '0')
+        const dateStr = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
+        return `<div style="text-align:center;padding:20px 0">
+          <div style="font-size:52px;font-weight:700;letter-spacing:-0.04em;color:#e4e4e7;line-height:1;font-family:'JetBrains Mono',monospace">${h}:${m}</div>
+          <div style="font-size:13px;color:#52525b;margin-top:10px">${dateStr}</div>
+        </div>`
+      },
+    },
+    {
+      name: 'Pomodoro',
+      title: 'Deep work, <em>built in.</em>',
+      sub: 'LomuTab includes a Pomodoro timer so you can stay focused without switching apps. Start a session right from your new tab.',
+      preview() {
+        const r = 38
+        const circ = +(2 * Math.PI * r).toFixed(2)
+        const offset = +(circ * 0.25).toFixed(2)
+        return `<div style="display:flex;flex-direction:column;align-items:center;gap:16px;padding:12px 0">
+          <div style="position:relative;width:96px;height:96px">
+            <svg width="96" height="96" viewBox="0 0 96 96" style="display:block">
+              <circle cx="48" cy="48" r="${r}" fill="none" stroke="#1e1e2a" stroke-width="8"/>
+              <circle cx="48" cy="48" r="${r}" fill="none" stroke="#6366f1" stroke-width="8"
+                stroke-dasharray="${circ}" stroke-dashoffset="${offset}"
+                stroke-linecap="round" transform="rotate(-90 48 48)"/>
+            </svg>
+            <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">
+              <span style="font-size:20px;font-weight:700;color:#e4e4e7;font-family:'JetBrains Mono',monospace">18:45</span>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px">
+            <span style="width:9px;height:9px;border-radius:50%;background:#6366f1;display:block"></span>
+            <span style="width:9px;height:9px;border-radius:50%;background:#6366f1;display:block"></span>
+            <span style="width:9px;height:9px;border-radius:50%;background:#6366f1;display:block"></span>
+            <span style="width:9px;height:9px;border-radius:50%;background:#2e2e3e;display:block"></span>
+          </div>
+          <div style="font-size:11px;color:#52525b;letter-spacing:0.06em;text-transform:uppercase">Focus · Session 3 of 4</div>
+        </div>`
+      },
+    },
+    {
+      name: 'Calendar',
+      title: 'Your month, <em>at a glance.</em>',
+      sub: 'LomuTab puts a full calendar widget right on your new tab page. See your month, navigate dates, and stay on schedule without opening another app.',
+      preview() { return buildCalendarPreview() },
+    },
+    {
+      name: 'Weather',
+      title: 'Always know <em>the forecast.</em>',
+      sub: 'LomuTab shows your local weather right on your new tab page. Temperature, conditions, and a 5-day outlook — no extra tabs needed.',
+      preview() {
+        const days = [
+          { label: 'Mon', icon: '⛅', temp: 21 },
+          { label: 'Tue', icon: '🌧', temp: 19 },
+          { label: 'Wed', icon: '🌤', temp: 23 },
+          { label: 'Thu', icon: '☀️', temp: 25 },
+          { label: 'Fri', icon: '🌤', temp: 22 },
+        ]
+        let forecast = ''
+        for (const f of days) {
+          forecast += `<div style="flex:1;background:#1e1e2a;border-radius:8px;padding:8px 4px;text-align:center"><div style="font-size:10px;color:#3f3f52;margin-bottom:4px">${f.label}</div><div style="font-size:16px;line-height:1;margin-bottom:4px">${f.icon}</div><div style="font-size:11px;font-weight:600;color:#c4c4cc">${f.temp}°</div></div>`
+        }
+        return `<div style="padding:4px 0">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px">
+            <div>
+              <div style="font-size:48px;font-weight:700;color:#e4e4e7;line-height:1;letter-spacing:-0.04em">21°</div>
+              <div style="font-size:13px;color:#52525b;margin-top:4px">Partly Cloudy</div>
+              <div style="font-size:11px;color:#3f3f52;margin-top:3px">San Francisco, CA</div>
+            </div>
+            <div style="font-size:40px;line-height:1">⛅</div>
+          </div>
+          <div style="display:flex;gap:6px">${forecast}</div>
+        </div>`
+      },
+    },
+    {
+      name: 'Notes',
+      title: 'Write once. <em>Access anywhere.</em>',
+      sub: 'LomuTab puts a rich text editor right on your new tab page. No app switching, no extra tabs — your notes are always where you start.',
+      preview() {
+        return `<div>
+          <div style="font-size:14px;font-weight:700;color:#e4e4e7;margin-bottom:14px">Meeting Notes</div>
+          <div style="height:9px;border-radius:5px;background:#1e1e2a;margin-bottom:8px;width:90%"></div>
+          <div style="height:9px;border-radius:5px;background:#1e1e2a;margin-bottom:8px;width:75%"></div>
+          <div style="height:9px;border-radius:5px;background:#1e1e2a;margin-bottom:14px;width:82%"></div>
+          <div style="font-size:11px;font-weight:600;color:#6366f1;letter-spacing:0.04em;text-transform:uppercase;margin-bottom:8px">Action items</div>
+          <div style="height:9px;border-radius:5px;background:#1e1e2a;margin-bottom:8px;width:65%"></div>
+          <div style="height:9px;border-radius:5px;background:#1e1e2a;width:80%"></div>
+        </div>`
+      },
+    },
+    {
+      name: 'Bookmarks',
+      title: 'Your links, <em>front and center.</em>',
+      sub: 'LomuTab turns every new tab into a launchpad. Keep your collections organized and one click away — no more digging through browser menus.',
+      preview() {
+        const items = [
+          { title: 'Figma', domain: 'figma.com' },
+          { title: 'GitHub', domain: 'github.com' },
+          { title: 'Linear', domain: 'linear.app' },
+          { title: 'Notion', domain: 'notion.so' },
+        ]
+        let rows = ''
+        for (const { title, domain } of items) {
+          rows += `<div class="scta-bm-row"><div class="scta-bm-favicon"><img src="https://www.google.com/s2/favicons?domain=${domain}&sz=32" alt="" onerror="this.style.display='none'" /></div><div class="scta-bm-text"><span class="scta-bm-title">${title}</span><span class="scta-bm-domain">${domain}</span></div></div>`
+        }
+        return rows
+      },
+    },
+    {
+      name: 'Color Tools',
+      title: 'Your palette, <em>always within reach.</em>',
+      sub: 'Build, convert and share color palettes right from your new tab. HEX, RGB, HSL — copy any format in one click.',
+      preview() {
+        const colors = ['#6366f1', '#818cf8', '#a5b4fc', '#f43f5e', '#fb923c', '#34d399']
+        let swatches = ''
+        for (const c of colors) {
+          swatches += `<div style="flex:1;height:52px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:${c}"></div>`
+        }
+        return `<div>
+          <div style="display:flex;gap:6px;margin-bottom:14px">${swatches}</div>
+          <div style="background:#1e1e2a;border-radius:10px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between">
+            <div style="display:flex;align-items:center;gap:10px">
+              <div style="width:28px;height:28px;border-radius:6px;background:#6366f1;border:1px solid rgba(255,255,255,0.1)"></div>
+              <span style="font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;color:#e4e4e7">#6366F1</span>
+            </div>
+            <div style="display:flex;gap:6px">
+              <span style="font-size:10px;color:#52525b;background:#13131a;padding:3px 7px;border-radius:5px">RGB</span>
+              <span style="font-size:10px;color:#52525b;background:#13131a;padding:3px 7px;border-radius:5px">HSL</span>
+            </div>
+          </div>
+        </div>`
+      },
+    },
+  ]
+
+  function renderRandomCTA() {
+    const pick = WIDGET_PREVIEWS[Math.floor(Math.random() * WIDGET_PREVIEWS.length)]
+    showCTA(pick.preview(), pick.name, pick.title, pick.sub)
+  }
+
+  // ── Render content ────────────────────────────────────────────
+
+  function renderPalette(data) {
+    const main = document.getElementById('main')
+    const colors = data.colors ?? []
+    if (!colors.length) {
+      main.innerHTML = `<div class="share-empty"><h2>Empty palette</h2><p>This palette has no colors.</p></div>`
+      return
+    }
+    document.title = `Color Palette · LomuTab`
+    const swatches = colors.map((hex) => `
+      <button class="palette-swatch" data-hex="${hex}" onclick="copySwatchColor(this)" title="Copy ${hex}">
+        <div class="palette-swatch-color" style="background:${hex}"></div>
+        <span class="palette-swatch-hex">${hex}</span>
+      </button>`).join('')
+    main.innerHTML = `
+      <p class="collection-label">Shared palette</p>
+      <h1 class="collection-title">Color Palette</h1>
+      <p class="collection-count">${colors.length} color${colors.length !== 1 ? 's' : ''}</p>
+      <div class="palette-grid">${swatches}</div>`
+    renderRandomCTA()
+  }
+
+  function copySwatchColor(btn) {
+    const hex = btn.dataset.hex
+    navigator.clipboard.writeText(hex).then(() => {
+      const label = btn.querySelector('.palette-swatch-hex')
+      const orig = label.textContent
+      label.textContent = 'Copied!'
+      label.classList.add('palette-swatch-copied')
+      setTimeout(() => { label.textContent = orig; label.classList.remove('palette-swatch-copied') }, 1200)
+    })
   }
 
   function renderNote(data) {
@@ -275,10 +652,12 @@ import CallToAction from '../components/CallToAction.astro'
       <div class="note-card">
         <div class="note-body">${html}</div>
       </div>`
+    renderRandomCTA()
   }
 
   function render(data) {
     const main = document.getElementById('main')
+    if (data?.type === 'palette') { renderPalette(data); return }
     if (data?.type === 'note') { renderNote(data); return }
     if (!data || !Array.isArray(data.items) || data.items.length === 0) {
       main.innerHTML = `
@@ -290,7 +669,6 @@ import CallToAction from '../components/CallToAction.astro'
     }
 
     document.title = `${data.title} · LomuTab`
-
     const cards = data.items.map(({ title, url }) => `
       <a class="bookmark-card" href="${url}" target="_blank" rel="noopener noreferrer">
         ${renderFavicon(url, title)}
@@ -322,10 +700,8 @@ import CallToAction from '../components/CallToAction.astro'
         </div>
       </a>
       <div class="bookmarks-grid">${cards}</div>`
-  }
 
-  function getExtensionId() {
-    return document.documentElement.dataset.lomuId ?? null
+    renderRandomCTA()
   }
 
   function importToChrome(extensionId, data) {
@@ -372,7 +748,6 @@ import CallToAction from '../components/CallToAction.astro'
       setupImportButton(existingId, data)
     } else {
       window.addEventListener('lomu:ready', (e) => setupImportButton(e.detail.id, data), { once: true })
-      // Give content script 600ms — if still no extension, show install prompt
       setTimeout(() => {
         if (!document.documentElement.dataset.lomuId) showInstallPrompt()
       }, 600)

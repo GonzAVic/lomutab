@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from 'react'
-import { Copy, Check, Plus, X } from 'lucide-react'
+import { Copy, Check, Plus, X, Share2 } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/shared/utils'
 import { hexToRgb, rgbToHex, rgbToHsl, hslToRgb, formatColor } from './colorUtils'
@@ -36,6 +36,30 @@ function ColorInput({ label, value, onChange, max, ...props }) {
         {...props}
       />
     </div>
+  )
+}
+
+function SharePaletteButton({ palette }) {
+  const [copied, setCopied] = useState(false)
+
+  function share() {
+    const payload = JSON.stringify({ type: 'palette', colors: palette })
+    const encoded = btoa(unescape(encodeURIComponent(payload)))
+    const url = `https://lomutab.com/share#p=${encoded}`
+    navigator.clipboard.writeText(url).then(() => {
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1500)
+    })
+  }
+
+  return (
+    <button
+      onClick={share}
+      title="Copy share link"
+      className="rounded p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+    >
+      {copied ? <Check className="h-3 w-3 text-green-500" /> : <Share2 className="h-3 w-3" />}
+    </button>
   )
 }
 
@@ -139,7 +163,10 @@ export default function ColorToolsWidget({ config, onConfigChange }) {
       {/* Palette */}
       {palette.length > 0 && (
         <div className="space-y-1.5">
-          <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Palette</span>
+          <div className="flex items-center justify-between">
+            <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Palette</span>
+            <SharePaletteButton palette={palette} />
+          </div>
           <div className="flex flex-wrap gap-1.5">
             {palette.map((color) => (
               <div key={color} className="group relative">
