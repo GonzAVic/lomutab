@@ -156,6 +156,11 @@ export default function BookmarksWidget({ config }) {
         ) : (
           sorted.map((item) => (
             <div key={item.id} className="group/row flex items-center">
+              {!item.url && item.children?.some((c) => c.url) && (
+                <div className="opacity-0 group-hover/row:opacity-100 transition-opacity pl-2 shrink-0">
+                  <ShareButton url={buildShareUrl(item.title, item.children)} />
+                </div>
+              )}
               <button
                 onClick={() => item.url ? window.open(item.url, '_blank') : enterFolder(item)}
                 title={item.title}
@@ -169,11 +174,6 @@ export default function BookmarksWidget({ config }) {
                 <span className="truncate text-sm">{item.title}</span>
                 {!item.url && <ChevronRight className="ml-auto h-3 w-3 shrink-0 text-muted-foreground" />}
               </button>
-              {!item.url && item.children?.some((c) => c.url) && (
-                <div className="opacity-0 group-hover/row:opacity-100 transition-opacity pr-2 shrink-0">
-                  <ShareButton url={buildShareUrl(item.title, item.children)} />
-                </div>
-              )}
             </div>
           ))
         )}

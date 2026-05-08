@@ -259,7 +259,7 @@
     background: var(--bg-light);
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    grid-template-rows: 168px 168px 216px;
+    grid-template-rows: 168px 168px 320px;
     gap: 8px;
   }
   .dwidget {

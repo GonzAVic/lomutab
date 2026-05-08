@@ -1,5 +1,15 @@
+function openSidePanel() {
+  chrome.tabs.query({ active: true, currentWindow: true }, ([tab]) => {
+    if (tab) chrome.sidePanel.open({ windowId: tab.windowId })
+  })
+}
+
 chrome.action.onClicked.addListener((tab) => {
   chrome.sidePanel.open({ windowId: tab.windowId })
+})
+
+chrome.commands.onCommand.addListener((command) => {
+  if (command === 'open-side-panel') openSidePanel()
 })
 
 const CLIPBOARD_KEY = 'clipboard_history'

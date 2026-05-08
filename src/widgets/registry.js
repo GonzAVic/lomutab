@@ -224,6 +224,21 @@ export const WIDGET_REGISTRY = [
     defaultConfig: { palette: [], paletteSize: 10, copyFormat: 'hex' },
     permissions: [],
   },
+  {
+    id: 'stocks',
+    name: 'Stocks',
+    description: 'Live stock and crypto prices with sparklines',
+    icon: 'TrendingUp',
+    category: 'info',
+    component: lazyWidget(() => import('./stocks/StocksWidget')),
+    settingsComponent: lazyWidget(() => import('./stocks/StocksSettings')),
+    sidePanelComponent: lazyWidget(() => import('./stocks/StocksSidePanel')),
+    defaultSize: { w: 2, h: 3 },
+    minSize: { w: 2, h: 2 },
+    maxSize: { w: 4, h: 6 },
+    defaultConfig: { apiKey: '', symbols: [], refreshInterval: 60 },
+    permissions: [],
+  },
 ]
 
 export function getWidget(id) {

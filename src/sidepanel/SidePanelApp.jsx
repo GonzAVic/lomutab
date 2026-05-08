@@ -4,6 +4,7 @@ import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from '../com
 import * as Icons from 'lucide-react'
 
 const SIDE_PANEL_WIDGETS = WIDGET_REGISTRY.filter((w) => w.sidePanelComponent)
+const LAST_VIEW_KEY = 'sidepanel_last_view'
 
 function useCurrentTab() {
   const [tab, setTab] = useState(null)
@@ -35,8 +36,22 @@ function useCurrentTab() {
 }
 
 export default function SidePanelApp() {
-  const [activeId, setActiveId] = useState(SIDE_PANEL_WIDGETS[0]?.id ?? null)
+  const [activeId, setActiveId] = useState(null)
   const currentTab = useCurrentTab()
+
+  // Restore last view on mount
+  useEffect(() => {
+    chrome.storage.local.get([LAST_VIEW_KEY], (data) => {
+      const saved = data[LAST_VIEW_KEY]
+      const valid = SIDE_PANEL_WIDGETS.find((w) => w.id === saved)?.id
+      setActiveId(valid ?? SIDE_PANEL_WIDGETS[0]?.id ?? null)
+    })
+  }, [])
+
+  function handleSetActiveId(id) {
+    setActiveId(id)
+    chrome.storage.local.set({ [LAST_VIEW_KEY]: id })
+  }
 
   const activeWidget = SIDE_PANEL_WIDGETS.find((w) => w.id === activeId)
   const SidePanelComponent = activeWidget?.sidePanelComponent ?? null
@@ -58,7 +73,7 @@ export default function SidePanelApp() {
               <Tooltip key={w.id}>
                 <TooltipTrigger asChild>
                   <button
-                    onClick={() => setActiveId(w.id)}
+                    onClick={() => handleSetActiveId(w.id)}
                     aria-label={w.name}
                     className={`flex items-center justify-center rounded-lg p-2 transition-colors ${
                       isActive

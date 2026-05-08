@@ -278,6 +278,86 @@ Caja de texto en el widget que al hacer submit añade un bloque al final de una 
 
 ---
 
+## 7. Stocks Widget
+
+**Qué es:** Widget + side panel para seguir precios de acciones, ETFs y criptomonedas en tiempo real (o quasi-real-time). El usuario configura su lista de símbolos, ve precio actual y cambio del día de un vistazo en el grid, y puede expandir al side panel para detalle y mini-chart de 7 días.
+
+**Flujo de usuario:**
+1. Usuario añade el widget al grid → aparece estado vacío con prompt "Add your Finnhub API key in settings"
+2. En Settings: pega su API key gratuita de Finnhub + añade símbolos (AAPL, BTC-USD, SPY…)
+3. Widget muestra lista compacta: símbolo | precio | cambio $ | cambio % | sparkline 7 días
+4. Side panel: misma lista con más espacio + campo de búsqueda para añadir/quitar símbolos en caliente + sparkline expandida al hacer click en un símbolo
+5. Los datos se refrescan automáticamente cada N segundos (configurable, default 60s)
+
+**API: Finnhub (finnhub.io)**
+- Tier gratuito: 60 req/min — suficiente para ~8 símbolos con quotes + candles
+- No necesita tarjeta de crédito, key en segundos
+- Endpoints usados:
+  - `GET /api/v1/quote?symbol=AAPL&token=KEY` → precio actual, cambio, OHLC
+  - `GET /api/v1/stock/candle?symbol=AAPL&resolution=D&from=&to=&token=KEY` → datos para sparkline
+- La extensión hace los fetches directamente desde las extension pages (newtab/sidepanel) — sin CORS issues, sin backend propio
+
+**Datos guardados (por instancia de widget):**
+```js
+config: {
+  symbols: ['AAPL', 'GOOGL', 'BTC-USD'],  // hasta 8 en free, ilimitado Pro
+  apiKey: '',
+  refreshInterval: 60,   // segundos
+}
+// Cache en chrome.storage.local:
+// stocks_quotes_cache → { [symbol]: { c, d, dp, h, l, o, pc, fetchedAt } }
+// stocks_candles_cache → { [symbol]: { prices: [], fetchedAt } }  // TTL: 1 día
+```
+
+**Arquitectura de fetching:**
+- Quotes: fetch paralelo de todos los símbolos al montar + cada `refreshInterval` segundos
+- Candles (sparkline): fetch paralelo al montar, cacheados 24h en `chrome.storage.local` (cambian poco)
+- Ambas caches viven en local storage con timestamp — si el dato es fresco, no se refetcha
+- Errores manejados por símbolo: un símbolo inválido no rompe el resto de la lista
+
+**Widget (grid) — layout:**
+```
+[AAPL]  $182.41  ▲ +1.23  +0.68%  [sparkline]
+[GOOGL] $175.12  ▼ -0.54  -0.31%  [sparkline]
+[BTC]   $67,200  ▲ +820   +1.23%  [sparkline]
+```
+- Color verde/rojo según dirección del cambio
+- Sparkline: SVG polyline de 7 días de cierres diarios
+
+**Side panel — layout:**
+- Header: search input con debounce para añadir nuevos símbolos + botón de refresh manual
+- Lista expandida: cada símbolo es un card con precio, cambio, high/low del día y sparkline más grande
+- Click en un símbolo → expande detalle: open, prev close, % desde 52w high/low
+
+**Settings:**
+- `apiKey` — input tipo password + link "Get free key at finnhub.io"
+- Lista de símbolos con botón ✕ para quitar + input para añadir nuevo
+- `refreshInterval` — select: 30s / 60s / 5min / 15min
+- Nota de disclaimer: "Data delayed ~15min. Not financial advice."
+
+**Archivos:**
+- `src/widgets/stocks/StocksWidget.jsx`
+- `src/widgets/stocks/StocksSidePanel.jsx`
+- `src/widgets/stocks/StocksSettings.jsx`
+- `src/widgets/stocks/useStocksData.js`
+- `src/widgets/stocks/index.js`
+
+**Free vs Pro:**
+| Feature | Free | Pro |
+|---|---|---|
+| Símbolos máximos | 5 | Ilimitado |
+| Sparkline | ✓ | ✓ |
+| Refresh interval mínimo | 60s | 15s |
+| Crypto symbols | ✓ | ✓ |
+
+**Consideraciones:**
+- Finnhub devuelve `c: 0` cuando el mercado está cerrado → mostrar `pc` (previous close) con badge "Closed"
+- Criptos usan símbolo `BINANCE:BTCUSDT` o `COINBASE:BTC-USD` en Finnhub
+- El API key del usuario viaja en query param de Finnhub — aceptable ya que la comunicación es HTTPS y el key es del propio usuario
+- Disclaimer visible en settings y widget: datos con posible delay de 15min, no es asesoramiento financiero
+
+---
+
 ## Resumen rápido
 
 | Feature              | Complejidad | Tier sugerido              | Dependencia externa      |
