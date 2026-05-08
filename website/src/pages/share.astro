@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro'
 
 <Base title="Shared · LomuTab" description="Content shared with LomuTab.">
 
-  <section class="share-section">
+  <section class="share-section" id="share-section">
     <div class="container">
       <div id="main" class="share-main">
         <p class="share-loading">Loading…</p>
@@ -13,6 +13,22 @@ import Base from '../layouts/Base.astro'
   </section>
 
   <section id="share-cta" class="scta" style="display:none"></section>
+
+  <!-- Screenshot viewer — shown when hash starts with #img= -->
+  <section id="screenshot-section" style="display:none" aria-label="Shared screenshot">
+    <div class="ss-wrap">
+      <div class="ss-brand">
+        <img src="/favicon.svg" alt="LomuTab" width="18" height="18" />
+        <span>Shared with LomuTab</span>
+      </div>
+      <img id="ss-img" src="" alt="Shared screenshot" class="ss-img" />
+      <div class="ss-actions">
+        <a id="ss-download" href="#" download="screenshot.webp" class="ss-btn ss-btn-secondary">Download</a>
+        <a href="/" class="ss-btn ss-btn-primary">Try LomuTab free →</a>
+      </div>
+      <p class="ss-hint">Free browser extension · <a href="/">lomutab.com</a></p>
+    </div>
+  </section>
 
 </Base>
 
@@ -347,6 +363,81 @@ import Base from '../layouts/Base.astro'
     }
     :global(.scta-widget) { order: -1; }
   }
+
+  /* ── Screenshot viewer ─────────────────────────────────────────── */
+  #screenshot-section {
+    min-height: 100vh;
+    background: #0a0a0f;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 24px;
+  }
+
+  .ss-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    width: 100%;
+    max-width: 900px;
+  }
+
+  .ss-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.4);
+  }
+
+  .ss-img {
+    width: 100%;
+    max-width: 860px;
+    height: auto;
+    border-radius: 16px;
+    box-shadow: 0 32px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.06);
+  }
+
+  .ss-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .ss-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 22px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: opacity 0.15s, transform 0.15s;
+    font-family: inherit;
+  }
+  .ss-btn:hover { opacity: 0.85; transform: translateY(-1px); }
+
+  .ss-btn-primary {
+    background: #6366f1;
+    color: #fff;
+    box-shadow: 0 4px 20px rgba(99,102,241,0.4);
+  }
+
+  .ss-btn-secondary {
+    background: rgba(255,255,255,0.08);
+    color: rgba(255,255,255,0.75);
+    border: 1px solid rgba(255,255,255,0.12);
+  }
+
+  .ss-hint {
+    font-size: 12px;
+    color: rgba(255,255,255,0.22);
+  }
+  .ss-hint a { color: rgba(255,255,255,0.4); text-decoration: underline; }
 </style>
 
 <script is:inline>
@@ -739,7 +830,27 @@ import Base from '../layouts/Base.astro'
     if (prompt) prompt.style.display = 'flex'
   }
 
+  function showScreenshot(base64url) {
+    // Convert base64url back to standard base64
+    let b64 = base64url.replace(/-/g, '+').replace(/_/g, '/')
+    const pad = b64.length % 4
+    if (pad) b64 += '='.repeat(4 - pad)
+    const dataURL = 'data:image/webp;base64,' + b64
+
+    document.getElementById('share-section').style.display = 'none'
+    document.getElementById('share-cta').style.display = 'none'
+    const section = document.getElementById('screenshot-section')
+    section.style.display = 'flex'
+    document.getElementById('ss-img').src = dataURL
+    document.getElementById('ss-download').href = dataURL
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
+    if (location.hash.startsWith('#img=')) {
+      showScreenshot(location.hash.slice(5))
+      return
+    }
+
     const data = decode(location.hash)
     render(data)
 
