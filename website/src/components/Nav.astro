@@ -1,4 +1,4 @@
-<header class="topnav">
+<header class="topnav" id="topnav">
   <div class="topnav-inner">
     <a href="/" class="brandmark">
       <svg class="glyph" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -10,12 +10,116 @@
       </svg>
       LomuTab
     </a>
-    <nav>
+    <nav id="topnav-links">
       <a href="/#widgets">Widgets</a>
       <a href="/#pro">Pro</a>
       <a href="/#how">How it works</a>
       <a href="/#philosophy">Philosophy</a>
     </nav>
-    <a href="https://chrome.google.com/webstore" class="cta-mini">Add to Chrome</a>
+    <a href="https://chrome.google.com/webstore" class="cta-mini" id="topnav-cta">Add to Chrome</a>
+
+    <!-- Hamburger (mobile only) -->
+    <button class="nav-hamburger" id="nav-hamburger" aria-label="Open menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+
+  <!-- Mobile dropdown -->
+  <div class="nav-mobile-menu" id="nav-mobile-menu">
+    <a href="/#widgets" class="nav-mobile-link">Widgets</a>
+    <a href="/#pro" class="nav-mobile-link">Pro</a>
+    <a href="/#how" class="nav-mobile-link">How it works</a>
+    <a href="/#philosophy" class="nav-mobile-link">Philosophy</a>
+    <a href="https://chrome.google.com/webstore" class="nav-mobile-cta">Add to Chrome →</a>
   </div>
 </header>
+
+<style>
+  /* ── Hamburger button ─────────────────────────── */
+  .nav-hamburger {
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    width: 36px;
+    height: 36px;
+    padding: 6px;
+    margin-left: auto;
+    background: none;
+    border: none;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: background 0.15s;
+  }
+  .nav-hamburger:hover { background: var(--bg-light); }
+  .nav-hamburger span {
+    display: block;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--text-dark);
+    transition: transform 0.2s, opacity 0.2s;
+  }
+
+  /* X state when open */
+  .topnav.nav-open .nav-hamburger span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .topnav.nav-open .nav-hamburger span:nth-child(2) { opacity: 0; }
+  .topnav.nav-open .nav-hamburger span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  /* ── Mobile dropdown ──────────────────────────── */
+  .nav-mobile-menu {
+    display: none;
+    flex-direction: column;
+    padding: 8px 20px 16px;
+    border-top: 1px solid var(--line);
+    background: rgba(247,247,247,0.97);
+  }
+  .topnav.nav-open .nav-mobile-menu { display: flex; }
+
+  .nav-mobile-link {
+    padding: 12px 0;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text-muted);
+    text-decoration: none;
+    border-bottom: 1px solid var(--line);
+    transition: color 0.15s;
+  }
+  .nav-mobile-link:hover { color: var(--text-dark); }
+
+  .nav-mobile-cta {
+    margin-top: 14px;
+    display: inline-flex;
+    align-self: flex-start;
+    padding: 10px 18px;
+    background: var(--text-dark);
+    color: #fff;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.15s;
+  }
+  .nav-mobile-cta:hover { background: var(--indigo); }
+
+  /* ── Responsive ───────────────────────────────── */
+  @media (max-width: 680px) {
+    .nav-hamburger { display: flex; }
+    #topnav-links, #topnav-cta { display: none; }
+  }
+</style>
+
+<script>
+  const btn = document.getElementById('nav-hamburger')
+  const header = document.getElementById('topnav')
+  const menu = document.getElementById('nav-mobile-menu')
+
+  btn.addEventListener('click', () => {
+    const open = header.classList.toggle('nav-open')
+    btn.setAttribute('aria-expanded', String(open))
+  })
+
+  // Close when any mobile link is clicked
+  menu.querySelectorAll('a').forEach(a => {
+    a.addEventListener('click', () => header.classList.remove('nav-open'))
+  })
+</script>

@@ -77,70 +77,289 @@ import HeroDashboard from '../components/HeroDashboard.jsx'
         </p>
       </div>
 
-      <div class="widgets-list">
+      <div class="widgets-list" id="widget-list">
+
         <!-- Clock -->
-        <div class="widget-row">
-          <div class="widget-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+        <div class="widget-item" data-widget="clock">
+          <div class="widget-row">
+            <div class="widget-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+            </div>
+            <div class="widget-name">Clock<span class="meta">Live time</span></div>
+            <div class="widget-desc">Live time with timezone support and 12h / 24h format.</div>
+            <div class="widget-actions">
+              <span class="widget-tag free">Free</span>
+              <button class="widget-preview-btn" aria-expanded="false">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                Preview
+              </button>
+            </div>
           </div>
-          <div class="widget-name">Clock<span class="meta">Live time</span></div>
-          <div class="widget-desc">Live time with timezone support and 12h / 24h format.</div>
-          <span class="widget-tag free">Free</span>
+          <div class="widget-inline-preview">
+            <div class="wip-inner">
+              <div class="wip-browser">
+                <div class="wip-bar"><div class="wip-dots"><span></span><span></span><span></span></div><span class="wip-label">Clock</span></div>
+                <div class="wip-body">
+                  <div class="wip-clock">
+                    <div class="wip-clock-time" id="wip-clock-time">--:--:--</div>
+                    <div class="wip-clock-date" id="wip-clock-date">Loading…</div>
+                    <div class="wip-clock-sub">Local timezone · 24h</div>
+                  </div>
+                </div>
+              </div>
+              <p class="wip-caption">Live — updates every second.</p>
+            </div>
+          </div>
         </div>
+
         <!-- World Clock -->
-        <div class="widget-row">
-          <div class="widget-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18z"/></svg>
+        <div class="widget-item" data-widget="world-clock">
+          <div class="widget-row">
+            <div class="widget-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18z"/></svg>
+            </div>
+            <div class="widget-name">World Clock<span class="meta">Multi-timezone</span></div>
+            <div class="widget-desc">Multiple timezones at a glance, with day-offset indicators when it's already tomorrow somewhere.</div>
+            <div class="widget-actions">
+              <span class="widget-tag free">Free</span>
+              <button class="widget-preview-btn" aria-expanded="false">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                Preview
+              </button>
+            </div>
           </div>
-          <div class="widget-name">World Clock<span class="meta">Multi-timezone</span></div>
-          <div class="widget-desc">Multiple timezones at a glance, with day-offset indicators when it's already tomorrow somewhere.</div>
-          <span class="widget-tag free">Free</span>
+          <div class="widget-inline-preview">
+            <div class="wip-inner">
+              <div class="wip-browser">
+                <div class="wip-bar"><div class="wip-dots"><span></span><span></span><span></span></div><span class="wip-label">World Clock</span></div>
+                <div class="wip-body">
+                  <div class="wip-world-clock">
+                    <div class="wip-wc-row"><span class="wip-wc-label">New York</span><span class="wip-wc-time" data-tz="America/New_York">--:--</span></div>
+                    <div class="wip-wc-row"><span class="wip-wc-label">London</span><span class="wip-wc-time" data-tz="Europe/London">--:--</span></div>
+                    <div class="wip-wc-row"><span class="wip-wc-label">Dubai</span><span class="wip-wc-time" data-tz="Asia/Dubai">--:--</span></div>
+                    <div class="wip-wc-row"><span class="wip-wc-label">Tokyo</span><span class="wip-wc-time" data-tz="Asia/Tokyo">--:--</span></div>
+                    <div class="wip-wc-row"><span class="wip-wc-label">Sydney</span><span class="wip-wc-time" data-tz="Australia/Sydney">--:--</span></div>
+                  </div>
+                </div>
+              </div>
+              <p class="wip-caption">Live — all 5 clocks tick together.</p>
+            </div>
+          </div>
         </div>
+
         <!-- Calendar -->
-        <div class="widget-row">
-          <div class="widget-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="16" y1="3" x2="16" y2="7"/></svg>
+        <div class="widget-item" data-widget="calendar">
+          <div class="widget-row">
+            <div class="widget-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="16" y1="3" x2="16" y2="7"/></svg>
+            </div>
+            <div class="widget-name">Calendar<span class="meta">Monthly view</span></div>
+            <div class="widget-desc">Monthly view with today highlighted and your week-start preference.</div>
+            <div class="widget-actions">
+              <span class="widget-tag free">Free</span>
+              <button class="widget-preview-btn" aria-expanded="false">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                Preview
+              </button>
+            </div>
           </div>
-          <div class="widget-name">Calendar<span class="meta">Monthly view</span></div>
-          <div class="widget-desc">Monthly view with today highlighted and your week-start preference.</div>
-          <span class="widget-tag free">Free</span>
+          <div class="widget-inline-preview">
+            <div class="wip-inner">
+              <div class="wip-browser">
+                <div class="wip-bar"><div class="wip-dots"><span></span><span></span><span></span></div><span class="wip-label">Calendar</span></div>
+                <div class="wip-body">
+                  <div class="wip-calendar">
+                    <div class="wip-cal-header" id="wip-cal-month">May 2026</div>
+                    <div class="wip-cal-weekdays"><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span></div>
+                    <div class="wip-cal-grid" id="wip-cal-grid"></div>
+                  </div>
+                </div>
+              </div>
+              <p class="wip-caption">Current month — today is highlighted.</p>
+            </div>
+          </div>
         </div>
+
         <!-- Bookmarks -->
-        <div class="widget-row">
-          <div class="widget-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+        <div class="widget-item" data-widget="bookmarks">
+          <div class="widget-row">
+            <div class="widget-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+            </div>
+            <div class="widget-name">Bookmarks<span class="meta">With favicons</span></div>
+            <div class="widget-desc">Quick access to your bookmarks and folders, rendered with their real favicons.</div>
+            <div class="widget-actions">
+              <span class="widget-tag free">Free</span>
+              <button class="widget-preview-btn" aria-expanded="false">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                Preview
+              </button>
+            </div>
           </div>
-          <div class="widget-name">Bookmarks<span class="meta">With favicons</span></div>
-          <div class="widget-desc">Quick access to your bookmarks and folders, rendered with their real favicons.</div>
-          <span class="widget-tag free">Free</span>
+          <div class="widget-inline-preview">
+            <div class="wip-inner">
+              <div class="wip-browser">
+                <div class="wip-bar"><div class="wip-dots"><span></span><span></span><span></span></div><span class="wip-label">Bookmarks</span></div>
+                <div class="wip-body">
+                  <div class="wip-bookmarks">
+                    <div class="wip-bm-folder">
+                      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                      Development
+                    </div>
+                    <div class="wip-bm-item"><div class="wip-bm-icon" style="background:#f97316"></div><span>GitHub</span></div>
+                    <div class="wip-bm-item"><div class="wip-bm-icon" style="background:#6366f1"></div><span>Linear</span></div>
+                    <div class="wip-bm-item"><div class="wip-bm-icon" style="background:#111"></div><span>Vercel</span></div>
+                    <div class="wip-bm-folder">
+                      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                      Reading
+                    </div>
+                    <div class="wip-bm-item"><div class="wip-bm-icon" style="background:#f59e0b"></div><span>Hacker News</span></div>
+                    <div class="wip-bm-item"><div class="wip-bm-icon" style="background:#ef4444"></div><span>Reddit</span></div>
+                  </div>
+                </div>
+              </div>
+              <p class="wip-caption">Uses your real Chrome bookmarks — folders and favicons included.</p>
+            </div>
+          </div>
         </div>
+
         <!-- Notes -->
-        <div class="widget-row">
-          <div class="widget-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <div class="widget-item" data-widget="notes">
+          <div class="widget-row">
+            <div class="widget-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </div>
+            <div class="widget-name">Notes<span class="meta">Plain text</span></div>
+            <div class="widget-desc">Write and save notes instantly — always there when you open a tab.</div>
+            <div class="widget-actions">
+              <span class="widget-tag free">Free</span>
+              <button class="widget-preview-btn" aria-expanded="false">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                Preview
+              </button>
+            </div>
           </div>
-          <div class="widget-name">Notes<span class="meta">Plain text</span></div>
-          <div class="widget-desc">Write and save notes instantly — always there when you open a tab.</div>
-          <span class="widget-tag free">Free</span>
+          <div class="widget-inline-preview">
+            <div class="wip-inner">
+              <div class="wip-browser">
+                <div class="wip-bar"><div class="wip-dots"><span></span><span></span><span></span></div><span class="wip-label">Notes</span></div>
+                <div class="wip-body">
+                  <div class="wip-notes">
+                    <div class="wip-notes-tabs">
+                      <div class="wip-notes-tab wip-notes-tab--active">Meeting notes</div>
+                      <div class="wip-notes-tab">Ideas</div>
+                      <div class="wip-notes-tab">Scratch</div>
+                    </div>
+                    <div class="wip-notes-body">Sprint planning · May 8<br><br>• Review backlog items<br>• Assign story points<br>• Set sprint goal for next two weeks<br><br>Next sync Thursday 10am ✓</div>
+                  </div>
+                </div>
+              </div>
+              <p class="wip-caption">Multiple notes, autosaved as you type.</p>
+            </div>
+          </div>
         </div>
+
         <!-- Calculator -->
-        <div class="widget-row">
-          <div class="widget-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="14" x2="8" y2="14"/><line x1="12" y1="14" x2="12" y2="14"/><line x1="16" y1="14" x2="16" y2="14"/><line x1="8" y1="18" x2="8" y2="18"/><line x1="12" y1="18" x2="12" y2="18"/><line x1="16" y1="18" x2="16" y2="18"/></svg>
+        <div class="widget-item" data-widget="calculator">
+          <div class="widget-row">
+            <div class="widget-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="14" x2="8" y2="14"/><line x1="12" y1="14" x2="12" y2="14"/><line x1="16" y1="14" x2="16" y2="14"/><line x1="8" y1="18" x2="8" y2="18"/><line x1="12" y1="18" x2="12" y2="18"/><line x1="16" y1="18" x2="16" y2="18"/></svg>
+            </div>
+            <div class="widget-name">Calculator<span class="meta">+ unit converter</span></div>
+            <div class="widget-desc">Full calculator and unit converter — length, weight, temperature, all built in.</div>
+            <div class="widget-actions">
+              <span class="widget-tag free">Free</span>
+              <button class="widget-preview-btn" aria-expanded="false">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                Preview
+              </button>
+            </div>
           </div>
-          <div class="widget-name">Calculator<span class="meta">+ unit converter</span></div>
-          <div class="widget-desc">Full calculator and unit converter — length, weight, temperature, all built in.</div>
-          <span class="widget-tag free">Free</span>
+          <div class="widget-inline-preview">
+            <div class="wip-inner">
+              <div class="wip-browser">
+                <div class="wip-bar"><div class="wip-dots"><span></span><span></span><span></span></div><span class="wip-label">Calculator</span></div>
+                <div class="wip-body">
+                  <div class="wip-calculator">
+                    <div class="wip-calc-display">1,234</div>
+                    <div class="wip-calc-grid">
+                      <button class="wip-calc-btn wip-calc-btn--fn">C</button>
+                      <button class="wip-calc-btn wip-calc-btn--fn">±</button>
+                      <button class="wip-calc-btn wip-calc-btn--fn">%</button>
+                      <button class="wip-calc-btn wip-calc-btn--op">÷</button>
+                      <button class="wip-calc-btn">7</button>
+                      <button class="wip-calc-btn">8</button>
+                      <button class="wip-calc-btn">9</button>
+                      <button class="wip-calc-btn wip-calc-btn--op">×</button>
+                      <button class="wip-calc-btn">4</button>
+                      <button class="wip-calc-btn">5</button>
+                      <button class="wip-calc-btn">6</button>
+                      <button class="wip-calc-btn wip-calc-btn--op">−</button>
+                      <button class="wip-calc-btn">1</button>
+                      <button class="wip-calc-btn">2</button>
+                      <button class="wip-calc-btn">3</button>
+                      <button class="wip-calc-btn wip-calc-btn--op">+</button>
+                      <button class="wip-calc-btn wip-calc-btn--wide">0</button>
+                      <button class="wip-calc-btn">.</button>
+                      <button class="wip-calc-btn wip-calc-btn--op">=</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <p class="wip-caption">Also converts units — length, weight, temperature and more.</p>
+            </div>
+          </div>
         </div>
+
         <!-- Pomodoro -->
-        <div class="widget-row">
-          <div class="widget-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><polyline points="12 9 12 13 15 15"/><line x1="9" y1="2" x2="15" y2="2"/></svg>
+        <div class="widget-item" data-widget="pomodoro">
+          <div class="widget-row">
+            <div class="widget-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><polyline points="12 9 12 13 15 15"/><line x1="9" y1="2" x2="15" y2="2"/></svg>
+            </div>
+            <div class="widget-name">Pomodoro<span class="meta">25 / 5</span></div>
+            <div class="widget-desc">25/5 focus timer with circular progress and daily session tracking.</div>
+            <div class="widget-actions">
+              <span class="widget-tag free">Free</span>
+              <button class="widget-preview-btn" aria-expanded="false">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                Preview
+              </button>
+            </div>
           </div>
-          <div class="widget-name">Pomodoro<span class="meta">25 / 5</span></div>
-          <div class="widget-desc">25/5 focus timer with circular progress and daily session tracking.</div>
-          <span class="widget-tag free">Free</span>
+          <div class="widget-inline-preview">
+            <div class="wip-inner">
+              <div class="wip-browser">
+                <div class="wip-bar"><div class="wip-dots"><span></span><span></span><span></span></div><span class="wip-label">Pomodoro</span></div>
+                <div class="wip-body">
+                  <div class="wip-pomodoro">
+                    <div class="wip-pomo-ring">
+                      <svg viewBox="0 0 100 100">
+                        <circle cx="50" cy="50" r="42" fill="none" stroke="var(--line)" stroke-width="7"/>
+                        <circle cx="50" cy="50" r="42" fill="none" stroke="var(--indigo)" stroke-width="7"
+                          stroke-dasharray="263.9" stroke-dashoffset="58" stroke-linecap="round"
+                          transform="rotate(-90 50 50)" id="wip-pomo-arc"/>
+                      </svg>
+                      <div class="wip-pomo-inner">
+                        <div class="wip-pomo-time" id="wip-pomo-time">19:32</div>
+                        <div class="wip-pomo-mode">Focus</div>
+                      </div>
+                    </div>
+                    <div class="wip-pomo-sessions">
+                      <span class="wip-pomo-dot wip-pomo-dot--done"></span>
+                      <span class="wip-pomo-dot wip-pomo-dot--done"></span>
+                      <span class="wip-pomo-dot wip-pomo-dot--active"></span>
+                      <span class="wip-pomo-dot"></span>
+                    </div>
+                    <div class="wip-pomo-label">Session 3 of 4</div>
+                  </div>
+                </div>
+              </div>
+              <p class="wip-caption">Live timer — watch it count down.</p>
+            </div>
+          </div>
         </div>
+
       </div>
     </section>
 
@@ -377,8 +596,10 @@ import HeroDashboard from '../components/HeroDashboard.jsx'
     const now = new Date()
     const h = String(now.getHours()).padStart(2, '0')
     const m = String(now.getMinutes()).padStart(2, '0')
-    document.getElementById('demoClock').textContent = `${h}:${m}`
-    document.getElementById('demoDate').textContent  = `${DAYS[now.getDay()]}, ${MONTHS[now.getMonth()]} ${now.getDate()}`
+    const c = document.getElementById('demoClock')
+    const d = document.getElementById('demoDate')
+    if (c) c.textContent = `${h}:${m}`
+    if (d) d.textContent  = `${DAYS[now.getDay()]}, ${MONTHS[now.getMonth()]} ${now.getDate()}`
   }
   setInterval(updateClock, 1000)
   updateClock()
@@ -391,20 +612,20 @@ import HeroDashboard from '../components/HeroDashboard.jsx'
     const month = now.getMonth()
     const MONTHS_LONG = ['January','February','March','April','May','June','July','August','September','October','November','December']
 
-    document.getElementById('demoCalTitle').textContent = `${MONTHS_LONG[month]} ${year}`
+    const title = document.getElementById('demoCalTitle')
+    if (title) title.textContent = `${MONTHS_LONG[month]} ${year}`
 
     const firstDay    = new Date(year, month, 1).getDay()
     const startOffset = firstDay === 0 ? 6 : firstDay - 1
     const daysInMonth = new Date(year, month + 1, 0).getDate()
 
     const grid = document.getElementById('demoCalGrid')
+    if (!grid) return
     grid.innerHTML = ''
 
-    // Empty cells before first day
     for (let i = 0; i < startOffset; i++) {
       grid.appendChild(document.createElement('span'))
     }
-    // Day numbers (show up to 5 full weeks = 35 cells max)
     const total = Math.min(35 - startOffset, daysInMonth)
     for (let d = 1; d <= total; d++) {
       const span = document.createElement('span')
@@ -421,11 +642,98 @@ import HeroDashboard from '../components/HeroDashboard.jsx'
     pomoSeconds = pomoSeconds > 0 ? pomoSeconds - 1 : 25 * 60
     const m = String(Math.floor(pomoSeconds / 60)).padStart(2, '0')
     const s = String(pomoSeconds % 60).padStart(2, '0')
-    document.getElementById('demoPomoTime').textContent = `${m}:${s}`
+    const el = document.getElementById('demoPomoTime')
+    if (el) el.textContent = `${m}:${s}`
   }
   setInterval(tickPomo, 1000)
 
-  // ── Widget picker ───────────────────────────────────────────────────────────
+  // ── Widget preview accordion ────────────────────────────────────────────────
+  let activeWidgetInterval = null
+
+  function buildCalendarPreview() {
+    const now = new Date()
+    const year = now.getFullYear()
+    const month = now.getMonth()
+    const today = now.getDate()
+    document.getElementById('wip-cal-month').textContent =
+      now.toLocaleString('en-US', { month: 'long' }) + ' ' + year
+    const firstDay = new Date(year, month, 1).getDay()
+    const startOffset = firstDay === 0 ? 6 : firstDay - 1
+    const daysInMonth = new Date(year, month + 1, 0).getDate()
+    const grid = document.getElementById('wip-cal-grid')
+    if (!grid) return
+    grid.innerHTML = ''
+    for (let i = 0; i < startOffset; i++) grid.appendChild(document.createElement('span'))
+    for (let d = 1; d <= daysInMonth; d++) {
+      const s = document.createElement('span')
+      s.textContent = d
+      if (d === today) s.className = 'wip-cal-today'
+      grid.appendChild(s)
+    }
+  }
+
+  function startPreviewUpdates(widgetId) {
+    if (activeWidgetInterval) { clearInterval(activeWidgetInterval); activeWidgetInterval = null }
+    if (widgetId === 'clock') {
+      const tick = () => {
+        const now = new Date()
+        const t = document.getElementById('wip-clock-time')
+        const d = document.getElementById('wip-clock-date')
+        if (t) t.textContent = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })
+        if (d) d.textContent = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
+      }
+      tick()
+      activeWidgetInterval = setInterval(tick, 1000)
+    } else if (widgetId === 'world-clock') {
+      const tick = () => {
+        document.querySelectorAll('#widget-list .wip-wc-time').forEach(el => {
+          el.textContent = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: el.dataset.tz })
+        })
+      }
+      tick()
+      activeWidgetInterval = setInterval(tick, 5000)
+    } else if (widgetId === 'calendar') {
+      buildCalendarPreview()
+    } else if (widgetId === 'pomodoro') {
+      let secs = 19 * 60 + 32
+      const circ = 263.9
+      const tick = () => {
+        secs = secs > 0 ? secs - 1 : 25 * 60
+        const el = document.getElementById('wip-pomo-time')
+        if (!el) { clearInterval(activeWidgetInterval); return }
+        el.textContent = String(Math.floor(secs / 60)).padStart(2, '0') + ':' + String(secs % 60).padStart(2, '0')
+        const arc = document.getElementById('wip-pomo-arc')
+        if (arc) arc.setAttribute('stroke-dashoffset', (circ * (1 - secs / (25 * 60))).toFixed(1))
+      }
+      activeWidgetInterval = setInterval(tick, 1000)
+    }
+  }
+
+  document.querySelectorAll('#widget-list .widget-preview-btn').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation()
+      const item = btn.closest('.widget-item')
+      const isOpen = item.classList.contains('open')
+
+      // Close all
+      document.querySelectorAll('#widget-list .widget-item.open').forEach(el => {
+        el.classList.remove('open')
+        el.querySelector('.widget-preview-btn').setAttribute('aria-expanded', 'false')
+      })
+      if (activeWidgetInterval) { clearInterval(activeWidgetInterval); activeWidgetInterval = null }
+
+      // Open this one if it was closed
+      if (!isOpen) {
+        item.classList.add('open')
+        btn.setAttribute('aria-expanded', 'true')
+        startPreviewUpdates(item.dataset.widget)
+        // Scroll the preview into view smoothly
+        setTimeout(() => item.querySelector('.widget-inline-preview').scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50)
+      }
+    })
+  })
+
+  // ── Widget picker (hero demo) ────────────────────────────────────────────────
   let pickerOpen = false
   let resetTimer = null
 
@@ -516,7 +824,8 @@ import HeroDashboard from '../components/HeroDashboard.jsx'
   }
 
   // Close picker when clicking the backdrop
-  document.getElementById('demoPickerOverlay').addEventListener('click', function(e) {
+  const overlay = document.getElementById('demoPickerOverlay')
+  if (overlay) overlay.addEventListener('click', function(e) {
     if (e.target === this) closePicker()
   })
 
