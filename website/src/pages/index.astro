@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro'
 import WidgetDemo from '../components/WidgetDemo.jsx'
 import HeroDashboard from '../components/HeroDashboard.jsx'
 import FreeWidgetsAccordion from '../components/FreeWidgetsAccordion.jsx'
+import ProWidgetsAccordion from '../components/ProWidgetsAccordion.jsx'
 ---
 
 <Base>
@@ -95,44 +96,7 @@ import FreeWidgetsAccordion from '../components/FreeWidgetsAccordion.jsx'
           </p>
         </div>
 
-        <div class="widgets-list">
-          <!-- Weather -->
-          <div class="widget-row">
-            <div class="widget-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 18a4 4 0 0 0 .9-7.9 6 6 0 0 0-11.6-1.4A5 5 0 0 0 7 18z"/></svg>
-            </div>
-            <div class="widget-name">Weather<span class="meta">Live · 10 min refresh</span></div>
-            <div class="widget-desc">Current weather for any city — temperature, humidity, wind. Updates every 10 minutes.</div>
-            <span class="widget-tag pro">Pro</span>
-          </div>
-          <!-- Color Tools -->
-          <div class="widget-row">
-            <div class="widget-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="8" cy="9" r="1.2"/><circle cx="15" cy="8" r="1.2"/><circle cx="17" cy="13" r="1.2"/><path d="M12 21a3 3 0 0 0 0-6c-1.5 0-2 1-3 1s-2-.5-2-2a3 3 0 0 1 3-3"/></svg>
-            </div>
-            <div class="widget-name">Color Tools<span class="meta">HEX / RGB / HSL</span></div>
-            <div class="widget-desc">HEX, RGB and HSL converter with a saved palette and one-click copy.</div>
-            <span class="widget-tag pro">Pro</span>
-          </div>
-          <!-- Notes Pro -->
-          <div class="widget-row">
-            <div class="widget-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
-            </div>
-            <div class="widget-name">Notes Pro<span class="meta">Rich text · autosave</span></div>
-            <div class="widget-desc">Rich text editor with bold, italic, headings, lists and code blocks. Auto-saves as you type.</div>
-            <span class="widget-tag pro">Pro</span>
-          </div>
-          <!-- More coming -->
-          <div class="widget-row">
-            <div class="widget-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-            </div>
-            <div class="widget-name">More coming<span class="meta">RSS · Calendar · Habits</span></div>
-            <div class="widget-desc">RSS feeds, Google Calendar integration, habit tracker and more — all included in Pro.</div>
-            <span class="widget-tag pro">Soon</span>
-          </div>
-        </div>
+        <ProWidgetsAccordion client:only="react" />
 
         <div class="pro-cta">
           <div>

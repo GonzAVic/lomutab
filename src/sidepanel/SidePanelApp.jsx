@@ -2,8 +2,9 @@ import React, { useState, useEffect, Suspense } from 'react'
 import { WIDGET_REGISTRY } from '../widgets/registry'
 import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from '../components/ui/tooltip'
 import * as Icons from 'lucide-react'
+import { useSidePanelModules } from '../shared/useSidePanelModules'
 
-const SIDE_PANEL_WIDGETS = WIDGET_REGISTRY.filter((w) => w.sidePanelComponent)
+const ALL_SIDE_PANEL_WIDGETS = WIDGET_REGISTRY.filter((w) => w.sidePanelComponent)
 const LAST_VIEW_KEY = 'sidepanel_last_view'
 
 function useCurrentTab() {
@@ -38,8 +39,10 @@ function useCurrentTab() {
 export default function SidePanelApp() {
   const [activeId, setActiveId] = useState(null)
   const currentTab = useCurrentTab()
+  const { isEnabled } = useSidePanelModules()
 
-  // Restore last view on mount
+  const SIDE_PANEL_WIDGETS = ALL_SIDE_PANEL_WIDGETS.filter((w) => isEnabled(w.id))
+
   useEffect(() => {
     chrome.storage.local.get([LAST_VIEW_KEY], (data) => {
       const saved = data[LAST_VIEW_KEY]
@@ -47,6 +50,13 @@ export default function SidePanelApp() {
       setActiveId(valid ?? SIDE_PANEL_WIDGETS[0]?.id ?? null)
     })
   }, [])
+
+  // If active view gets disabled, fall back to first available
+  useEffect(() => {
+    if (activeId && !SIDE_PANEL_WIDGETS.find((w) => w.id === activeId)) {
+      setActiveId(SIDE_PANEL_WIDGETS[0]?.id ?? null)
+    }
+  }, [SIDE_PANEL_WIDGETS.map((w) => w.id).join(',')])
 
   function handleSetActiveId(id) {
     setActiveId(id)

@@ -1,9 +1,56 @@
 import React, { useState } from 'react'
 import { Sun, Moon, Monitor, Zap, Check, AlertCircle, KeyRound, LogOut } from 'lucide-react'
+import * as Icons from 'lucide-react'
 import { cn } from '@/shared/utils'
 import { useAppearance } from '@/shared/useAppearance'
 import { usePro } from '@/shared/ProContext'
 import { PLANS } from '@/shared/plans'
+import { useSidePanelModules } from '@/shared/useSidePanelModules'
+import { WIDGET_REGISTRY } from '@/widgets/registry'
+
+const SIDE_PANEL_FEATURES = WIDGET_REGISTRY.filter((w) => w.sidePanelComponent)
+
+function Toggle({ enabled, onChange }) {
+  return (
+    <button
+      role="switch"
+      aria-checked={enabled}
+      onClick={() => onChange(!enabled)}
+      className={cn(
+        'relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus:outline-none',
+        enabled ? 'bg-primary' : 'bg-muted'
+      )}
+    >
+      <span className={cn(
+        'pointer-events-none inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform',
+        enabled ? 'translate-x-4' : 'translate-x-0'
+      )} />
+    </button>
+  )
+}
+
+function SidePanelSection() {
+  const { isEnabled, setModule } = useSidePanelModules()
+
+  return (
+    <Section title="Side Panel">
+      <div className="rounded-xl border divide-y overflow-hidden">
+        {SIDE_PANEL_FEATURES.map((w) => {
+          const Icon = Icons[w.icon] ?? Icons.LayoutGrid
+          return (
+            <div key={w.id} className="flex items-center gap-3 px-3 py-2.5">
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-muted">
+                <Icon className="h-3.5 w-3.5 text-muted-foreground" />
+              </div>
+              <span className="flex-1 text-xs font-medium">{w.name}</span>
+              <Toggle enabled={isEnabled(w.id)} onChange={(v) => setModule(w.id, v)} />
+            </div>
+          )
+        })}
+      </div>
+    </Section>
+  )
+}
 
 const MODES = [
   { value: 'light',  icon: Sun,     label: 'Light' },
@@ -161,6 +208,9 @@ export default function SettingsPanel() {
             </div>
           )}
         </Section>
+
+        {/* Side Panel */}
+        <SidePanelSection />
 
         {/* About */}
         <Section title="About">
