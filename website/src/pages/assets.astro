@@ -1,0 +1,321 @@
+---
+import Base from '../layouts/Base.astro'
+import DashboardScreenshot from '../components/DashboardScreenshot.jsx'
+import SidePanelScreenshot from '../components/SidePanelScreenshot.jsx'
+import WidgetPickerScreenshot from '../components/WidgetPickerScreenshot.jsx'
+import ProWidgetsScreenshot from '../components/ProWidgetsScreenshot.jsx'
+import SettingsScreenshot from '../components/SettingsScreenshot.jsx'
+import SmallPromoTile from '../components/SmallPromoTile.jsx'
+import MarqueeTile from '../components/MarqueeTile.jsx'
+
+const NAME = 'LomuTab — New Tab Dashboard'
+const SHORT_DESC = 'Your new tab, your way. Widgets for clock, notes, bookmarks, Pomodoro and more. Free, no account required.'
+const CATEGORY = 'Productivity'
+const FULL_DESC = `LomuTab replaces your new tab with a modular widget dashboard. Pick the widgets you need, arrange them how you want, and get more done from the moment you open a tab. No account. No tracking. Everything stays on your device.
+
+── FREE WIDGETS ──
+
+🕐 Clock
+Live time display with 12h / 24h mode, seconds toggle, and timezone support.
+
+📌 Bookmarks
+Your Chrome bookmarks laid out for quick access. Navigate folders without opening a new page.
+
+📝 Notes
+A rich-text notepad that lives in your new tab. Write bullet lists, headings, and formatted notes. Multiple notes supported.
+
+⏱ Pomodoro Timer
+Stay focused with work/break intervals. Configurable durations and session counter built right in.
+
+🧮 Calculator
+A full-featured calculator always one tab away. No app switching required.
+
+📅 Calendar
+Monthly mini calendar. Highlights today, keeps you oriented.
+
+── PRO WIDGETS ──
+
+🎨 Color Tools
+HEX / RGB / HSL converter with a saved palette. Pick a color, copy any format in one click.
+
+🗂 Tab Manager
+See all your open tabs grouped by domain. Close duplicates, jump to any tab, cut through the chaos.
+
+🌤 Weather
+Current weather for any city — temperature, humidity, wind. Auto-detects your location or set a city manually. Powered by your own free OpenWeatherMap API key.
+
+📈 Stocks & Crypto
+Live prices, percentage change and a 7-day sparkline for any ticker. Powered by your own free Finnhub API key.
+
+── SIDE PANEL ──
+
+Open the LomuTab side panel alongside any webpage to access your clipboard history, notes, and more without leaving the page you're on.
+
+── PRIVACY FIRST ──
+
+All data is stored locally in Chrome storage. LomuTab has no backend, no analytics, and no telemetry. External network requests happen only when you provide your own API keys for Weather or Stocks widgets.
+
+── PRO PLAN ──
+
+Unlock Color Tools, Tab Manager, Weather, Stocks, and future premium widgets with a one-time or subscription license. No account required — just enter your license key in Settings.`
+---
+
+<Base title="Assets — LomuTab" description="Chrome Web Store listing assets for LomuTab.">
+  <style>
+    .assets-page {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 80px 24px 120px;
+    }
+    .assets-eyebrow {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+    .assets-title {
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text-dark);
+      margin-bottom: 12px;
+    }
+    .assets-sub {
+      font-size: 15px;
+      color: var(--text-muted);
+      margin-bottom: 64px;
+      max-width: 520px;
+    }
+
+    /* ── Phase 1: Store Copy ── */
+    .copy-section { margin-bottom: 80px; }
+    .copy-section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: 24px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+    .copy-field { margin-bottom: 20px; }
+    .copy-field-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .copy-field-label .char-count {
+      font-size: 10px;
+      font-weight: 400;
+      letter-spacing: 0;
+      text-transform: none;
+      background: var(--bg-light);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .copy-box {
+      background: var(--bg-light);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .copy-text {
+      flex: 1;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text-dark);
+      white-space: pre-wrap;
+      font-family: inherit;
+      margin: 0;
+    }
+    .copy-text.mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+    }
+    .copy-btn {
+      flex-shrink: 0;
+      background: transparent;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 6px 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      transition: all 0.15s;
+    }
+    .copy-btn:hover {
+      background: var(--card-light);
+      color: var(--text-dark);
+      border-color: var(--text-muted);
+    }
+    .copy-btn.copied {
+      color: #16a34a;
+      border-color: #16a34a40;
+      background: #16a34a0a;
+    }
+
+    /* ── Phase 2: Screenshots ── */
+    .screenshots-section { margin-bottom: 80px; }
+    .screenshots-section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: 24px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    /* asset-card lives in DashboardScreenshot.jsx but styles are global */
+    .asset-card {
+      margin-bottom: 32px;
+    }
+    .asset-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .asset-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-dark);
+      margin: 0 0 3px;
+    }
+    .asset-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+      margin: 0;
+    }
+    .asset-download-btn {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 16px;
+      background: var(--text-dark);
+      color: var(--bg-page);
+      border: none;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .asset-download-btn:hover { opacity: 0.85; }
+    .asset-download-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+
+  <div class="assets-page">
+    <p class="assets-eyebrow">Internal tools</p>
+    <h1 class="assets-title">Chrome Web Store Assets</h1>
+    <p class="assets-sub">Store listing copy and screenshots ready for the Chrome Web Store submission.</p>
+
+    <!-- ── Phase 1: Store Copy ── -->
+    <div class="copy-section">
+      <p class="copy-section-title">Store listing copy</p>
+
+      <div class="copy-field">
+        <div class="copy-field-label">
+          Extension name
+          <span class="char-count">{NAME.length} / 45</span>
+        </div>
+        <div class="copy-box">
+          <pre class="copy-text">{NAME}</pre>
+          <button class="copy-btn" data-copy={NAME}>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copy
+          </button>
+        </div>
+      </div>
+
+      <div class="copy-field">
+        <div class="copy-field-label">
+          Short description
+          <span class="char-count">{SHORT_DESC.length} / 132</span>
+        </div>
+        <div class="copy-box">
+          <pre class="copy-text">{SHORT_DESC}</pre>
+          <button class="copy-btn" data-copy={SHORT_DESC}>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copy
+          </button>
+        </div>
+      </div>
+
+      <div class="copy-field">
+        <div class="copy-field-label">
+          Full description
+          <span class="char-count">{FULL_DESC.length} / 16 000</span>
+        </div>
+        <div class="copy-box" style="align-items: flex-start;">
+          <pre class="copy-text" style="max-height: 280px; overflow-y: auto;">{FULL_DESC}</pre>
+          <button class="copy-btn" data-copy={FULL_DESC} style="margin-top: 0;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copy
+          </button>
+        </div>
+      </div>
+
+      <div class="copy-field">
+        <div class="copy-field-label">Category</div>
+        <div class="copy-box">
+          <pre class="copy-text">{CATEGORY}</pre>
+          <button class="copy-btn" data-copy={CATEGORY}>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copy
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Phase 2: Screenshots ── -->
+    <div class="screenshots-section">
+      <p class="screenshots-section-title">Screenshots</p>
+      <DashboardScreenshot client:only="react" />
+      <SidePanelScreenshot client:only="react" />
+      <WidgetPickerScreenshot client:only="react" />
+      <ProWidgetsScreenshot client:only="react" />
+      <SettingsScreenshot client:only="react" />
+    </div>
+
+    <!-- ── Phase 7: Promo Tiles ── -->
+    <div class="screenshots-section">
+      <p class="screenshots-section-title">Promotional tiles</p>
+      <SmallPromoTile client:only="react" />
+      <MarqueeTile client:only="react" />
+    </div>
+  </div>
+
+  <script slot="scripts">
+    document.querySelectorAll('.copy-btn[data-copy]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const text = btn.dataset.copy
+        try {
+          await navigator.clipboard.writeText(text)
+          const orig = btn.innerHTML
+          btn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Copied!`
+          btn.classList.add('copied')
+          setTimeout(() => { btn.innerHTML = orig; btn.classList.remove('copied') }, 1800)
+        } catch {}
+      })
+    })
+  </script>
+</Base>
