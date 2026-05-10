@@ -27,7 +27,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       chrome.tabs.captureVisibleTab(tab.windowId, { format: 'png' }, (dataURL) => {
         if (chrome.runtime.lastError || !dataURL) { sendResponse({ ok: false }); return }
         chrome.storage.session.set({ lomu_screenshot: dataURL })
-        chrome.tabs.sendMessage(tab.id, { type: 'LOMU_SCREENSHOT_TAKEN', dataURL })
+        chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['src/content/screenshotHelper.js'] })
+          .then(() => chrome.scripting.executeScript({ target: { tabId: tab.id }, func: (url) => injectHelper(url), args: [dataURL] }))
+          .catch(() => {})
         sendResponse({ ok: true })
       })
     })

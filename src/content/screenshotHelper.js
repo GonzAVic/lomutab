@@ -1,10 +1,4 @@
-let activeHelper = null
-
-chrome.runtime.onMessage.addListener((message) => {
-  if (message.type === 'LOMU_SCREENSHOT_TAKEN') {
-    injectHelper(message.dataURL)
-  }
-})
+let activeHelper = document.getElementById('__lomu-screenshot-helper')
 
 function dismiss() {
   if (!activeHelper) return

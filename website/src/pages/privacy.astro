@@ -1,0 +1,372 @@
+---
+import Base from '../layouts/Base.astro'
+---
+
+<Base
+  title="Privacy Policy — LomuTab"
+  description="LomuTab privacy policy. All your data stays on your device."
+>
+  <div class="privacy-wrap">
+    <div class="privacy-inner">
+
+      <header class="priv-header">
+        <p class="priv-eyebrow">Legal</p>
+        <h1 class="priv-title">Privacy Policy</h1>
+        <p class="priv-meta">Effective May 10, 2026 · <a href="mailto:hello@lomutab.com">hello@lomutab.com</a></p>
+      </header>
+
+      <div class="priv-lead">
+        <p>LomuTab is a browser extension that runs entirely on your device. <strong>We do not operate any servers, do not collect analytics, and do not have access to your data.</strong> This policy explains what data is stored locally, what leaves your device, and under what circumstances.</p>
+      </div>
+
+      <div class="priv-body">
+
+        <section class="priv-section">
+          <h2>1. Data stored on your device</h2>
+          <p>All extension data is stored in Chrome's local storage (<code>chrome.storage.local</code> or <code>chrome.storage.session</code>). It never leaves your browser unless explicitly described in sections 3 or 4.</p>
+          <table class="priv-table">
+            <thead>
+              <tr><th>Data</th><th>Where stored</th><th>When cleared</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Widget layout and settings</td><td>local</td><td>When you clear extension data or uninstall</td></tr>
+              <tr><td>Notes content</td><td>local</td><td>When you delete a note or uninstall</td></tr>
+              <tr><td>Clipboard history</td><td>local (max 50 entries)</td><td>When you clear history or uninstall</td></tr>
+              <tr><td>Color palettes</td><td>local</td><td>When you delete or uninstall</td></tr>
+              <tr><td>Bookmarks (cached)</td><td>local</td><td>Synced from Chrome; clears on uninstall</td></tr>
+              <tr><td>API keys (weather, stocks)</td><td>local</td><td>When you remove them or uninstall</td></tr>
+              <tr><td>Screenshots</td><td>session (RAM only)</td><td>When the browser closes</td></tr>
+            </tbody>
+          </table>
+          <p class="priv-note">To delete all data: go to <strong>chrome://extensions</strong>, click "Details" on LomuTab, then "Clear site data". Uninstalling also removes all stored data.</p>
+        </section>
+
+        <section class="priv-section">
+          <h2>2. Permissions used and why</h2>
+          <table class="priv-table">
+            <thead>
+              <tr><th>Permission</th><th>Purpose</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>storage</code></td><td>Saves your settings and widget data locally</td></tr>
+              <tr><td><code>geolocation</code></td><td>Auto-detects your location for the Weather widget, only when you enable it</td></tr>
+              <tr><td><code>bookmarks</code></td><td>Reads and writes your Chrome bookmarks for the Bookmarks widget</td></tr>
+              <tr><td><code>notifications</code></td><td>Shows browser notifications when the Pomodoro timer ends</td></tr>
+              <tr><td><code>tabs</code> + <code>activeTab</code></td><td>Identifies the current tab to take screenshots and open the side panel</td></tr>
+              <tr><td><code>scripting</code></td><td>Injects the screenshot overlay into the active tab after a capture</td></tr>
+              <tr><td><code>sidePanel</code></td><td>Opens the LomuTab side panel</td></tr>
+              <tr><td><code>system.cpu</code> + <code>system.memory</code></td><td>Reads anonymous system stats for the System Stats widget</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="priv-section">
+          <h2>3. Clipboard access — important disclosure</h2>
+          <p>LomuTab includes a <strong>Clipboard History</strong> feature. When active, a content script running on all websites captures text you copy (<code>copy</code> event) and stores it locally. Up to 50 entries are kept. <strong>This text never leaves your device.</strong></p>
+          <p>The content script also sets a <code>data-lomu-id</code> attribute on visited pages solely so the lomutab.com share page can detect that the extension is installed. No page content is read or transmitted.</p>
+          <p>You can disable clipboard capture at any time in the extension settings. Clearing the history wipes all saved entries immediately.</p>
+        </section>
+
+        <section class="priv-section">
+          <h2>4. Data that leaves your device</h2>
+          <p>The following data is sent to third-party services <strong>only when you have enabled the relevant widget and configured it</strong>:</p>
+
+          <div class="priv-service-list">
+            <div class="priv-service">
+              <div class="priv-service-name">OpenWeatherMap <span>openweathermap.org</span></div>
+              <p>When the Weather widget is active, your city name or GPS coordinates plus your personal OpenWeatherMap API key are sent to their API to retrieve weather data. LomuTab never receives or stores this request — it goes directly from your browser to OpenWeatherMap. Their privacy policy applies: <a href="https://openweather.co.uk/privacy-policy" target="_blank" rel="noopener noreferrer">openweather.co.uk/privacy-policy</a>.</p>
+            </div>
+            <div class="priv-service">
+              <div class="priv-service-name">Finnhub <span>finnhub.io</span></div>
+              <p>When the Stocks widget is active, the stock ticker symbols you add plus your personal Finnhub API key are sent to their API. LomuTab never receives or stores this request. Their privacy policy applies: <a href="https://finnhub.io/privacy" target="_blank" rel="noopener noreferrer">finnhub.io/privacy</a>.</p>
+            </div>
+            <div class="priv-service">
+              <div class="priv-service-name">RSS feeds</div>
+              <p>If you add RSS feed URLs, the background service worker fetches those URLs directly. The feed provider's server receives a standard HTTP request (your IP address, browser user-agent). No other data is sent.</p>
+            </div>
+            <div class="priv-service">
+              <div class="priv-service-name">Note sharing</div>
+              <p>When you click "Share" on a note, the note's content is URL-encoded and embedded in a <code>lomutab.com/share</code> link. The content travels via URL parameter — it is not stored on any server. Anyone who receives the link can read the note content. You control whether you share the link.</p>
+            </div>
+            <div class="priv-service">
+              <div class="priv-service-name">Google Fonts</div>
+              <p>The lomutab.com website (not the extension) loads Inter and JetBrains Mono from Google Fonts. Google may log the request. The extension itself does not contact Google Fonts.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="priv-section">
+          <h2>5. Screenshots</h2>
+          <p>The Screenshot widget captures the visible area of the current tab using the Chrome <code>captureVisibleTab</code> API. The image is stored in <code>chrome.storage.session</code> (in-memory only) and is automatically deleted when the browser closes. Screenshots are never uploaded anywhere. You can download, copy to clipboard, or discard them. The overlay UI is injected into the active tab only at the moment of capture and is removed as soon as you dismiss it.</p>
+        </section>
+
+        <section class="priv-section">
+          <h2>6. No analytics or telemetry</h2>
+          <p>LomuTab collects zero analytics, crash reports, or usage telemetry. We have no visibility into how you use the extension, which widgets you enable, or how often you open a new tab.</p>
+        </section>
+
+        <section class="priv-section">
+          <h2>7. Children's privacy</h2>
+          <p>LomuTab is not directed at children under 13 years of age. We do not knowingly collect any personal information from children. If you believe a child has provided personal information, contact us and we will address it promptly.</p>
+        </section>
+
+        <section class="priv-section">
+          <h2>8. Your rights (GDPR / CCPA)</h2>
+          <p>Because all data is stored locally on your device, you retain full control at all times:</p>
+          <ul>
+            <li><strong>Access:</strong> All data is readable directly in the extension UI or via <code>chrome.storage</code> DevTools.</li>
+            <li><strong>Deletion:</strong> Clear extension data from <code>chrome://extensions</code> or uninstall. Clipboard history can be cleared from the side panel. Notes can be deleted individually.</li>
+            <li><strong>Portability:</strong> Notes can be exported. There is no server-side data to request.</li>
+          </ul>
+          <p>For residents of California (CCPA) or the European Union (GDPR): since we do not collect, sell, or share your personal data, most statutory obligations do not apply. We do not sell data to third parties. Ever.</p>
+        </section>
+
+        <section class="priv-section">
+          <h2>9. Third-party API keys</h2>
+          <p>The Weather and Stocks widgets require you to supply your own API keys from OpenWeatherMap and Finnhub respectively. These keys are stored exclusively in your local Chrome storage. LomuTab never transmits your API keys to any server under our control. You are responsible for complying with the respective providers' terms of service.</p>
+        </section>
+
+        <section class="priv-section">
+          <h2>10. Changes to this policy</h2>
+          <p>If we make material changes, we will update the effective date at the top of this page and, where appropriate, notify users via the Chrome Web Store listing. Continued use of the extension after changes constitutes acceptance.</p>
+        </section>
+
+        <section class="priv-section">
+          <h2>11. Contact</h2>
+          <p>Questions about this policy? Email us at <a href="mailto:hello@lomutab.com">hello@lomutab.com</a>.</p>
+        </section>
+
+      </div>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .privacy-wrap {
+    padding: 80px 0 120px;
+  }
+
+  .privacy-inner {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 var(--gutter);
+  }
+
+  /* Header */
+  .priv-header {
+    margin-bottom: 40px;
+  }
+
+  .priv-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--indigo);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin: 0 0 14px;
+  }
+
+  .priv-title {
+    font-size: clamp(36px, 5vw, 52px);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.0;
+    margin: 0 0 16px;
+  }
+
+  .priv-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin: 0;
+  }
+
+  .priv-meta a {
+    color: var(--text-muted);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    transition: color 0.15s;
+  }
+  .priv-meta a:hover { color: var(--text-dark); }
+
+  /* Lead paragraph */
+  .priv-lead {
+    background: var(--card-light);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 24px 28px;
+    margin-bottom: 56px;
+  }
+
+  .priv-lead p {
+    font-size: 16px;
+    line-height: 1.65;
+    margin: 0;
+    color: var(--text-dark);
+  }
+
+  /* Body sections */
+  .priv-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .priv-section {
+    padding: 40px 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .priv-section:last-child {
+    padding-bottom: 0;
+  }
+
+  .priv-section h2 {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0 0 16px;
+  }
+
+  .priv-section p {
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.7;
+    margin: 0 0 14px;
+  }
+
+  .priv-section p:last-child { margin-bottom: 0; }
+
+  .priv-section a {
+    color: var(--indigo);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    transition: color 0.15s;
+  }
+  .priv-section a:hover { color: var(--indigo-hover); }
+
+  .priv-section ul {
+    margin: 0 0 14px;
+    padding-left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .priv-section li {
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  .priv-section li strong { color: var(--text-dark); }
+
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    background: #f1f1f4;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 1px 5px;
+  }
+
+  /* Tables */
+  .priv-table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    font-size: 13px;
+    margin-bottom: 16px;
+  }
+
+  .priv-table thead {
+    background: var(--bg-light);
+  }
+
+  .priv-table th {
+    text-align: left;
+    padding: 10px 16px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .priv-table td {
+    padding: 10px 16px;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+    line-height: 1.5;
+  }
+
+  .priv-table tr:last-child td { border-bottom: none; }
+
+  .priv-table td:first-child { color: var(--text-dark); font-weight: 500; }
+
+  /* Note callout */
+  .priv-note {
+    font-size: 13px !important;
+    background: var(--indigo-soft);
+    border: 1px solid rgba(99,102,241,0.2);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    color: var(--text-dark) !important;
+    margin-top: 4px;
+  }
+
+  /* Service list */
+  .priv-service-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+
+  .priv-service {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .priv-service:last-child { border-bottom: none; }
+
+  .priv-service-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-dark);
+    margin-bottom: 8px;
+  }
+
+  .priv-service-name span {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 400;
+    margin-left: 8px;
+  }
+
+  .priv-service p {
+    margin: 0 !important;
+    font-size: 13px !important;
+  }
+
+  @media (max-width: 680px) {
+    .privacy-wrap { padding: 56px 0 80px; }
+
+    .priv-lead { padding: 18px 20px; }
+
+    .priv-table {
+      display: block;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .priv-service { padding: 16px 18px; }
+  }
+</style>
