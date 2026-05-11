@@ -5,64 +5,7 @@ All items assume the current stack: React, Konva, Tiptap, MV3, no backend.
 
 ---
 
-## 1. Screenshot — Numbered Callouts
-**Complexity:** Low · **Widget:** Screenshot Editor (side panel)
-
-Step badges (1, 2, 3…) placed on screenshots to document sequential flows — like Scribe but static.
-
-**User flow:**
-1. User selects the "Step" tool in the editor toolbar
-2. Each click places a numbered circle badge at that position
-3. Counter auto-increments with each badge placed
-4. Selecting an existing badge allows changing the number manually
-5. Badge color follows the active color selector
-
-**Implementation:**
-- New tool `{ id: 'step', icon: Hash, label: 'Step' }` added to `TOOLS` in `ScreenshotEditor.jsx`
-- New shape type: `{ type: 'step', id, x, y, number, color }`
-- Rendered as `KonvaCircle` (filled) + `KonvaText` (centered number) inside a `Group`
-- `stepCounter` state tracks the next number — resets to 1 on Undo past the first badge
-- Draggable in select mode like all other shapes
-
-**Files:**
-- `src/widgets/screenshot/ScreenshotEditor.jsx` — add tool, shape renderer, counter state
-
----
-
-## 2. Shareable Collections
-**Complexity:** Low-Medium · **Widget:** Bookmarks
-
-Share button on any bookmark folder that generates a public URL. The link opens a page on lomutab.com showing the bookmarks with a CTA to install the extension. Pure growth loop — no backend needed.
-
-**User flow:**
-1. User hovers a folder in the Bookmarks widget → "Share" button appears
-2. Click → encodes folder contents as base64 JSON into URL hash
-3. URL is copied to clipboard with a "Copied!" confirmation
-4. Recipient opens `lomutab.com/share#d=<base64>` → sees bookmarks grid + install CTA
-
-**Data shape encoded in URL:**
-```json
-{
-  "title": "Design Resources",
-  "items": [
-    { "title": "Figma", "url": "https://figma.com" }
-  ]
-}
-```
-
-**Implementation:**
-- Bookmarks widget: add share button on folder hover → `btoa(JSON.stringify(data))` → copy URL
-- Website: `ShareApp.jsx` already handles `#d=` hash prefix for bookmark shares (already wired via `getTypeFromHash`)
-- Limit: if folder > 80 items, truncate with notice
-- Favicons: `https://www.google.com/s2/favicons?domain={url}&sz=32`, fallback to domain initial
-
-**Files:**
-- `src/widgets/bookmarks/BookmarksWidget.jsx` — add share button + encode logic
-- `website/src/components/ShareApp.jsx` — verify BookmarksView renders correctly
-
----
-
-## 3. Notion Widget — Quick Capture
+## 1. Notion Widget — Quick Capture
 **Complexity:** Medium · **Widget:** Grid + Side Panel
 
 Quick-capture widget that appends text blocks to a Notion page via the Notion API. No OAuth needed — uses a user-provided Internal Integration Token.
@@ -201,8 +144,6 @@ src/content/
 
 | Feature | Complexity | Type | Free | Pro | External dep |
 |---------|------------|------|------|-----|--------------|
-| Screenshot Callouts | Low | Editor tool | ✓ | — | None |
-| Shareable Collections | Low-Medium | Bookmarks share | ✓ | — | None |
 | Notion Widget | Medium | Grid + Side Panel | Read-only | Full | Notion token |
 | Google Calendar | High | Grid | Read-only | Write | Google Cloud OAuth |
 | GIF Recorder | High | Side Panel | 15 frames | Unlimited | None |
@@ -211,8 +152,6 @@ src/content/
 
 ## Implementation order (recommended)
 
-1. **Screenshot Callouts** — isolated change to one file, quick win
-2. **Shareable Collections** — high marketing value, minimal code
-3. **Notion Widget** — useful for the target audience, no OAuth complexity
-4. **GIF Recorder** — complex but no external dependencies
-5. **Google Calendar** — most complex, requires external setup before coding
+1. **Notion Widget** — useful for the target audience, no OAuth complexity
+2. **GIF Recorder** — complex but no external dependencies
+3. **Google Calendar** — most complex, requires external setup before coding
