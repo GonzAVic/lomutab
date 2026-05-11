@@ -3,7 +3,9 @@ import { useEditor, EditorContent } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import Placeholder from '@tiptap/extension-placeholder'
 import CharacterCount from '@tiptap/extension-character-count'
-import { Bold, Italic, Heading2, List, ListOrdered, Code, Plus, Pencil, Trash2, Share2, Check } from 'lucide-react'
+import TaskList from '@tiptap/extension-task-list'
+import TaskItem from '@tiptap/extension-task-item'
+import { Bold, Italic, Heading2, List, ListOrdered, Code, Plus, Pencil, Trash2, Share2, Check, CheckSquare } from 'lucide-react'
 import { cn } from '@/shared/utils'
 import { useNotesStore, useNoteContent } from './useNotesStore'
 import { buildNoteShareUrl } from './shareNote'
@@ -64,6 +66,8 @@ export default function NotesSidePanel() {
       StarterKit,
       Placeholder.configure({ placeholder: 'Start writing…' }),
       CharacterCount,
+      TaskList,
+      TaskItem.configure({ nested: true }),
     ],
     editorProps: {
       attributes: {
@@ -193,6 +197,9 @@ export default function NotesSidePanel() {
             </ToolbarButton>
             <ToolbarButton onClick={() => editor.chain().focus().toggleOrderedList().run()} active={editor?.isActive('orderedList')} title="Numbered list">
               <ListOrdered className="h-3.5 w-3.5" />
+            </ToolbarButton>
+            <ToolbarButton onClick={() => editor.chain().focus().toggleTaskList().run()} active={editor?.isActive('taskList')} title="Checklist">
+              <CheckSquare className="h-3.5 w-3.5" />
             </ToolbarButton>
             <div className="mx-1 h-4 w-px bg-border" />
             <ToolbarButton onClick={() => editor.chain().focus().toggleCode().run()} active={editor?.isActive('code')} title="Inline code">

@@ -4,7 +4,10 @@ import {
   Image as KonvaImage, Arrow as KonvaArrow, Text as KonvaText,
   Rect as KonvaRect, Circle as KonvaCircle, Transformer,
 } from 'react-konva'
-import { MousePointer2, ArrowUpRight, Type, Square, EyeOff, Undo2, Download, Copy, Check, Monitor, Share2 } from 'lucide-react'
+import {
+  MousePointer2, ArrowUpRight, Type, Square, EyeOff,
+  Undo2, Download, Copy, Check, Monitor, Share2, Crop, Scan, Trash2,
+} from 'lucide-react'
 import { cn } from '@/shared/utils'
 
 const TOOLS = [
@@ -13,6 +16,8 @@ const TOOLS = [
   { id: 'text',   icon: Type,          label: 'Text' },
   { id: 'rect',   icon: Square,        label: 'Highlight' },
   { id: 'redact', icon: EyeOff,        label: 'Redact' },
+  { id: 'blur',   icon: Scan,          label: 'Pixelate' },
+  { id: 'crop',   icon: Crop,          label: 'Crop' },
 ]
 
 const COLORS = ['#ef4444', '#f97316', '#eab308', '#22c55e', '#3b82f6', '#ffffff']
@@ -36,11 +41,36 @@ const PADDING_PRESETS = [
   { label: 'L',    frac: 0.20 },
 ]
 
-// macOS traffic-light colors
 const DOT_COLORS = ['#ff5f57', '#ffbd2e', '#28c840']
 
 let uid = 0
 function nextId() { return `s${++uid}` }
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+
+function normalizeRect(r) {
+  return {
+    x:      r.width  < 0 ? r.x + r.width  : r.x,
+    y:      r.height < 0 ? r.y + r.height : r.y,
+    width:  Math.abs(r.width),
+    height: Math.abs(r.height),
+  }
+}
+
+function pixelateRegion(imageEl, sx, sy, sw, sh, pixelSize = 10) {
+  const canvas = document.createElement('canvas')
+  canvas.width  = sw
+  canvas.height = sh
+  const ctx  = canvas.getContext('2d')
+  const cols = Math.max(1, Math.ceil(sw / pixelSize))
+  const rows = Math.max(1, Math.ceil(sh / pixelSize))
+  ctx.drawImage(imageEl, sx, sy, sw, sh, 0, 0, cols, rows)
+  ctx.imageSmoothingEnabled = false
+  ctx.drawImage(canvas, 0, 0, cols, rows, 0, 0, sw, sh)
+  return canvas
+}
+
+// ── Hooks ─────────────────────────────────────────────────────────────────────
 
 function useKonvaImage(src) {
   const [img, setImg] = useState(null)
@@ -52,6 +82,49 @@ function useKonvaImage(src) {
   }, [src])
   return img
 }
+
+// ── BlurShape ─────────────────────────────────────────────────────────────────
+// Renders a pixelated copy of the source image region as a KonvaImage.
+// Shapes are normalized (positive w/h) before being stored.
+
+function BlurShape({ sh, image, scale, draggable, onClick, onDragEnd }) {
+  const [blurImg, setBlurImg] = useState(null)
+
+  useEffect(() => {
+    if (!image || !sh.width || !sh.height) return
+    const cx = Math.max(0, Math.round(sh.x))
+    const cy = Math.max(0, Math.round(sh.y))
+    const cw = Math.max(1, Math.min(Math.round(sh.width), image.width  - cx))
+    const ch = Math.max(1, Math.min(Math.round(sh.height), image.height - cy))
+    if (cw < 2 || ch < 2) return
+    const pixelSize = Math.max(6, Math.round(Math.min(cw, ch) / 18))
+    const canvas = pixelateRegion(image, cx, cy, cw, ch, pixelSize)
+    const img = new window.Image()
+    img.onload = () => setBlurImg(img)
+    img.src = canvas.toDataURL()
+  }, [image, sh.x, sh.y, sh.width, sh.height])
+
+  if (!blurImg) return null
+
+  const cx = Math.max(0, sh.x)
+  const cy = Math.max(0, sh.y)
+  const cw = Math.min(sh.width,  image ? image.width  - cx : sh.width)
+  const ch = Math.min(sh.height, image ? image.height - cy : sh.height)
+
+  return (
+    <KonvaImage
+      id={sh.id}
+      x={cx} y={cy}
+      width={cw} height={ch}
+      image={blurImg}
+      draggable={draggable}
+      onClick={onClick}
+      onDragEnd={onDragEnd}
+    />
+  )
+}
+
+// ── Export buttons ────────────────────────────────────────────────────────────
 
 function CopyButton({ getDataURL }) {
   const [copied, setCopied] = useState(false)
@@ -77,18 +150,15 @@ function CopyButton({ getDataURL }) {
 }
 
 function ShareButton({ getDataURL }) {
-  const [state, setState] = useState('idle') // idle | sharing | done
+  const [state, setState] = useState('idle')
 
   async function share() {
     setState('sharing')
     try {
       const dataURL = await getDataURL()
       if (!dataURL) { setState('idle'); return }
-      // Convert to base64url (URL-safe: no +, /, =)
       const base64url = dataURL.split(',')[1]
-        .replace(/\+/g, '-')
-        .replace(/\//g, '_')
-        .replace(/=/g, '')
+        .replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '')
       const url = `https://lomutab.com/share#img=${base64url}`
       if (typeof chrome !== 'undefined' && chrome.tabs?.create) {
         chrome.tabs.create({ url })
@@ -114,13 +184,13 @@ function ShareButton({ getDataURL }) {
   )
 }
 
-// Draws the macOS-style browser frame bar using Konva shapes.
-// All coordinates are in natural image pixels (frameH units).
+// ── Browser frame ─────────────────────────────────────────────────────────────
+
 function BrowserFrameGroup({ image, frameH, frameDark, frameUrl }) {
-  const bg        = frameDark ? '#1e1e1e' : '#e8e8e8'
-  const urlBg     = frameDark ? '#3a3a3a' : '#ffffff'
-  const urlColor  = frameDark ? '#999999' : '#666666'
-  const frameR    = Math.round(frameH * 0.22)   // corner radius for frame top
+  const bg       = frameDark ? '#1e1e1e' : '#e8e8e8'
+  const urlBg    = frameDark ? '#3a3a3a' : '#ffffff'
+  const urlColor = frameDark ? '#999999' : '#666666'
+  const frameR   = Math.round(frameH * 0.22)
 
   const dotR       = Math.round(frameH * 0.18)
   const dotSpacing = dotR * 2 + Math.round(frameH * 0.18)
@@ -136,66 +206,43 @@ function BrowserFrameGroup({ image, frameH, frameDark, frameUrl }) {
 
   return (
     <Group listening={false}>
-      {/* Frame background — top corners rounded, bottom flush with image */}
-      <KonvaRect
-        x={0} y={0}
-        width={image.width}
-        height={frameH + frameR}  /* overlap slightly to cover image's top corners */
-        fill={bg}
-        cornerRadius={[frameR, frameR, 0, 0]}
-      />
-      {/* Cover the overlap seam cleanly */}
+      <KonvaRect x={0} y={0} width={image.width} height={frameH + frameR} fill={bg} cornerRadius={[frameR, frameR, 0, 0]} />
       <KonvaRect x={0} y={frameH} width={image.width} height={frameR} fill={bg} />
-
-      {/* Traffic-light dots */}
       {DOT_COLORS.map((c, i) => (
-        <KonvaCircle
-          key={c}
-          x={dotX1 + i * dotSpacing}
-          y={dotY}
-          radius={dotR}
-          fill={c}
-        />
+        <KonvaCircle key={c} x={dotX1 + i * dotSpacing} y={dotY} radius={dotR} fill={c} />
       ))}
-
-      {/* URL bar */}
-      <KonvaRect
-        x={urlX} y={urlY}
-        width={urlW} height={urlH}
-        fill={urlBg}
-        cornerRadius={Math.round(urlH / 2)}
-      />
+      <KonvaRect x={urlX} y={urlY} width={urlW} height={urlH} fill={urlBg} cornerRadius={Math.round(urlH / 2)} />
       {frameUrl && (
         <KonvaText
-          x={urlX + urlPad}
-          y={urlY + Math.round((urlH - urlFont) / 2)}
-          text={frameUrl}
-          fontSize={urlFont}
-          fill={urlColor}
-          width={urlW - urlPad * 2}
-          ellipsis
+          x={urlX + urlPad} y={urlY + Math.round((urlH - urlFont) / 2)}
+          text={frameUrl} fontSize={urlFont} fill={urlColor}
+          width={urlW - urlPad * 2} ellipsis
         />
       )}
     </Group>
   )
 }
 
-export default function ScreenshotEditor({ dataURL }) {
-  const image = useKonvaImage(dataURL)
+// ── Editor ────────────────────────────────────────────────────────────────────
 
-  // Annotation state
-  const [tool, setTool]         = useState('arrow')
-  const [color, setColor]       = useState('#ef4444')
-  const [shapes, setShapes]     = useState([])
-  const [past, setPast]         = useState([])
+export default function ScreenshotEditor({ dataURL, onDiscard }) {
+  // Internal image URL — updated by crop; resets when prop changes (Retake)
+  const [localDataURL, setLocalDataURL] = useState(dataURL)
+  useEffect(() => { setLocalDataURL(dataURL); setCropRect(null) }, [dataURL])
+
+  const image = useKonvaImage(localDataURL)
+
+  const [tool, setTool]             = useState('arrow')
+  const [color, setColor]           = useState('#ef4444')
+  const [shapes, setShapes]         = useState([])
+  const [past, setPast]             = useState([])
   const [selectedId, setSelectedId] = useState(null)
+  const [cropRect, setCropRect]     = useState(null) // { x,y,width,height } in image coords
 
-  // Layout state
   const [stageWidth, setStageWidth] = useState(320)
   const [padFrac, setPadFrac]       = useState(0)
   const [bgId, setBgId]             = useState(null)
 
-  // Frame state
   const [showFrame, setShowFrame] = useState(false)
   const [frameDark, setFrameDark] = useState(true)
   const [frameUrl, setFrameUrl]   = useState('')
@@ -207,15 +254,13 @@ export default function ScreenshotEditor({ dataURL }) {
   const activeId     = useRef(null)
   const textareaRef  = useRef(null)
 
-  // ── Derived layout (natural = unscaled pixels) ──────────────────────────────
-  const padNat  = image && padFrac > 0 ? Math.round(image.width * padFrac) : 0
-  const frameH  = showFrame && image   ? Math.round(image.width * 0.05)    : 0
-  const canvasW = image ? image.width  + 2 * padNat           : stageWidth
-  const canvasH = image ? image.height + 2 * padNat + frameH  : 200
-  const scale   = stageWidth / Math.max(canvasW, 1)
+  // ── Derived layout ──────────────────────────────────────────────────────────
+  const padNat     = image && padFrac > 0 ? Math.round(image.width * padFrac) : 0
+  const frameH     = showFrame && image   ? Math.round(image.width * 0.05)    : 0
+  const canvasW    = image ? image.width  + 2 * padNat           : stageWidth
+  const canvasH    = image ? image.height + 2 * padNat + frameH  : 200
+  const scale      = stageWidth / Math.max(canvasW, 1)
   const stageHeight = Math.round(canvasH * scale)
-
-  // Corner radius on image: rounded bottom only when frame is on, all corners otherwise
   const imgCornerR = padNat > 0 || showFrame ? 12 : 0
 
   useEffect(() => {
@@ -234,6 +279,11 @@ export default function ScreenshotEditor({ dataURL }) {
 
   useEffect(() => {
     function onKey(e) {
+      if (e.key === 'Escape' && tool === 'crop') {
+        setCropRect(null)
+        setTool('select')
+        return
+      }
       if ((e.key === 'Delete' || e.key === 'Backspace') && selectedId && document.activeElement?.tagName !== 'TEXTAREA') {
         pushHistory()
         setShapes(s => s.filter(sh => sh.id !== selectedId))
@@ -242,7 +292,7 @@ export default function ScreenshotEditor({ dataURL }) {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [selectedId])
+  }, [selectedId, tool])
 
   function pushHistory() { setPast(p => [...p.slice(-30), shapes]) }
 
@@ -253,8 +303,13 @@ export default function ScreenshotEditor({ dataURL }) {
     setSelectedId(null)
   }
 
-  // Pointer → image-relative natural coords.
-  // Content group lives at (padNat, padNat + frameH) in stage space.
+  function handleToolChange(id) {
+    if (id !== 'crop') setCropRect(null)
+    setTool(id)
+    removeTextarea()
+  }
+
+  // Natural coords relative to the image (offset by padding + frame)
   function getImagePos() {
     const p = stageRef.current?.getRelativePointerPosition() ?? { x: 0, y: 0 }
     return { x: p.x - padNat, y: p.y - padNat - frameH }
@@ -264,6 +319,8 @@ export default function ScreenshotEditor({ dataURL }) {
     if (!image) return false
     return pos.x >= 0 && pos.y >= 0 && pos.x <= image.width && pos.y <= image.height
   }
+
+  // ── Mouse handlers ──────────────────────────────────────────────────────────
 
   function handleMouseDown(e) {
     if (tool === 'select') {
@@ -276,8 +333,14 @@ export default function ScreenshotEditor({ dataURL }) {
     const pos = getImagePos()
     if (!isInsideImage(pos)) return
 
-    pushHistory()
     drawing.current = true
+
+    if (tool === 'crop') {
+      setCropRect({ x: pos.x, y: pos.y, width: 0, height: 0 })
+      return
+    }
+
+    pushHistory()
     const id = nextId()
     activeId.current = id
 
@@ -289,14 +352,19 @@ export default function ScreenshotEditor({ dataURL }) {
   }
 
   function handleMouseMove() {
-    if (!drawing.current || !activeId.current) return
+    if (!drawing.current) return
     const pos = getImagePos()
+
+    if (tool === 'crop') {
+      setCropRect(r => r ? { ...r, width: pos.x - r.x, height: pos.y - r.y } : r)
+      return
+    }
+
     const id = activeId.current
     setShapes(s => s.map(sh => {
       if (sh.id !== id) return sh
       if (sh.type === 'arrow') {
-        const pts = [...sh.points]
-        pts[2] = pos.x; pts[3] = pos.y
+        const pts = [...sh.points]; pts[2] = pos.x; pts[3] = pos.y
         return { ...sh, points: pts }
       }
       return { ...sh, width: pos.x - sh.x, height: pos.y - sh.y }
@@ -306,22 +374,72 @@ export default function ScreenshotEditor({ dataURL }) {
   function handleMouseUp() {
     if (!drawing.current) return
     drawing.current = false
-    setShapes(s => s.filter(sh => {
-      if (sh.id !== activeId.current) return true
-      if (sh.type === 'arrow') {
-        const dx = sh.points[2] - sh.points[0], dy = sh.points[3] - sh.points[1]
-        return Math.abs(dx) > 4 || Math.abs(dy) > 4
-      }
-      return Math.abs(sh.width) > 4 && Math.abs(sh.height) > 4
-    }))
+
+    if (tool === 'crop') return // keep cropRect, user clicks Apply
+
+    setShapes(s => {
+      let next = s.filter(sh => {
+        if (sh.id !== activeId.current) return true
+        if (sh.type === 'arrow') {
+          const dx = sh.points[2] - sh.points[0], dy = sh.points[3] - sh.points[1]
+          return Math.abs(dx) > 4 || Math.abs(dy) > 4
+        }
+        return Math.abs(sh.width) > 4 && Math.abs(sh.height) > 4
+      })
+      // Normalize blur rects so they always have positive dimensions
+      next = next.map(sh => (sh.id === activeId.current && sh.type === 'blur') ? { ...sh, ...normalizeRect(sh) } : sh)
+      return next
+    })
     activeId.current = null
   }
+
+  // ── Crop ────────────────────────────────────────────────────────────────────
+
+  function applyCrop() {
+    if (!cropRect || !image) return
+    const n = normalizeRect(cropRect)
+    const cx = Math.max(0, Math.round(n.x))
+    const cy = Math.max(0, Math.round(n.y))
+    const cw = Math.max(1, Math.min(Math.round(n.width),  image.width  - cx))
+    const ch = Math.max(1, Math.min(Math.round(n.height), image.height - cy))
+    if (cw < 10 || ch < 10) { setCropRect(null); return }
+
+    const canvas = document.createElement('canvas')
+    canvas.width  = cw
+    canvas.height = ch
+    canvas.getContext('2d').drawImage(image, cx, cy, cw, ch, 0, 0, cw, ch)
+
+    const offsetShapes = shapes
+      .map(sh => {
+        if (sh.type === 'arrow') {
+          return { ...sh, points: [sh.points[0] - cx, sh.points[1] - cy, sh.points[2] - cx, sh.points[3] - cy] }
+        }
+        return { ...sh, x: (sh.x ?? 0) - cx, y: (sh.y ?? 0) - cy }
+      })
+      .filter(sh => {
+        // Drop shapes completely outside the new bounds
+        if (sh.type === 'arrow') return sh.points[0] < cw || sh.points[2] < cw
+        const rx = sh.type === 'text' ? sh.x : sh.x
+        const ry = sh.y
+        const rw = sh.width  ?? 0
+        const rh = sh.height ?? 0
+        return rx < cw && ry < ch && rx + rw >= 0 && ry + rh >= 0
+      })
+
+    setPast([])
+    setShapes(offsetShapes)
+    setSelectedId(null)
+    setLocalDataURL(canvas.toDataURL('image/png'))
+    setCropRect(null)
+    setTool('select')
+  }
+
+  // ── Text tool ───────────────────────────────────────────────────────────────
 
   function spawnTextarea({ naturalX, naturalY, initialText = '', onCommit }) {
     removeTextarea()
     const stage = stageRef.current
     const container = stage.container().getBoundingClientRect()
-    // naturalX/Y are image-relative; convert to display px via canvas offsets
     const displayX = (naturalX + padNat) * scale
     const displayY = (naturalY + padNat + frameH) * scale
     const displayFontSize = Math.max(12, Math.round(16 * scale))
@@ -363,13 +481,16 @@ export default function ScreenshotEditor({ dataURL }) {
     if (tool !== 'text') return
     const pos = getImagePos()
     if (!isInsideImage(pos)) return
+    // Match the textarea's clamped display size so the committed text looks identical
+    const displayFontSize = Math.max(12, Math.round(16 * scale))
+    const fontSize = Math.round(displayFontSize / scale)
     spawnTextarea({
       naturalX: pos.x, naturalY: pos.y,
       onCommit: (text) => {
         if (!text) return
         pushHistory()
         const id = nextId()
-        setShapes(s => [...s, { type: 'text', id, color, x: pos.x, y: pos.y, text, fontSize: 16 }])
+        setShapes(s => [...s, { type: 'text', id, color, x: pos.x, y: pos.y, text, fontSize }])
         setSelectedId(id)
       },
     })
@@ -379,11 +500,12 @@ export default function ScreenshotEditor({ dataURL }) {
     textareaRef.current?.dispatchEvent(new Event('blur'))
   }
 
-  // Content group is at (padNat, padNat+frameH), so position() is already image-relative.
   function updatePos(id, e) {
     const { x, y } = e.target.position()
     setShapes(s => s.map(sh => sh.id === id ? { ...sh, x, y } : sh))
   }
+
+  // ── Export ──────────────────────────────────────────────────────────────────
 
   function getExportURL({ maxWidth = Infinity, mimeType = 'image/png', quality = 1 } = {}) {
     if (!stageRef.current || !image) return Promise.resolve(null)
@@ -420,17 +542,27 @@ export default function ScreenshotEditor({ dataURL }) {
     if (next && padFrac === 0) setPadFrac(0.12)
   }
 
-  const draggable  = tool === 'select'
-  const activeBg   = BG_PRESETS.find(p => p.id === bgId) ?? null
+  const draggable = tool === 'select'
+  const activeBg  = BG_PRESETS.find(p => p.id === bgId) ?? null
+
+  // Crop overlay values (clamped to image bounds)
+  const cropNorm = cropRect ? normalizeRect(cropRect) : null
+  const croppedRegion = cropNorm && image ? {
+    x:  Math.max(0, cropNorm.x),
+    y:  Math.max(0, cropNorm.y),
+    w:  Math.min(cropNorm.width,  image.width  - Math.max(0, cropNorm.x)),
+    h:  Math.min(cropNorm.height, image.height - Math.max(0, cropNorm.y)),
+  } : null
 
   return (
     <div className="flex flex-col h-full">
-      {/* ── Annotation toolbar ─────────────────────────────────────────────── */}
+
+      {/* ── Annotation toolbar ──────────────────────────────────────────────── */}
       <div className="flex items-center gap-1 px-2 py-1.5 border-b shrink-0 flex-wrap">
         {TOOLS.map(t => (
           <button
             key={t.id}
-            onClick={() => { setTool(t.id); removeTextarea() }}
+            onClick={() => handleToolChange(t.id)}
             title={t.label}
             className={cn(
               'p-1.5 rounded-md transition-colors',
@@ -453,19 +585,54 @@ export default function ScreenshotEditor({ dataURL }) {
           />
         ))}
 
-        <button
-          onClick={undo}
-          disabled={!past.length}
-          title="Undo"
-          className="ml-auto p-1.5 rounded-md text-muted-foreground hover:bg-muted disabled:opacity-30 transition-colors shrink-0"
-        >
-          <Undo2 className="h-3.5 w-3.5" />
-        </button>
+        <div className="ml-auto flex items-center gap-0.5 shrink-0">
+          <button
+            onClick={undo}
+            disabled={!past.length}
+            title="Undo"
+            className="p-1.5 rounded-md text-muted-foreground hover:bg-muted disabled:opacity-30 transition-colors"
+          >
+            <Undo2 className="h-3.5 w-3.5" />
+          </button>
+          {onDiscard && (
+            <>
+              <div className="mx-0.5 h-4 w-px bg-border" />
+              <button
+                onClick={onDiscard}
+                title="Discard image"
+                className="p-1.5 rounded-md text-muted-foreground hover:bg-muted hover:text-destructive transition-colors"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+              </button>
+            </>
+          )}
+        </div>
       </div>
 
-      {/* ── Frame controls ─────────────────────────────────────────────────── */}
+      {/* ── Crop apply / cancel row ─────────────────────────────────────────── */}
+      {tool === 'crop' && croppedRegion && croppedRegion.w > 0 && croppedRegion.h > 0 && (
+        <div className="flex items-center gap-2 px-2 py-1.5 border-b shrink-0 bg-emerald-500/5">
+          <span className="text-[10px] text-muted-foreground flex-1 tabular-nums">
+            {Math.round(croppedRegion.w)} × {Math.round(croppedRegion.h)} px
+          </span>
+          <button
+            onClick={() => setCropRect(null)}
+            className="px-2 py-0.5 rounded text-[11px] font-medium text-muted-foreground hover:bg-muted transition-colors"
+          >
+            Cancel
+          </button>
+          <button
+            onClick={applyCrop}
+            disabled={croppedRegion.w < 10 || croppedRegion.h < 10}
+            className="px-3 py-0.5 rounded bg-emerald-600 text-white text-[11px] font-semibold hover:bg-emerald-700 disabled:opacity-50 transition-colors"
+          >
+            Apply crop
+          </button>
+        </div>
+      )}
+
+      {/* ── Frame controls ──────────────────────────────────────────────────── */}
       <div className="flex items-center gap-1.5 px-2 py-1.5 border-b shrink-0 bg-muted/20">
-        {/* Padding */}
         <span className="text-[10px] font-medium text-muted-foreground shrink-0 w-6">Pad</span>
         <div className="flex gap-0.5">
           {PADDING_PRESETS.map(p => (
@@ -474,9 +641,7 @@ export default function ScreenshotEditor({ dataURL }) {
               onClick={() => { setPadFrac(p.frac); if (p.frac > 0 && bgId === null) setBgId(BG_PRESETS[0].id) }}
               className={cn(
                 'px-1.5 py-0.5 rounded text-[10px] font-medium transition-colors',
-                padFrac === p.frac
-                  ? 'bg-primary text-primary-foreground'
-                  : 'text-muted-foreground hover:bg-muted'
+                padFrac === p.frac ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted'
               )}
             >
               {p.label}
@@ -486,18 +651,6 @@ export default function ScreenshotEditor({ dataURL }) {
 
         <div className="h-3 w-px bg-border mx-0.5 shrink-0" />
 
-        {/* Transparent swatch */}
-        <button
-          onClick={() => setBgId(null)}
-          title="No background"
-          className={cn(
-            'h-4 w-4 rounded-full border-2 shrink-0 transition-transform hover:scale-110',
-            bgId === null ? 'border-foreground' : 'border-muted-foreground/30'
-          )}
-          style={{ background: 'repeating-conic-gradient(#ccc 0% 25%,#fff 0% 50%) 0 0/6px 6px' }}
-        />
-
-        {/* BG presets */}
         {BG_PRESETS.map(p => (
           <button
             key={p.id}
@@ -513,7 +666,6 @@ export default function ScreenshotEditor({ dataURL }) {
 
         <div className="h-3 w-px bg-border mx-0.5 shrink-0" />
 
-        {/* Frame toggle */}
         <button
           onClick={handleToggleFrame}
           title="Browser frame"
@@ -527,10 +679,9 @@ export default function ScreenshotEditor({ dataURL }) {
         </button>
       </div>
 
-      {/* ── Frame options row (shown when frame is on) ──────────────────────── */}
+      {/* ── Frame options row ───────────────────────────────────────────────── */}
       {showFrame && (
         <div className="flex items-center gap-2 px-2 py-1.5 border-b shrink-0 bg-muted/10">
-          {/* Dark / Light toggle */}
           <button
             onClick={() => setFrameDark(v => !v)}
             className="flex items-center gap-1 px-2 py-0.5 rounded border border-border text-[10px] font-medium text-muted-foreground hover:bg-muted transition-colors shrink-0"
@@ -541,8 +692,6 @@ export default function ScreenshotEditor({ dataURL }) {
             />
             {frameDark ? 'Dark' : 'Light'}
           </button>
-
-          {/* URL input */}
           <input
             type="text"
             value={frameUrl}
@@ -565,14 +714,16 @@ export default function ScreenshotEditor({ dataURL }) {
           onMouseMove={handleMouseMove}
           onMouseUp={handleMouseUp}
           onClick={handleStageClick}
-          style={{ cursor: tool === 'text' ? 'text' : tool === 'select' ? 'default' : 'crosshair', display: 'block' }}
+          style={{
+            cursor: tool === 'text' ? 'text' : tool === 'select' ? 'default' : 'crosshair',
+            display: 'block',
+          }}
         >
           <Layer>
-            {/* Background gradient (full canvas) */}
+            {/* Background gradient */}
             {activeBg && image && (
               <KonvaRect
-                x={0} y={0}
-                width={canvasW} height={canvasH}
+                x={0} y={0} width={canvasW} height={canvasH}
                 fillLinearGradientStartPoint={{ x: activeBg.dir[0] * canvasW, y: activeBg.dir[1] * canvasH }}
                 fillLinearGradientEndPoint={{ x: activeBg.dir[2] * canvasW, y: activeBg.dir[3] * canvasH }}
                 fillLinearGradientColorStops={activeBg.stops}
@@ -580,19 +731,14 @@ export default function ScreenshotEditor({ dataURL }) {
               />
             )}
 
-            {/* ── Browser frame (own Group at padNat, padNat) ── */}
+            {/* Browser frame */}
             {showFrame && image && (
               <Group x={padNat} y={padNat}>
-                <BrowserFrameGroup
-                  image={image}
-                  frameH={frameH}
-                  frameDark={frameDark}
-                  frameUrl={frameUrl}
-                />
+                <BrowserFrameGroup image={image} frameH={frameH} frameDark={frameDark} frameUrl={frameUrl} />
               </Group>
             )}
 
-            {/* ── Screenshot + annotations (Group at padNat, padNat+frameH) ── */}
+            {/* Screenshot + annotations */}
             <Group x={padNat} y={padNat + frameH}>
               {image && (
                 <KonvaImage
@@ -623,11 +769,9 @@ export default function ScreenshotEditor({ dataURL }) {
                   <KonvaArrow
                     {...common}
                     points={sh.points}
-                    stroke={sh.color}
-                    strokeWidth={2.5 / scale}
+                    stroke={sh.color} strokeWidth={2.5 / scale}
                     fill={sh.color}
-                    pointerLength={10 / scale}
-                    pointerWidth={8 / scale}
+                    pointerLength={10 / scale} pointerWidth={8 / scale}
                     hitStrokeWidth={12 / scale}
                   />
                 )
@@ -635,30 +779,33 @@ export default function ScreenshotEditor({ dataURL }) {
                 if (sh.type === 'rect') return (
                   <KonvaRect
                     {...common}
-                    width={sh.width}
-                    height={sh.height}
-                    stroke={sh.color}
-                    strokeWidth={2 / scale}
+                    width={sh.width} height={sh.height}
+                    stroke={sh.color} strokeWidth={2 / scale}
                     fill={sh.color + '33'}
                   />
                 )
 
                 if (sh.type === 'redact') return (
-                  <KonvaRect
-                    {...common}
-                    width={sh.width}
-                    height={sh.height}
-                    fill="#18181b"
+                  <KonvaRect {...common} width={sh.width} height={sh.height} fill="#18181b" />
+                )
+
+                if (sh.type === 'blur') return (
+                  <BlurShape
+                    key={sh.id}
+                    sh={sh}
+                    image={image}
+                    scale={scale}
+                    draggable={draggable}
+                    onClick={() => draggable && setSelectedId(sh.id)}
+                    onDragEnd={(e) => updatePos(sh.id, e)}
                   />
                 )
 
                 if (sh.type === 'text') return (
                   <KonvaText
                     {...common}
-                    text={sh.text}
-                    fontSize={sh.fontSize}
-                    fontStyle="bold"
-                    fill={sh.color}
+                    text={sh.text} fontSize={sh.fontSize}
+                    fontStyle="bold" fill={sh.color}
                     onDblClick={() => {
                       spawnTextarea({
                         naturalX: sh.x, naturalY: sh.y,
@@ -673,6 +820,29 @@ export default function ScreenshotEditor({ dataURL }) {
 
                 return null
               })}
+
+              {/* Crop overlay — above annotations, only while crop tool is active */}
+              {tool === 'crop' && croppedRegion && image && (() => {
+                const { x, y, w, h } = croppedRegion
+                const iW = image.width, iH = image.height
+                const sw = 1.5 / scale
+                const dash = [6 / scale, 3 / scale]
+                const corner = 6 / scale
+                return (
+                  <>
+                    <KonvaRect x={0}   y={0}   width={iW} height={y}          fill="rgba(0,0,0,0.45)" listening={false} />
+                    <KonvaRect x={0}   y={y+h} width={iW} height={iH - y - h} fill="rgba(0,0,0,0.45)" listening={false} />
+                    <KonvaRect x={0}   y={y}   width={x}  height={h}           fill="rgba(0,0,0,0.45)" listening={false} />
+                    <KonvaRect x={x+w} y={y}   width={iW - x - w} height={h}  fill="rgba(0,0,0,0.45)" listening={false} />
+                    <KonvaRect x={x} y={y} width={w} height={h} stroke="white" strokeWidth={sw} dash={dash} listening={false} />
+                    {/* Corner handles */}
+                    <KonvaRect x={x}         y={y}         width={corner} height={corner} fill="white" listening={false} />
+                    <KonvaRect x={x+w-corner} y={y}         width={corner} height={corner} fill="white" listening={false} />
+                    <KonvaRect x={x}         y={y+h-corner} width={corner} height={corner} fill="white" listening={false} />
+                    <KonvaRect x={x+w-corner} y={y+h-corner} width={corner} height={corner} fill="white" listening={false} />
+                  </>
+                )
+              })()}
 
               <Transformer
                 ref={trRef}

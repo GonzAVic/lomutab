@@ -117,29 +117,18 @@ export default function ScreenshotSidePanel() {
       )}
 
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 border-b shrink-0">
-        <div>
-          <p className="text-xs font-medium">Screenshot</p>
-          <p className="text-[10px] text-muted-foreground">
-            {dataURL ? 'Annotate and export' : 'Capture, open or drop an image'}
-          </p>
-        </div>
-        {dataURL && (
-          <button
-            onClick={clear}
-            className="rounded-lg px-2 py-1 text-[10px] text-muted-foreground hover:bg-muted hover:text-destructive transition-colors"
-            title="Discard image"
-          >
-            Discard
-          </button>
-        )}
+      <div className="flex items-center gap-2 px-4 py-2 border-b shrink-0">
+        <p className="text-xs font-medium">Screenshot</p>
+        <p className="text-[10px] text-muted-foreground">
+          {dataURL ? 'Annotate and export' : 'Capture, open or drop an image'}
+        </p>
       </div>
 
       {/* Body */}
       <div className="flex-1 min-h-0 overflow-hidden flex flex-col">
         {dataURL ? (
           <Suspense fallback={<div className="flex-1 flex items-center justify-center text-xs text-muted-foreground">Loading editor…</div>}>
-            <ScreenshotEditor dataURL={dataURL} />
+            <ScreenshotEditor dataURL={dataURL} onDiscard={clear} />
           </Suspense>
         ) : (
           <div
@@ -160,8 +149,8 @@ export default function ScreenshotSidePanel() {
         )}
       </div>
 
-      {/* Footer — two actions */}
-      <div className="shrink-0 border-t p-3 flex gap-2">
+      {/* Footer — hidden while editor is active (discard first to get back here) */}
+      {!dataURL && <div className="shrink-0 border-t p-3 flex gap-2">
         <button
           onClick={() => fileInputRef.current?.click()}
           className="flex flex-1 items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-medium border border-input bg-background hover:bg-accent hover:text-accent-foreground transition-colors"
@@ -182,7 +171,7 @@ export default function ScreenshotSidePanel() {
           <Camera className={cn('h-4 w-4', capturing && 'animate-pulse')} />
           {capturing ? 'Capturing…' : 'Capture tab'}
         </button>
-      </div>
+      </div>}
     </div>
   )
 }

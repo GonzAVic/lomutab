@@ -182,6 +182,7 @@ function setupMocks() {
       remove:  () => {},
       update:  () => {},
       highlight: () => {},
+      onCreated:   { addListener: () => {}, removeListener: () => {} },
       onUpdated:   { addListener: () => {}, removeListener: () => {} },
       onRemoved:   { addListener: () => {}, removeListener: () => {} },
       onActivated: { addListener: () => {}, removeListener: () => {} },

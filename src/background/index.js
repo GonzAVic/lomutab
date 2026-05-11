@@ -61,6 +61,19 @@ chrome.runtime.onMessageExternal.addListener((message, sender, sendResponse) => 
 })
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message.type === 'LOMU_HTTP_TRIGGER') {
+    const { url, method = 'GET', headers = {}, body } = message
+    const opts = { method, headers: { ...headers } }
+    if (body && method !== 'GET' && method !== 'HEAD') {
+      if (!opts.headers['Content-Type']) opts.headers['Content-Type'] = 'application/json'
+      opts.body = body
+    }
+    fetch(url, opts)
+      .then((r) => sendResponse({ ok: true, status: r.status }))
+      .catch((err) => sendResponse({ ok: false, error: err.message }))
+    return true
+  }
+
   if (message.type === 'FETCH_RSS') {
     fetch(message.url)
       .then((r) => r.text())
