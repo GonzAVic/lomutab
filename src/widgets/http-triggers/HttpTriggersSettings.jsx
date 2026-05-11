@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { Plus, Pencil, Trash2, ArrowLeft, X } from 'lucide-react'
 import { cn } from '@/shared/utils'
+import { useTriggersStore } from './useTriggersStore'
 
 const FREE_LIMIT = 3
 
@@ -14,15 +15,10 @@ const METHOD_COLORS = {
   DELETE: 'bg-red-500/10 text-red-500',
 }
 
-function newId() {
-  return Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
-}
-
 function emptyTrigger() {
-  return { id: newId(), label: '', url: '', method: 'POST', headers: [], body: '' }
+  return { id: '__new__', label: '', url: '', method: 'POST', headers: [], body: '' }
 }
 
-// headers stored as [{ key, value }] in the form, converted to object on save
 function headersToList(obj) {
   if (!obj || typeof obj !== 'object') return []
   return Object.entries(obj).map(([key, value]) => ({ key, value }))
@@ -172,20 +168,34 @@ function TriggerForm({ initial, onSave, onBack }) {
 // ── Root ──────────────────────────────────────────────────────────────────────
 
 export default function HttpTriggersSettings({ config, onChange }) {
-  const triggers = config.triggers ?? []
-  const [editing, setEditing] = useState(null) // null | trigger object
+  const { selectedIds = [] } = config
+  const { triggers, createTrigger, updateTrigger, deleteTrigger } = useTriggersStore()
+  const [editing, setEditing] = useState(null)
+
+  function toggleSelected(id) {
+    const next = selectedIds.includes(id)
+      ? selectedIds.filter((s) => s !== id)
+      : [...selectedIds, id]
+    onChange({ ...config, selectedIds: next })
+  }
 
   function handleSave(trigger) {
-    const exists = triggers.find((t) => t.id === trigger.id)
-    const next = exists
-      ? triggers.map((t) => (t.id === trigger.id ? trigger : t))
-      : [...triggers, trigger]
-    onChange({ ...config, triggers: next })
+    const isExisting = triggers.find((t) => t.id === trigger.id)
+    if (isExisting) {
+      updateTrigger(trigger)
+    } else {
+      const newId = createTrigger(trigger)
+      // Auto-select newly created trigger in this instance
+      onChange({ ...config, selectedIds: [...selectedIds, newId] })
+    }
     setEditing(null)
   }
 
   function handleDelete(id) {
-    onChange({ ...config, triggers: triggers.filter((t) => t.id !== id) })
+    deleteTrigger(id)
+    if (selectedIds.includes(id)) {
+      onChange({ ...config, selectedIds: selectedIds.filter((s) => s !== id) })
+    }
   }
 
   if (editing) {
@@ -196,12 +206,24 @@ export default function HttpTriggersSettings({ config, onChange }) {
 
   return (
     <div className="flex flex-col gap-3">
+      {triggers.length > 0 && (
+        <p className="text-[11px] text-muted-foreground">
+          Check the triggers to show in this widget instance.
+        </p>
+      )}
+
       <div className="flex flex-col divide-y rounded-lg border overflow-hidden">
         {triggers.length === 0 && (
           <p className="px-3 py-4 text-center text-xs text-muted-foreground">No triggers yet.</p>
         )}
         {triggers.map((t) => (
           <div key={t.id} className="flex items-center gap-2 px-3 py-2.5">
+            <input
+              type="checkbox"
+              checked={selectedIds.includes(t.id)}
+              onChange={() => toggleSelected(t.id)}
+              className="h-3.5 w-3.5 shrink-0 accent-primary cursor-pointer"
+            />
             <span className={cn('shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold', METHOD_COLORS[t.method] ?? METHOD_COLORS.POST)}>
               {t.method}
             </span>

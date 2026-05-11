@@ -235,7 +235,7 @@ export const WIDGET_REGISTRY = [
     defaultSize: { w: 2, h: 2 },
     minSize: { w: 1, h: 1 },
     maxSize: { w: 6, h: 6 },
-    defaultConfig: { triggers: [] },
+    defaultConfig: { selectedIds: [] },
     permissions: [],
   },
   {

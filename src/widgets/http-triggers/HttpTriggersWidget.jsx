@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react'
 import { Zap, Loader2 } from 'lucide-react'
 import { cn } from '@/shared/utils'
+import { useTriggersStore } from './useTriggersStore'
 
 const METHOD_COLORS = {
   GET:    'bg-blue-500/10 text-blue-500',
@@ -31,9 +32,12 @@ function interpolate(str) {
 const STATUS_KEY = (instanceId) => `http_triggers_status_${instanceId}`
 
 export default function HttpTriggersWidget({ config, instanceId }) {
-  const { triggers = [] } = config
-  const [firing, setFiring] = useState({})   // { [id]: true }
-  const [statuses, setStatuses] = useState({}) // { [id]: { status, ok, ts } }
+  const { selectedIds = [] } = config
+  const { triggers: allTriggers } = useTriggersStore()
+  const triggers = allTriggers.filter((t) => selectedIds.includes(t.id))
+
+  const [firing, setFiring] = useState({})
+  const [statuses, setStatuses] = useState({})
 
   useEffect(() => {
     chrome.storage.local.get([STATUS_KEY(instanceId)], (data) => {
@@ -66,11 +70,20 @@ export default function HttpTriggersWidget({ config, instanceId }) {
     )
   }, [firing, instanceId])
 
-  if (!triggers.length) {
+  if (!allTriggers.length) {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-2 p-4 text-center">
         <Zap className="h-6 w-6 text-muted-foreground/40" />
         <p className="text-xs text-muted-foreground">No triggers yet.<br />Open settings to add one.</p>
+      </div>
+    )
+  }
+
+  if (!triggers.length) {
+    return (
+      <div className="flex h-full flex-col items-center justify-center gap-2 p-4 text-center">
+        <Zap className="h-6 w-6 text-muted-foreground/40" />
+        <p className="text-xs text-muted-foreground">No triggers selected.<br />Open settings to choose.</p>
       </div>
     )
   }
