@@ -9,8 +9,11 @@ import Image from '@tiptap/extension-image'
 import {
   Bold, Italic, Heading2, Heading3, List, ListOrdered, Code, CodeSquare,
   Plus, Pencil, Trash2, Image as ImageIcon, Camera, CheckSquare, ScanLine,
-  Share2, FileDown, FileCode, Check,
+  Share2, FileDown, FileCode, Check, Printer,
 } from 'lucide-react'
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from '@/components/ui/select'
 import TurndownService from 'turndown'
 import { cn } from '@/shared/utils'
 import { useDocsStore, useDocContent } from './useDocsStore'
@@ -56,7 +59,6 @@ export default function DocsSidePanel() {
   const [capturing, setCapturing] = useState(false)
   const [annotateState, setAnnotateState] = useState(null) // null | { dataURL }
   const [shareCopied, setShareCopied] = useState(false)
-  const [mdCopied, setMdCopied] = useState(false)
   const fileInputRef = useRef(null)
   const saveRef = useRef(null)
   const previewTimer = useRef(null)
@@ -210,24 +212,24 @@ export default function DocsSidePanel() {
     })
   }
 
-  function handleCopyMarkdown() {
+  function handleDownloadMarkdown() {
     if (!editor || !activeDoc) return
     const td = new TurndownService({ headingStyle: 'atx', bulletListMarker: '-' })
-    // Strip base64 images — too large for clipboard
-    td.addRule('base64img', {
-      filter: (node) => node.nodeName === 'IMG' && (node.getAttribute('src') ?? '').startsWith('data:'),
-      replacement: () => '[image]',
-    })
     td.addRule('stepBlock', {
       filter: (node) => node.getAttribute('data-type') === 'step-block',
-      replacement: (content) => `\n[image]\n\n${content.trim()}\n`,
+      replacement: (content, node) => {
+        const img = node.querySelector('.step-img')
+        const imgMd = img ? `\n![step](${img.getAttribute('src')})\n` : ''
+        return `\n${imgMd}\n${content.trim()}\n`
+      },
     })
-    const html = editor.getHTML()
-    const markdown = td.turndown(html)
-    navigator.clipboard.writeText(markdown).then(() => {
-      setMdCopied(true)
-      setTimeout(() => setMdCopied(false), 2000)
-    })
+    const markdown = td.turndown(editor.getHTML())
+    const blob = new Blob([markdown], { type: 'text/markdown' })
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(blob)
+    a.download = `${activeDoc.name.replace(/[^a-z0-9]/gi, '-').toLowerCase()}.md`
+    a.click()
+    URL.revokeObjectURL(a.href)
   }
 
   function convertStepsForExport(html) {
@@ -286,6 +288,50 @@ export default function DocsSidePanel() {
     URL.revokeObjectURL(a.href)
   }
 
+  function handleExportPDF() {
+    if (!editor || !activeDoc) return
+    const body = convertStepsForExport(editor.getHTML())
+    const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>${activeDoc.name}</title>
+  <style>
+    @page { margin: 1.5cm 2cm; }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, sans-serif; font-size: 14px; color: #0a0a0f; line-height: 1.65; max-width: 760px; margin: 0 auto; padding: 2rem 2rem 4rem; }
+    h1 { font-size: 1.75rem; font-weight: 700; margin: 0 0 1.5rem; letter-spacing: -0.02em; }
+    h2 { font-size: 1.3rem; font-weight: 700; margin: 1.5rem 0 0.5rem; }
+    h3 { font-size: 1.1rem; font-weight: 600; margin: 1.2rem 0 0.4rem; }
+    p { margin: 0.7em 0; }
+    ul, ol { padding-left: 1.5rem; margin: 0.7em 0; }
+    li { margin-bottom: 0.4rem; }
+    code { background: #f1f5f9; border-radius: 3px; padding: 0.1em 0.3em; font-size: 0.88em; font-family: ui-monospace, monospace; }
+    pre { background: #1e293b; color: #e2e8f0; border-radius: 6px; padding: 0.75rem 1rem; page-break-inside: avoid; }
+    pre code { background: none; color: inherit; padding: 0; }
+    img { max-width: 100%; border-radius: 6px; display: block; margin: 0.5rem 0; page-break-inside: avoid; }
+    ol[start] { page-break-inside: avoid; }
+    .pdf-bar { position: fixed; top: 50px; left: 50%; transform: translateX(-50%); width: min(80%, 640px); background: #6366f1; color: #fff; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 13px 24px; border-radius: 14px; font-size: 13px; font-weight: 500; letter-spacing: 0.01em; box-shadow: 0 8px 32px rgba(99,102,241,0.35), 0 2px 8px rgba(0,0,0,0.1); z-index: 999; white-space: nowrap; }
+    .pdf-bar kbd { background: rgba(255,255,255,0.22); padding: 3px 8px; border-radius: 6px; font-family: inherit; font-size: 12px; font-weight: 600; border: 1px solid rgba(255,255,255,0.25); }
+    .pdf-bar .pdf-icon { opacity: 0.9; font-size: 16px; }
+    @media print { .pdf-bar { display: none !important; } }
+  </style>
+</head>
+<body>
+  <div class="pdf-bar">
+    <span class="pdf-icon">🖨️</span>
+    Press <kbd>Ctrl+P</kbd> / <kbd>⌘P</kbd> to save as PDF
+  </div>
+  <h1>${activeDoc.name}</h1>
+  ${body}
+</body>
+</html>`
+    const blob = new Blob([html], { type: 'text/html' })
+    const url = URL.createObjectURL(blob)
+    window.open(url, '_blank')
+    setTimeout(() => URL.revokeObjectURL(url), 30000)
+  }
+
   function insertEmptyStep() {
     if (!editor) return
     editor.chain().focus().insertContent({
@@ -300,71 +346,66 @@ export default function DocsSidePanel() {
 
   return (
     <div className="relative flex h-full flex-col">
-      {/* Header */}
-      <div className="flex items-center justify-between border-b px-4 py-2.5 shrink-0">
-        <span className="text-sm font-semibold">Docs</span>
+      {/* Header — compact doc picker */}
+      <div className="flex items-center gap-1.5 border-b px-3 py-2 shrink-0">
+        <span className="text-xs font-semibold text-muted-foreground shrink-0">Docs</span>
+
+        {renaming?.id === activeId ? (
+          <input
+            className="flex-1 min-w-0 rounded border border-input bg-background px-2 py-1 text-xs outline-none focus:ring-1 focus:ring-ring"
+            value={renaming.value}
+            onChange={(e) => setRenaming({ ...renaming, value: e.target.value })}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') submitRename()
+              if (e.key === 'Escape') setRenaming(null)
+            }}
+            onBlur={submitRename}
+            autoFocus
+          />
+        ) : (
+          <Select value={activeId ?? ''} onValueChange={setActiveId}>
+            <SelectTrigger className="flex-1 h-7 text-xs py-0">
+              <SelectValue placeholder="Select a document…" />
+            </SelectTrigger>
+            <SelectContent>
+              {docs.map((doc) => (
+                <SelectItem key={doc.id} value={doc.id} className="text-xs">
+                  {doc.name}
+                </SelectItem>
+              ))}
+              {docs.length === 0 && (
+                <div className="px-2 py-1.5 text-xs text-muted-foreground">No documents yet</div>
+              )}
+            </SelectContent>
+          </Select>
+        )}
+
+        {activeDoc && !renaming && (
+          <button
+            onClick={() => setRenaming({ id: activeId, value: activeDoc.name })}
+            className="rounded p-1 text-muted-foreground hover:bg-accent transition-colors shrink-0"
+            title="Rename"
+          >
+            <Pencil className="h-3 w-3" />
+          </button>
+        )}
+        {activeDoc && !renaming && (
+          <button
+            onClick={() => handleDelete(activeId)}
+            className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-destructive transition-colors shrink-0"
+            title="Delete"
+          >
+            <Trash2 className="h-3 w-3" />
+          </button>
+        )}
         <button
           onClick={handleCreate}
-          className="rounded p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground transition-colors shrink-0"
           title="New document"
         >
-          <Plus className="h-4 w-4" />
+          <Plus className="h-3.5 w-3.5" />
         </button>
       </div>
-
-      {/* Doc list */}
-      {docs.length > 0 && (
-        <div className="shrink-0 border-b divide-y overflow-y-auto" style={{ maxHeight: '160px' }}>
-          {docs.map((doc) => (
-            <div
-              key={doc.id}
-              className={cn(
-                'group flex items-center gap-2 px-4 py-2 cursor-pointer transition-colors',
-                activeId === doc.id ? 'bg-accent' : 'hover:bg-accent/50'
-              )}
-              onClick={() => setActiveId(doc.id)}
-            >
-              {renaming?.id === doc.id ? (
-                <input
-                  className="flex-1 min-w-0 bg-transparent text-sm outline-none"
-                  value={renaming.value}
-                  onChange={(e) => setRenaming({ ...renaming, value: e.target.value })}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') submitRename()
-                    if (e.key === 'Escape') setRenaming(null)
-                  }}
-                  onBlur={submitRename}
-                  autoFocus
-                  onClick={(e) => e.stopPropagation()}
-                />
-              ) : (
-                <div className="flex-1 min-w-0">
-                  <div className="truncate text-sm">{doc.name}</div>
-                  {doc.preview && (
-                    <div className="truncate text-xs text-muted-foreground">{doc.preview}</div>
-                  )}
-                </div>
-              )}
-              <div className="flex gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
-                <button
-                  onClick={(e) => { e.stopPropagation(); setRenaming({ id: doc.id, value: doc.name }) }}
-                  className="rounded p-1 hover:bg-background/80"
-                  title="Rename"
-                >
-                  <Pencil className="h-3 w-3 text-muted-foreground" />
-                </button>
-                <button
-                  onClick={(e) => { e.stopPropagation(); handleDelete(doc.id) }}
-                  className="rounded p-1 hover:bg-background/80"
-                  title="Delete"
-                >
-                  <Trash2 className="h-3 w-3 text-muted-foreground" />
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
 
       {/* Empty state */}
       {docs.length === 0 && (
@@ -457,12 +498,12 @@ export default function DocsSidePanel() {
               {shareCopied ? 'Copied!' : 'Share'}
             </button>
             <button
-              onClick={handleCopyMarkdown}
-              title="Copy as Markdown"
+              onClick={handleDownloadMarkdown}
+              title="Download as Markdown"
               className="flex items-center gap-1 rounded px-2 py-1 text-[10px] font-medium text-muted-foreground hover:bg-accent transition-colors"
             >
-              {mdCopied ? <Check className="h-3 w-3 text-green-500" /> : <FileCode className="h-3 w-3" />}
-              {mdCopied ? 'Copied!' : 'Markdown'}
+              <FileCode className="h-3 w-3" />
+              Markdown
             </button>
             <button
               onClick={handleDownloadHTML}
@@ -471,6 +512,14 @@ export default function DocsSidePanel() {
             >
               <FileDown className="h-3 w-3" />
               HTML
+            </button>
+            <button
+              onClick={handleExportPDF}
+              title="Export as PDF"
+              className="flex items-center gap-1 rounded px-2 py-1 text-[10px] font-medium text-muted-foreground hover:bg-accent transition-colors"
+            >
+              <Printer className="h-3 w-3" />
+              PDF
             </button>
           </div>
         </>
