@@ -52,7 +52,10 @@ export const StepBlock = Node.create({
 
   addAttributes() {
     return {
-      src: { default: null },
+      src: {
+        default: null,
+        renderHTML: () => ({}), // keep src out of the outer div's HTML attrs
+      },
     }
   },
 

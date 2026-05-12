@@ -3,11 +3,38 @@ import { useEditor, EditorContent } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import TaskList from '@tiptap/extension-task-list'
 import TaskItem from '@tiptap/extension-task-item'
-import { StepBlock } from './StepBlockExtension'
+import Image from '@tiptap/extension-image'
+import { StepBlock } from '@/widgets/docs/StepBlock'
 import ColorToolsWidget from '@/widgets/color-tools/ColorToolsWidget'
 import ClockWidget from '@/widgets/clock/ClockWidget'
 import PomodoroWidget from '@/widgets/pomodoro/PomodoroWidget'
 import CalendarWidget from '@/widgets/calendar/CalendarWidget'
+
+// ── Share watermark ───────────────────────────────────────────────────────────
+
+function ShareWatermark() {
+  return (
+    <a
+      className="share-watermark"
+      href="https://chromewebstore.google.com/detail/lomutab/fmpbbobgkmdhahmdhdfleolejmfphdce"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Made with LomuTab — Get it free on Chrome"
+    >
+      <svg className="share-watermark-glyph" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect x="0" y="0" width="100" height="100" rx="22" fill="#6366f1"/>
+        <rect x="22" y="22" width="22" height="22" rx="6" fill="#fff" opacity="0.95"/>
+        <rect x="56" y="22" width="22" height="22" rx="6" fill="#fff" opacity="0.7"/>
+        <rect x="22" y="56" width="22" height="22" rx="6" fill="#fff" opacity="0.55"/>
+        <rect x="56" y="56" width="22" height="22" rx="6" fill="#fff" opacity="0.85"/>
+      </svg>
+      <div className="share-watermark-text">
+        <span className="share-watermark-label">Made with</span>
+        <span className="share-watermark-brand">LomuTab</span>
+      </div>
+    </a>
+  )
+}
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -20,12 +47,23 @@ function getTypeFromHash(hash) {
   return null
 }
 
+function fromBase64Url(raw) {
+  let b64 = raw.replace(/-/g, '+').replace(/_/g, '/')
+  const pad = b64.length % 4
+  if (pad) b64 += '='.repeat(4 - pad)
+  const binary = atob(b64)
+  const bytes = new Uint8Array(binary.length)
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i)
+  return JSON.parse(new TextDecoder().decode(bytes))
+}
+
 function decode(hash) {
   let raw = ''
-  if (hash.startsWith('#doc='))                                  raw = hash.slice(5)
+  if (hash.startsWith('#doc='))  raw = hash.slice(5)
   else if (hash.startsWith('#d=') || hash.startsWith('#n=') || hash.startsWith('#p=')) raw = hash.slice(3)
   else raw = hash.slice(1)
   if (!raw) return null
+  try { return fromBase64Url(raw) } catch {}
   try { return JSON.parse(decodeURIComponent(escape(atob(raw)))) } catch {}
   try { return JSON.parse(atob(raw)) } catch {}
   return null
@@ -171,14 +209,20 @@ function DocEditor({ html }) {
       StarterKit,
       TaskList,
       TaskItem.configure({ nested: true }),
+      Image.configure({ inline: false, allowBase64: true }),
       StepBlock,
     ],
     content: html || '',
     editable: false,
     immediatelyRender: false,
+    editorProps: {
+      attributes: {
+        class: 'outline-none prose prose-sm max-w-none dark:prose-invert text-sm',
+      },
+    },
   })
 
-  return <EditorContent editor={editor} className="tiptap doc-tiptap" />
+  return <EditorContent editor={editor} />
 }
 
 function NoteView({ data, cta }) {
@@ -406,13 +450,23 @@ export default function ShareApp() {
   }, [])
 
   if (!view) {
-    return <div className="container"><div className="share-main"><p className="share-loading">Loading…</p></div></div>
+    return (
+      <>
+        <div className="container"><div className="share-main"><p className="share-loading">Loading…</p></div></div>
+        <ShareWatermark />
+      </>
+    )
   }
 
-  if (view.type === 'screenshot') return <ScreenshotView b64={view.b64} cta={view.cta} />
-  if (view.type === 'doc')        return <DocView data={view.data} cta={view.cta} />
-  if (view.type === 'palette')    return <PaletteView data={view.data} cta={view.cta} />
-  if (view.type === 'note')       return <NoteView data={view.data} cta={view.cta} />
-  if (view.type === 'bookmarks')  return <BookmarksView data={view.data} cta={view.cta} />
-  return <EmptyView title={view.title} sub={view.sub} cta={view.cta} />
+  return (
+    <>
+      {view.type === 'screenshot' && <ScreenshotView b64={view.b64} cta={view.cta} />}
+      {view.type === 'doc'        && <DocView data={view.data} cta={view.cta} />}
+      {view.type === 'palette'    && <PaletteView data={view.data} cta={view.cta} />}
+      {view.type === 'note'       && <NoteView data={view.data} cta={view.cta} />}
+      {view.type === 'bookmarks'  && <BookmarksView data={view.data} cta={view.cta} />}
+      {(view.type === 'empty' || (!view.type && view.title)) && <EmptyView title={view.title} sub={view.sub} cta={view.cta} />}
+      <ShareWatermark />
+    </>
+  )
 }

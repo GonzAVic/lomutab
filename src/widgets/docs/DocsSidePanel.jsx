@@ -9,7 +9,7 @@ import Image from '@tiptap/extension-image'
 import {
   Bold, Italic, Heading2, Heading3, List, ListOrdered, Code, CodeSquare,
   Plus, Pencil, Trash2, Image as ImageIcon, Camera, CheckSquare, ScanLine,
-  FileDown, FileCode, Printer,
+  FileDown, FileCode, Printer, Link,
 } from 'lucide-react'
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
@@ -45,11 +45,47 @@ function fileToDataURL(file) {
   })
 }
 
+function compressImage(src, maxWidth = 900, quality = 0.60) {
+  return new Promise((resolve) => {
+    const img = new window.Image()
+    img.onload = () => {
+      const scale = img.width > maxWidth ? maxWidth / img.width : 1
+      const w = Math.round(img.width * scale)
+      const h = Math.round(img.height * scale)
+      const canvas = document.createElement('canvas')
+      canvas.width = w
+      canvas.height = h
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h)
+      resolve(canvas.toDataURL('image/webp', quality))
+    }
+    img.onerror = () => resolve(src)
+    img.src = src
+  })
+}
+
 function insertImageFromFile(editor, file) {
   if (!file || !file.type.startsWith('image/')) return
-  fileToDataURL(file).then((src) => {
+  fileToDataURL(file).then((raw) => compressImage(raw)).then((src) => {
     editor.chain().focus().setImage({ src }).run()
   })
+}
+
+function toBase64Url(str) {
+  const bytes = new TextEncoder().encode(str)
+  let binary = ''
+  for (let i = 0; i < bytes.length; i += 8192) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + 8192))
+  }
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '')
+}
+
+function buildShareURL(name, html) {
+  const b64 = toBase64Url(JSON.stringify({ name, html }))
+  return `https://lomutab.com/share/#doc=${b64}`
+}
+
+function shareSizeKB(url) {
+  return Math.round(url.length / 1024)
 }
 
 export default function DocsSidePanel() {
@@ -58,6 +94,7 @@ export default function DocsSidePanel() {
   const [renaming, setRenaming] = useState(null)
   const [capturing, setCapturing] = useState(false)
   const [annotateState, setAnnotateState] = useState(null) // null | { dataURL }
+  const [shareStatus, setShareStatus] = useState(null) // null | { kb, ok, url }
   const fileInputRef = useRef(null)
   const saveRef = useRef(null)
   const previewTimer = useRef(null)
@@ -72,11 +109,13 @@ export default function DocsSidePanel() {
       if (item.type.startsWith('image/')) {
         const file = item.getAsFile()
         if (file) {
-          fileToDataURL(file).then((src) => {
-            view.dispatch(view.state.tr.replaceSelectionWith(
-              view.state.schema.nodes.image.create({ src })
-            ))
-          })
+          fileToDataURL(file)
+            .then((raw) => compressImage(raw))
+            .then((src) => {
+              view.dispatch(view.state.tr.replaceSelectionWith(
+                view.state.schema.nodes.image.create({ src })
+              ))
+            })
           return true
         }
       }
@@ -89,17 +128,19 @@ export default function DocsSidePanel() {
     const file = event.dataTransfer?.files?.[0]
     if (!file?.type.startsWith('image/')) return false
     event.preventDefault()
-    fileToDataURL(file).then((src) => {
-      const coords = view.posAtCoords({ left: event.clientX, top: event.clientY })
-      const pos = coords?.pos
-      if (pos == null) {
-        view.dispatch(view.state.tr.replaceSelectionWith(
-          view.state.schema.nodes.image.create({ src })
-        ))
-      } else {
-        view.dispatch(view.state.tr.insert(pos, view.state.schema.nodes.image.create({ src })))
-      }
-    })
+    fileToDataURL(file)
+      .then((raw) => compressImage(raw))
+      .then((src) => {
+        const coords = view.posAtCoords({ left: event.clientX, top: event.clientY })
+        const pos = coords?.pos
+        if (pos == null) {
+          view.dispatch(view.state.tr.replaceSelectionWith(
+            view.state.schema.nodes.image.create({ src })
+          ))
+        } else {
+          view.dispatch(view.state.tr.insert(pos, view.state.schema.nodes.image.create({ src })))
+        }
+      })
     return true
   }, [])
 
@@ -165,9 +206,12 @@ export default function DocsSidePanel() {
   function handleCaptureDirect() {
     if (!editor || capturing) return
     setCapturing(true)
-    chrome.runtime.sendMessage({ type: 'LOMU_CAPTURE_TAB' }, (res) => {
+    chrome.runtime.sendMessage({ type: 'LOMU_CAPTURE_TAB' }, async (res) => {
       setCapturing(false)
-      if (res?.dataURL) editor.chain().focus().setImage({ src: res.dataURL }).run()
+      if (res?.dataURL) {
+        const src = await compressImage(res.dataURL)
+        editor.chain().focus().setImage({ src }).run()
+      }
     })
   }
 
@@ -180,11 +224,12 @@ export default function DocsSidePanel() {
     })
   }
 
-  function handleInsertAnnotated(dataURL) {
+  async function handleInsertAnnotated(dataURL) {
     if (!editor || !dataURL) return
+    const src = await compressImage(dataURL)
     editor.chain().focus().insertContent({
       type: 'stepBlock',
-      attrs: { src: dataURL },
+      attrs: { src },
       content: [{ type: 'text', text: 'Add description here' }],
     }).run()
     setAnnotateState(null)
@@ -308,6 +353,16 @@ export default function DocsSidePanel() {
     const url = URL.createObjectURL(blob)
     window.open(url, '_blank')
     setTimeout(() => URL.revokeObjectURL(url), 30000)
+  }
+
+  function handleShare() {
+    if (!editor || !activeDoc) return
+    const url = buildShareURL(activeDoc.name, editor.getHTML())
+    const kb = shareSizeKB(url)
+    const level = kb < 200 ? 'ok' : kb < 800 ? 'warn' : 'error'
+    if (level !== 'error') navigator.clipboard.writeText(url).catch(() => {})
+    setShareStatus({ kb, ok: level, url })
+    setTimeout(() => setShareStatus(null), 5000)
   }
 
   function insertEmptyStep() {
@@ -464,33 +519,61 @@ export default function DocsSidePanel() {
             className="flex-1 overflow-y-auto px-4 py-3 [&_.tiptap]:h-full [&_.tiptap]:outline-none [&_.tiptap_p.is-editor-empty:first-child::before]:text-muted-foreground [&_.tiptap_p.is-editor-empty:first-child::before]:content-[attr(data-placeholder)] [&_.tiptap_p.is-editor-empty:first-child::before]:pointer-events-none [&_.tiptap_p.is-editor-empty:first-child::before]:float-left [&_.tiptap_p.is-editor-empty:first-child::before]:h-0 [&_.tiptap_img]:max-w-full [&_.tiptap_img]:rounded-md [&_.tiptap_img]:my-2"
           />
 
-          {/* Export footer */}
-          <div className="shrink-0 border-t px-3 py-1.5 flex items-center gap-1">
-            <span className="text-[10px] text-muted-foreground mr-1">Export</span>
-            <button
-              onClick={handleDownloadMarkdown}
-              title="Download as Markdown"
-              className="flex items-center gap-1 rounded px-2 py-1 text-[10px] font-medium text-muted-foreground hover:bg-accent transition-colors"
-            >
-              <FileCode className="h-3 w-3" />
-              Markdown
-            </button>
-            <button
-              onClick={handleDownloadHTML}
-              title="Download HTML"
-              className="flex items-center gap-1 rounded px-2 py-1 text-[10px] font-medium text-muted-foreground hover:bg-accent transition-colors"
-            >
-              <FileDown className="h-3 w-3" />
-              HTML
-            </button>
-            <button
-              onClick={handleExportPDF}
-              title="Export as PDF"
-              className="flex items-center gap-1 rounded px-2 py-1 text-[10px] font-medium text-muted-foreground hover:bg-accent transition-colors"
-            >
-              <Printer className="h-3 w-3" />
-              PDF
-            </button>
+          {/* Export / Share footer */}
+          <div className="shrink-0 border-t px-3 py-1.5 flex flex-col gap-1">
+            <div className="flex items-center gap-1">
+              <span className="text-[10px] text-muted-foreground mr-1">Export</span>
+              <button
+                onClick={handleDownloadMarkdown}
+                title="Download as Markdown"
+                className="flex items-center gap-1 rounded px-2 py-1 text-[10px] font-medium text-muted-foreground hover:bg-accent transition-colors"
+              >
+                <FileCode className="h-3 w-3" />
+                Markdown
+              </button>
+              <button
+                onClick={handleDownloadHTML}
+                title="Download HTML"
+                className="flex items-center gap-1 rounded px-2 py-1 text-[10px] font-medium text-muted-foreground hover:bg-accent transition-colors"
+              >
+                <FileDown className="h-3 w-3" />
+                HTML
+              </button>
+              <button
+                onClick={handleExportPDF}
+                title="Export as PDF"
+                className="flex items-center gap-1 rounded px-2 py-1 text-[10px] font-medium text-muted-foreground hover:bg-accent transition-colors"
+              >
+                <Printer className="h-3 w-3" />
+                PDF
+              </button>
+              <div className="flex-1" />
+              <button
+                onClick={handleShare}
+                title="Copy share link"
+                className="flex items-center gap-1 rounded px-2 py-1 text-[10px] font-medium text-primary hover:bg-accent transition-colors"
+              >
+                <Link className="h-3 w-3" />
+                Share
+              </button>
+            </div>
+            {shareStatus && (
+              <div className={cn(
+                'rounded px-2 py-1 text-[10px] flex items-center gap-1.5',
+                shareStatus.ok === 'ok'
+                  ? 'bg-green-50 text-green-700 dark:bg-green-950/40 dark:text-green-400'
+                  : shareStatus.ok === 'warn'
+                  ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400'
+                  : 'bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-400'
+              )}>
+                {shareStatus.ok === 'ok' && '✓ Link copied!'}
+                {shareStatus.ok === 'warn' && '⚠ Large link —'}
+                {shareStatus.ok === 'error' && '✗ Too large to share —'}
+                <span className="font-mono">{shareStatus.kb} KB</span>
+                {shareStatus.ok === 'warn' && <span className="opacity-70">may not work in all apps</span>}
+                {shareStatus.ok === 'error' && <span className="opacity-70">use Download HTML instead</span>}
+              </div>
+            )}
           </div>
         </>
       )}

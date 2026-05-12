@@ -19,6 +19,15 @@
     --radius:        12px;
     --radius-lg:     20px;
     --radius-xl:     28px;
+
+    /* shadcn-style utility tokens (light mode) — used by widget components */
+    --background: 0 0% 97%;
+    --foreground: 240 10% 4%;
+    --border: 240 6% 90%;
+    --primary: 252 94% 63%;
+    --primary-foreground: 0 0% 100%;
+    --muted: 240 5% 96%;
+    --muted-foreground: 240 4% 46%;
   }
 
   * { box-sizing: border-box; }
@@ -1091,48 +1100,7 @@
     font-weight: 600;
   }
 
-/* ── Step blocks (shared docs) ───────────────────────────────── */
-  .doc-tiptap { counter-reset: step-num; }
-
-  .doc-tiptap [data-type="step-block"] {
-    display: flex;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    overflow: hidden;
-    margin: 1rem 0;
-    counter-increment: step-num;
-  }
-
-  .doc-tiptap [data-type="step-block"]::before {
-    content: counter(step-num);
-    min-width: 2.5rem;
-    display: flex;
-    align-items: flex-start;
-    justify-content: center;
-    padding-top: 0.75rem;
-    background: #6366f1;
-    color: #fff;
-    font-weight: 700;
-    font-size: 0.875rem;
-    flex-shrink: 0;
-  }
-
-  .doc-tiptap [data-type="step-block"] .step-img {
-    max-width: 100%;
-    display: block;
-    border-radius: 6px;
-    margin-bottom: 0.5rem;
-  }
-
-  .doc-tiptap [data-type="step-block"] .step-content {
-    flex: 1;
-    min-width: 0;
-    padding: 0.75rem;
-    font-size: 0.875rem;
-    line-height: 1.65;
-    color: var(--text-dark);
-    outline: none;
-  }
+/* ── Step blocks: rendered by ReactNodeViewRenderer, no CSS counter needed ── */
 
 /* ── Widget Demo ─────────────────────────────────────────────── */
 
@@ -1313,4 +1281,62 @@
   font-size: 12px;
   color: rgba(249,249,249,0.2);
   margin-top: 16px;
+}
+
+/* ── Share watermark badge ───────────────────────────────────────── */
+.share-watermark {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 40px;
+  padding: 7px 14px 7px 9px;
+  text-decoration: none;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.06);
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+  color: var(--text-dark);
+}
+.share-watermark:hover {
+  box-shadow: 0 4px 20px rgba(0,0,0,0.13), 0 2px 6px rgba(0,0,0,0.08);
+  transform: translateY(-1px);
+  color: var(--text-dark);
+  text-decoration: none;
+}
+.share-watermark-glyph {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  border-radius: 6px;
+}
+.share-watermark-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+.share-watermark-label {
+  font-size: 9px;
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.share-watermark-brand {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text-dark);
+}
+
+@media (max-width: 480px) {
+  .share-watermark {
+    bottom: 12px;
+    right: 12px;
+    padding: 6px 11px 6px 8px;
+  }
+  .share-watermark-glyph { width: 18px; height: 18px; }
+  .share-watermark-brand { font-size: 11px; }
 }

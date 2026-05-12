@@ -7,7 +7,12 @@ export const StepBlock = Node.create({
   isolating: true,
 
   addAttributes() {
-    return { src: { default: null } }
+    return {
+      src: {
+        default: null,
+        renderHTML: () => ({}), // keep src out of the outer div's HTML attrs
+      },
+    }
   },
 
   parseHTML() {

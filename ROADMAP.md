@@ -547,26 +547,184 @@ function NoteView({ data }) {
 
 ---
 
+## 8. "Made with LomuTab" en share pages
+**Complexity:** Low · **Type:** Website · **Growth:** Viral watermark
+
+Cada share page (nota, doc, screenshot, palette, bookmarks) muestra un badge sutil al final del contenido que enlaza a la landing de instalación. Cada share link que alguien ve es una impresión de marketing gratuita.
+
+**Diseño:**
+- Footer fijo al fondo de la página (no inside la card)
+- Logo + "Made with LomuTab" + link a chrome webstore
+- Estilo discreto pero visible — no compite con el contenido
+- En mobile también visible
+
+**Impacto:** Cada doc compartido → alguien lo ve → click en badge → instala LomuTab → comparte sus propios docs → ciclo.
+
+**Files:**
+- `website/src/components/ShareApp.jsx` — añadir `<ShareFooter />` global en el root render
+
+---
+
+## 9. Dev News Feed widget (HN + Product Hunt)
+**Complexity:** Medium · **Type:** Grid + Side Panel · **Growth:** Daily habit
+
+Feed de noticias para developers directamente en la nueva pestaña. Hacker News API pública (sin auth, sin CORS issues desde background.js). Product Hunt también disponible.
+
+**Por qué:** daily.dev tiene 1M+ usuarios por una sola razón — pone noticias dev en la nueva pestaña. LomuTab ya tiene todo lo demás que daily.dev no tiene. Un feed integrado convierte LomuTab de "herramienta cool" a la pestaña que los devs abren 50 veces al día.
+
+**Sources disponibles (sin auth):**
+- Hacker News: `https://hacker-news.firebaseio.com/v0/` (REST, CORS-libre)
+- Product Hunt: GraphQL API (requiere token gratuito)
+- dev.to: REST API pública
+- GitHub Trending: scraping vía background.js
+
+**Widget (compact grid):**
+- Lista de 5–10 stories con título, puntos, comentarios
+- Click en story → abre en nueva tab
+- Source selector: HN / dev.to en settings
+- Refresh cada 30 min con cache en `chrome.storage.local`
+
+**Side panel:**
+- Vista completa con más stories
+- Filtros por categoría (Show HN, Ask HN, Jobs)
+- "Save for later" → guarda en Reading List (ver #10)
+
+**Free vs Pro:**
+- Free: HN feed, 10 stories, refresh 30min
+- Pro: todos los sources, stories ilimitadas, refresh 5min
+
+**Files:**
+```
+src/widgets/news-feed/
+├── NewsFeedWidget.jsx
+├── NewsFeedSidePanel.jsx
+├── NewsFeedSettings.jsx
+└── useNewsFeed.js
+```
+- `src/background/index.js` — `LOMU_NEWS_FETCH` handler para evitar CORS
+- `src/widgets/registry.js` — add news-feed entry
+
+---
+
+## 10. Reading List / "Save for later" widget
+**Complexity:** Low-Medium · **Type:** Grid + Side Panel · **Growth:** Daily return habit
+
+Widget para guardar páginas para leer después. Crea un hábito diario de volver a LomuTab a revisar qué tienes pendiente. Compite con Pocket y Readwise Reader, pero sin cuenta ni suscripción.
+
+**User flow:**
+1. Desde el side panel del News Feed: botón "Save for later" en cada story
+2. Desde cualquier página: click en toolbar button de LomuTab → save current tab
+3. Widget compact: lista de títulos + dominio + tiempo guardado
+4. Click → abre la URL; botón ✓ → marca como leído (desaparece o va a archivo)
+
+**Storage:** `chrome.storage.local` — `reading_list: [{ id, title, url, savedAt, read }]`
+
+**Free vs Pro:**
+- Free: 20 items max
+- Pro: ilimitado + tags + export
+
+**Files:**
+```
+src/widgets/reading-list/
+├── ReadingListWidget.jsx
+├── ReadingListSidePanel.jsx
+└── useReadingList.js
+```
+
+---
+
+## 11. Layout presets / Starter kits
+**Complexity:** Low-Medium · **Type:** Onboarding · **Growth:** Reduce new-user drop-off
+
+El mayor problema de las new tab apps customizables es el canvas vacío inicial. El usuario nuevo no sabe qué poner y abandona.
+
+**Presets incluidos:**
+- **Developer** — Clock, News Feed, Notes, Inspector, Bookmarks
+- **Designer** — Clock, Color Tools, Bookmarks, Calendar, Notes  
+- **Focus** — Pomodoro, Clock, Notes, Calendar
+- **Minimal** — Clock, Calendar
+
+**User flow:**
+1. Primera vez que se abre LomuTab (o si el grid está vacío): modal "Pick a starter" con previews visuales
+2. Click → aplica el preset (reemplaza grid con los widgets del preset)
+3. "Start from scratch" → canvas vacío como hoy
+4. También accessible desde Settings → "Apply preset"
+
+**Files:**
+- `src/newtab/` — modal de onboarding al primer uso
+- `src/widgets/presets.js` — definición de layouts (array de widget configs)
+
+---
+
+## 12. AI Step Descriptions (Document Maker + Anthropic API)
+**Complexity:** Medium · **Type:** Document Maker upgrade · **Pro feature**
+
+Cuando el usuario captura un step en el Document Maker, Claude API auto-genera la descripción basándose en el screenshot. Transforma Phase 3 Auto-doc de "bueno" a "mágico".
+
+**User flow:**
+1. Settings → "AI Integration" → pegar Anthropic API key
+2. Al insertar un StepBlock con imagen: spinner breve → descripción auto-generada aparece en el campo
+3. Usuario puede editar la descripción generada
+4. También disponible: botón "✨ Generate" manual en cualquier StepBlock existente
+
+**Prompt al API:**
+```
+You are a documentation assistant. Describe what action is being performed in this screenshot in one short sentence (max 15 words). Focus on the UI element clicked and the context. Be specific and action-oriented. Example: "Click 'Submit' in the checkout form to complete the order."
+```
+
+**Arquitectura:**
+- API key guardada en `chrome.storage.sync` (cifrada, solo el usuario la ve)
+- Llamada va por `background/index.js` → `LOMU_AI_DESCRIBE` → `fetch('https://api.anthropic.com/v1/messages')`
+- Imagen enviada como base64 en el mensaje (vision)
+- Modelo: `claude-haiku-4-5-20251001` (rápido y barato para descripciones cortas)
+
+**Free vs Pro:**
+- Pro only — justifica el precio con magia real
+
+**Files:**
+- `src/background/index.js` — `LOMU_AI_DESCRIBE` handler
+- `src/widgets/docs/DocsSidePanel.jsx` — trigger al insertar StepBlock con imagen
+- `src/options/` (o settings panel) — campo para API key
+
+---
+
+## 13. Document Maker Phase 3 — Auto-documentación ✦ PRIORIDAD ALTA
+**Complexity:** High · **Type:** Document Maker upgrade · **Growth:** Flywheel principal
+
+(Ver sección anterior — Phase 3 dentro del ítem Document Maker)
+
+Este es el mayor palanca de crecimiento. Scribe cobra $23/mes. LomuTab lo hace gratis. Cada doc compartido es un ad gratuito. El flywheel: hacer doc → compartir → alguien ve el share link → instala LomuTab → hace sus docs → los comparte.
+
+---
+
 ## Summary table
 
 | Feature | Complexity | Type | Free | Pro | External dep |
 |---------|------------|------|------|-----|--------------|
-| Share Note — Tiptap UI | Low | Website | ✓ | — | None |
-| Inspector Box Model Overlay | Low-Medium | Inspector upgrade | ✓ | — | None |
+| Share Note — Tiptap UI ✅ | Low | Website | ✓ | — | None |
+| Inspector Box Model Overlay ✅ | Low-Medium | Inspector upgrade | ✓ | — | None |
+| "Made with LomuTab" badge | Low | Website | ✓ | — | None |
+| Layout presets / Starter kits | Low-Medium | Onboarding | ✓ | — | None |
+| Reading List widget | Low-Medium | Grid + Side Panel | 20 items | Unlimited | None |
 | Notion Widget | Medium | Grid + Side Panel | Read-only | Full | Notion token |
 | Tab Groups Manager | Medium | Side Panel | ✓ (3 sessions) | Unlimited sessions | None |
-| Document Maker | Medium | Side Panel + Grid | 1 doc | Unlimited | None |
-| Google Calendar | High | Grid | Read-only | Write | Google Cloud OAuth |
+| Dev News Feed widget | Medium | Grid + Side Panel | HN only | All sources | None |
+| AI Step Descriptions | Medium | Doc Maker upgrade | ✗ | ✓ | Anthropic API key |
+| Document Maker Phase 3 | High | Side Panel | 10 steps | Unlimited | None |
 | GIF Recorder | High | Side Panel | 15 frames | Unlimited | None |
+| Google Calendar | High | Grid | Read-only | Write | Google Cloud OAuth |
 
 ---
 
 ## Implementation order (recommended)
 
-1. **Share Note — Tiptap UI** — cambio puntual, alto impacto visual
-2. **Inspector Box Model Overlay** — mejora aislada a un archivo
-3. **Notion Widget** — útil para el target, sin OAuth
-4. **Tab Groups Manager** — alto valor para power users, sin dependencias externas
-5. **Document Maker** — reutiliza Tiptap, la complejidad es el image embedding
-6. **GIF Recorder** — complejo, sin dependencias externas
-7. **Google Calendar** — más complejo, requiere setup externo antes de codear
+1. **"Made with LomuTab" badge** ← share pages, virality gratis, 1h de trabajo
+2. **Document Maker Phase 3** ← flywheel principal, mata a Scribe
+3. **Dev News Feed widget** ← hábito diario, público enorme
+4. **Layout presets** ← reduce drop-off de nuevos usuarios
+5. **AI Step Descriptions** ← feature Pro con valor claro
+6. **Reading List widget** ← retención diaria
+7. **Tab Groups Manager** ← power users
+8. **Notion Widget** ← útil para el target, sin OAuth
+9. **GIF Recorder** ← complejo, sin dependencias externas
+10. **Google Calendar** ← más complejo, requiere setup externo
