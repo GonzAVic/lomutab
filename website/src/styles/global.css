@@ -977,6 +977,68 @@
 
   .note-body hr { border: none; border-top: 1px solid var(--line); margin: 1.5em 0; }
 
+  /* ============ TIPTAP READ-ONLY (shared note via Tiptap component) ============ */
+  .tiptap { font-size: 0.875rem; line-height: 1.7142857; color: var(--text-dark); max-width: 100%; outline: none; }
+
+  .tiptap p { margin: 0.85em 0; }
+  .tiptap p:first-child { margin-top: 0; }
+  .tiptap p:last-child { margin-bottom: 0; }
+
+  .tiptap h1 { font-size: 1.7em; font-weight: 700; line-height: 1.2; margin: 0 0 0.6em; letter-spacing: -0.02em; }
+  .tiptap h2 { font-size: 1.3em; font-weight: 700; line-height: 1.3; margin: 1.4em 0 0.6em; letter-spacing: -0.01em; }
+  .tiptap h3 { font-size: 1.1em; font-weight: 600; line-height: 1.4; margin: 1.2em 0 0.4em; }
+
+  .tiptap ul, .tiptap ol { margin: 0.85em 0; padding-left: 1.6em; }
+  .tiptap li { margin: 0.2em 0; }
+  .tiptap ul { list-style-type: disc; }
+  .tiptap ol { list-style-type: decimal; }
+  .tiptap li > ul, .tiptap li > ol { margin: 0.2em 0; }
+
+  .tiptap strong { font-weight: 600; }
+  .tiptap em { font-style: italic; }
+  .tiptap s { text-decoration: line-through; }
+
+  .tiptap a { color: var(--indigo); text-decoration: underline; text-underline-offset: 2px; }
+  .tiptap a:hover { color: var(--indigo-hover); }
+
+  .tiptap code {
+    font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
+    font-size: 0.82em; background: #f1f1f4; border: 1px solid #e4e4e8;
+    border-radius: 4px; padding: 0.15em 0.4em;
+  }
+  .tiptap pre {
+    background: #18181b; color: #e4e4e7; border-radius: 8px;
+    padding: 1em 1.2em; overflow-x: auto; margin: 1em 0;
+    font-size: 0.82em; font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
+  }
+  .tiptap pre code { background: none; border: none; padding: 0; font-size: 1em; color: inherit; }
+
+  .tiptap blockquote {
+    border-left: 3px solid var(--indigo); margin: 1em 0;
+    padding: 0.2em 0 0.2em 1em; color: var(--text-muted);
+  }
+  .tiptap hr { border: none; border-top: 1px solid var(--line); margin: 1.5em 0; }
+
+  /* Task list (checkboxes) */
+  .tiptap ul[data-type="taskList"] { list-style: none; padding-left: 0; }
+  .tiptap ul[data-type="taskList"] li { display: flex; align-items: center; gap: 0.5em; }
+  .tiptap ul[data-type="taskList"] li > label { display: flex; align-items: center; }
+  .tiptap ul[data-type="taskList"] li p { margin: 0; }
+  .tiptap ul[data-type="taskList"] li[data-checked="true"] p { text-decoration: line-through; color: var(--text-muted); }
+
+  .tiptap ul[data-type="taskList"] input[type="checkbox"] {
+    appearance: none; width: 14px; height: 14px; border: 1.5px solid #9ca3af;
+    border-radius: 3px; cursor: default; flex-shrink: 0; position: relative;
+  }
+  .tiptap ul[data-type="taskList"] input[type="checkbox"]:checked {
+    background: #6366f1; border-color: #6366f1;
+  }
+  .tiptap ul[data-type="taskList"] input[type="checkbox"]:checked::after {
+    content: ''; position: absolute; left: 3px; top: 0px;
+    width: 5px; height: 9px; border: 2px solid white;
+    border-top: none; border-left: none; transform: rotate(45deg);
+  }
+
   /* ============ PALETTE (shared palette rendering) ============ */
   .palette-grid {
     display: grid;
@@ -1027,6 +1089,49 @@
     font-size: 10px;
     color: #16a34a;
     font-weight: 600;
+  }
+
+/* ── Step blocks (shared docs) ───────────────────────────────── */
+  .doc-tiptap { counter-reset: step-num; }
+
+  .doc-tiptap [data-type="step-block"] {
+    display: flex;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 1rem 0;
+    counter-increment: step-num;
+  }
+
+  .doc-tiptap [data-type="step-block"]::before {
+    content: counter(step-num);
+    min-width: 2.5rem;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 0.75rem;
+    background: #6366f1;
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.875rem;
+    flex-shrink: 0;
+  }
+
+  .doc-tiptap [data-type="step-block"] .step-img {
+    max-width: 100%;
+    display: block;
+    border-radius: 6px;
+    margin-bottom: 0.5rem;
+  }
+
+  .doc-tiptap [data-type="step-block"] .step-content {
+    flex: 1;
+    min-width: 0;
+    padding: 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.65;
+    color: var(--text-dark);
+    outline: none;
   }
 
 /* ── Widget Demo ─────────────────────────────────────────────── */

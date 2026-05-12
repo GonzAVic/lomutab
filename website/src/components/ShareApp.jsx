@@ -1,4 +1,9 @@
 import React, { useState, useEffect } from 'react'
+import { useEditor, EditorContent } from '@tiptap/react'
+import StarterKit from '@tiptap/starter-kit'
+import TaskList from '@tiptap/extension-task-list'
+import TaskItem from '@tiptap/extension-task-item'
+import { StepBlock } from './StepBlockExtension'
 import ColorToolsWidget from '@/widgets/color-tools/ColorToolsWidget'
 import ClockWidget from '@/widgets/clock/ClockWidget'
 import PomodoroWidget from '@/widgets/pomodoro/PomodoroWidget'
@@ -8,6 +13,7 @@ import CalendarWidget from '@/widgets/calendar/CalendarWidget'
 
 function getTypeFromHash(hash) {
   if (hash.startsWith('#img='))    return 'screenshot'
+  if (hash.startsWith('#doc='))    return 'doc'
   if (hash.startsWith('#p='))      return 'palette'
   if (hash.startsWith('#n='))      return 'note'
   if (hash.startsWith('#d='))      return 'bookmarks'
@@ -16,7 +22,8 @@ function getTypeFromHash(hash) {
 
 function decode(hash) {
   let raw = ''
-  if (hash.startsWith('#d=') || hash.startsWith('#n=') || hash.startsWith('#p=')) raw = hash.slice(3)
+  if (hash.startsWith('#doc='))                                  raw = hash.slice(5)
+  else if (hash.startsWith('#d=') || hash.startsWith('#n=') || hash.startsWith('#p=')) raw = hash.slice(3)
   else raw = hash.slice(1)
   if (!raw) return null
   try { return JSON.parse(decodeURIComponent(escape(atob(raw)))) } catch {}
@@ -24,17 +31,6 @@ function decode(hash) {
   return null
 }
 
-function sanitizeHTML(html) {
-  const doc = new DOMParser().parseFromString(html, 'text/html')
-  doc.querySelectorAll('script,style,iframe,object,embed,form').forEach(el => el.remove())
-  doc.querySelectorAll('*').forEach(el => {
-    ;[...el.attributes].forEach(attr => {
-      if (attr.name.startsWith('on')) el.removeAttribute(attr.name)
-      if (attr.name === 'href' && /^javascript:/i.test(attr.value)) el.removeAttribute(attr.name)
-    })
-  })
-  return doc.body.innerHTML
-}
 
 function getFaviconUrl(url) {
   try { return `https://www.google.com/s2/favicons?domain=${new URL(url).hostname}&sz=32` }
@@ -154,8 +150,38 @@ function PaletteView({ data, cta }) {
 
 // ── Note view ─────────────────────────────────────────────────────────────────
 
+function NoteEditor({ html }) {
+  const editor = useEditor({
+    extensions: [
+      StarterKit,
+      TaskList,
+      TaskItem.configure({ nested: true }),
+    ],
+    content: html || '',
+    editable: false,
+    immediatelyRender: false,
+  })
+
+  return <EditorContent editor={editor} className="tiptap" />
+}
+
+function DocEditor({ html }) {
+  const editor = useEditor({
+    extensions: [
+      StarterKit,
+      TaskList,
+      TaskItem.configure({ nested: true }),
+      StepBlock,
+    ],
+    content: html || '',
+    editable: false,
+    immediatelyRender: false,
+  })
+
+  return <EditorContent editor={editor} className="tiptap doc-tiptap" />
+}
+
 function NoteView({ data, cta }) {
-  const html = sanitizeHTML(data.html || '')
   return (
     <>
       <div className="container">
@@ -163,7 +189,26 @@ function NoteView({ data, cta }) {
           <p className="collection-label">Shared note</p>
           <h1 className="collection-title">{data.name || 'Note'}</h1>
           <div className="note-card">
-            <div className="note-body" dangerouslySetInnerHTML={{ __html: html }} />
+            <NoteEditor html={data.html || ''} />
+          </div>
+        </div>
+      </div>
+      <CTASection pick={cta} />
+    </>
+  )
+}
+
+// ── Doc view ──────────────────────────────────────────────────────────────────
+
+function DocView({ data, cta }) {
+  return (
+    <>
+      <div className="container">
+        <div className="share-main">
+          <p className="collection-label">Shared document</p>
+          <h1 className="collection-title">{data.name || 'Document'}</h1>
+          <div className="note-card">
+            <DocEditor html={data.html || ''} />
           </div>
         </div>
       </div>
@@ -333,6 +378,12 @@ export default function ShareApp() {
       return
     }
 
+    if (hashType === 'doc') {
+      document.title = `${data.name || 'Document'} · LomuTab`
+      setView({ type: 'doc', data, cta })
+      return
+    }
+
     if (hashType === 'palette') {
       document.title = 'Color Palette · LomuTab'
       setView({ type: 'palette', data, cta })
@@ -359,6 +410,7 @@ export default function ShareApp() {
   }
 
   if (view.type === 'screenshot') return <ScreenshotView b64={view.b64} cta={view.cta} />
+  if (view.type === 'doc')        return <DocView data={view.data} cta={view.cta} />
   if (view.type === 'palette')    return <PaletteView data={view.data} cta={view.cta} />
   if (view.type === 'note')       return <NoteView data={view.data} cta={view.cta} />
   if (view.type === 'bookmarks')  return <BookmarksView data={view.data} cta={view.cta} />

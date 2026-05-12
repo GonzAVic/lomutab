@@ -202,6 +202,25 @@ function BlurShape({ sh, image, scale, draggable, onClick, onDragEnd }) {
 
 // ── Export buttons ────────────────────────────────────────────────────────────
 
+function InsertButton({ getDataURL, onInsert }) {
+  const [state, setState] = useState('idle')
+  async function handleInsert() {
+    setState('loading')
+    const url = await getDataURL()
+    if (url) onInsert(url)
+    setState('idle')
+  }
+  return (
+    <button
+      onClick={handleInsert}
+      disabled={state === 'loading'}
+      className="flex flex-1 items-center justify-center gap-1 rounded-lg py-2 text-xs font-medium bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-60 transition-colors"
+    >
+      {state === 'loading' ? 'Inserting…' : 'Insert as Step'}
+    </button>
+  )
+}
+
 function CopyButton({ getDataURL }) {
   const [copied, setCopied] = useState(false)
   async function copy() {
@@ -325,7 +344,7 @@ function BrowserFrameGroup({ image, frameH, frameDark, frameUrl }) {
 
 // ── Editor ────────────────────────────────────────────────────────────────────
 
-export default function ScreenshotEditor({ dataURL, onDiscard }) {
+export default function ScreenshotEditor({ dataURL, onDiscard, onInsert }) {
   // Internal image URL — updated by crop; resets when prop changes (Retake)
   const [localDataURL, setLocalDataURL] = useState(dataURL)
   useEffect(() => {
@@ -1104,19 +1123,31 @@ export default function ScreenshotEditor({ dataURL, onDiscard }) {
       </div>
 
       {/* ── Export ─────────────────────────────────────────────────────────── */}
-      <div className="shrink-0 border-t p-2 flex gap-1.5">
-        <button
-          onClick={download}
-          className="flex flex-1 items-center justify-center gap-1 rounded-lg border py-2 text-xs font-medium text-muted-foreground hover:bg-muted transition-colors"
-        >
-          <Download className="h-3.5 w-3.5" />
-          Save
-        </button>
-        <CopyButton getDataURL={() => getExportURL()} />
-        <ShareButton
-          getDataURL={() => getExportURL({ maxWidth: 920, mimeType: 'image/webp', quality: 0.6 })}
-        />
-      </div>
+      {onInsert ? (
+        <div className="shrink-0 border-t p-2 flex gap-1.5">
+          <button
+            onClick={onDiscard}
+            className="flex flex-1 items-center justify-center gap-1 rounded-lg border py-2 text-xs font-medium text-muted-foreground hover:bg-muted transition-colors"
+          >
+            Cancel
+          </button>
+          <InsertButton getDataURL={() => getExportURL()} onInsert={onInsert} />
+        </div>
+      ) : (
+        <div className="shrink-0 border-t p-2 flex gap-1.5">
+          <button
+            onClick={download}
+            className="flex flex-1 items-center justify-center gap-1 rounded-lg border py-2 text-xs font-medium text-muted-foreground hover:bg-muted transition-colors"
+          >
+            <Download className="h-3.5 w-3.5" />
+            Save
+          </button>
+          <CopyButton getDataURL={() => getExportURL()} />
+          <ShareButton
+            getDataURL={() => getExportURL({ maxWidth: 920, mimeType: 'image/webp', quality: 0.6 })}
+          />
+        </div>
+      )}
     </div>
   )
 }

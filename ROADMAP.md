@@ -140,11 +140,422 @@ src/content/
 
 ---
 
+## 4. Tab Groups Manager
+**Complexity:** Medium · **Widget:** Side Panel only (+ upgrade to existing Tab Manager)
+
+Power tool for people with 20+ tabs open. Bridges the existing Tab Manager (visual grouping by domain) with Chrome's native Tab Groups API — letting users convert clusters into real named groups, save sessions, and restore them later.
+
+**Why a separate feature from the existing Tab Manager:**
+The current Tab Manager groups tabs visually but doesn't touch the Chrome Tab Groups API. This feature creates *actual* Chrome tab groups, persists sessions, and adds a dedicated side panel UI built around the declutter workflow.
+
+---
+
+### Side Panel UI layout
+
+```
+┌─────────────────────────────┐
+│  Tab Groups          [+ New]│
+├─────────────────────────────┤
+│  NATIVE GROUPS              │
+│  🔵 Work (4)    [⊟] [✕]    │
+│  🟢 Research (7) [⊟] [✕]   │
+├─────────────────────────────┤
+│  UNGROUPED BY DOMAIN        │
+│  github.com (3) [Group] [✕] │
+│  figma.com  (2) [Group] [✕] │
+│  notion.so  (1)             │
+├─────────────────────────────┤
+│  SAVED SESSIONS             │
+│  "Monday sprint"  [Restore] │
+│  "Research batch" [Restore] │
+└─────────────────────────────┘
+```
+
+---
+
+### Features
+
+**1. Native group management**
+- Shows existing Chrome tab groups with their color + name
+- Collapse / expand groups directly from the side panel (`chrome.tabGroups.update`)
+- Rename group inline (click on name → input)
+- Recolor via color picker (9 Chrome colors: grey, blue, red, yellow, green, pink, purple, cyan, orange)
+- Close entire group (removes all tabs in the group)
+
+**2. Auto-group by domain**
+- Ungrouped tabs listed by domain cluster below native groups
+- "Group" button on each cluster → calls `chrome.tabs.group()` → creates a native Chrome group named after the domain
+- "Group all" button in header → groups every domain cluster in one action
+- Auto-assigns colors cycling through the available Chrome palette
+
+**3. Duplicate detection**
+- Highlights duplicate URLs across all tabs (already in Tab Manager, surfaced here too)
+- "Close dupes" button clears them before grouping
+
+**4. Session save & restore**
+- "Save session" → stores current groups + tab URLs in `chrome.storage.local` with a name and timestamp
+- Saved sessions list shows name, date, tab count
+- "Restore" → opens all saved URLs in new tabs and recreates the group structure
+- "Delete" removes a saved session
+
+---
+
+### Chrome APIs used
+
+```js
+chrome.tabGroups.query({})                           // get existing groups
+chrome.tabGroups.update(groupId, { title, color, collapsed }) // manage group
+chrome.tabs.group({ tabIds, createProperties: { windowId } }) // create group
+chrome.tabs.ungroup(tabIds)                          // remove from group
+chrome.tabs.query({ groupId })                       // get tabs in a group
+```
+
+**Permission to add to manifest.json:** `"tabGroups"`
+
+---
+
+### Session data shape (chrome.storage.local)
+
+```js
+// Key: tab_sessions
+[
+  {
+    id: 'ts_abc123',
+    name: 'Monday sprint',
+    savedAt: 1716000000000,
+    groups: [
+      { title: 'Work', color: 'blue', tabs: ['https://github.com/...', 'https://linear.app/...'] },
+      { title: 'Research', color: 'green', tabs: ['https://...'] },
+    ],
+    ungrouped: ['https://...']
+  }
+]
+```
+
+---
+
+### Relation to existing Tab Manager
+
+The existing `TabManagerWidget` stays as-is — it's a lightweight grid widget for quick tab overview and closing dupes. This new feature lives exclusively in the **side panel** and is the power-user version.
+
+Option: add a "Open in Tab Groups" link from the Tab Manager widget → opens the side panel on the Tab Groups view.
+
+---
+
+### Free vs Pro
+
+| Feature | Free | Pro |
+|---------|------|-----|
+| View + manage native groups | ✓ | ✓ |
+| Auto-group by domain | ✓ | ✓ |
+| Saved sessions | 3 max | Unlimited |
+| Restore sessions | ✓ | ✓ |
+
+---
+
+### Files
+
+```
+src/widgets/tab-groups/
+├── TabGroupsSidePanel.jsx     ← main side panel UI
+├── useTabGroups.js            ← chrome.tabGroups API hook
+└── useTabSessions.js          ← save/restore logic
+```
+- `src/widgets/registry.js` — add tab-groups entry (side panel only)
+- `manifest.json` — add `tabGroups` permission
+
+---
+
+## 5. Inspector — Box Model Overlay en página
+**Complexity:** Low-Medium · **Widget:** Inspector (side panel, upgrade)
+
+El SpacingInspector ya muestra el box model en el side panel con colores correctos (naranja margin, amarillo border, verde padding, azul content). La mejora es proyectar ese mismo modelo visualmente **sobre el elemento en la página** — como hace Chrome DevTools al hover sobre un nodo.
+
+**Estado actual:** `injectSpacing` en el content script solo añade un outline ámbar al elemento y manda los datos al side panel. El BoxModel se renderiza únicamente en el panel.
+
+**Mejora:** Inyectar capas de overlay posicionadas absolutamente sobre el elemento hovered que visualizan cada región con sus colores correspondientes.
+
+---
+
+### Cómo funciona el overlay
+
+```
+┌──────────────────────────────────────────┐  ← margin (naranja semitransparente)
+│  ┌────────────────────────────────────┐  │
+│  │                                    │  │  ← border (amarillo semitransparente)
+│  │  ┌──────────────────────────────┐  │  │
+│  │  │                              │  │  │  ← padding (verde semitransparente)
+│  │  │  ┌────────────────────────┐  │  │  │
+│  │  │  │   160 × 48             │  │  │  │  ← content (azul semitransparente)
+│  │  │  └────────────────────────┘  │  │  │
+│  │  └──────────────────────────────┘  │  │
+│  └────────────────────────────────────┘  │
+└──────────────────────────────────────────┘
+```
+
+**Implementación:**
+- `injectSpacing` crea un único `div#__lomu_overlay` con `position: fixed; pointer-events: none; z-index: 2147483647` inyectado en `document.body`
+- En cada mousemove: calcula `getBoundingClientRect()` del elemento + computed margins/paddings/borders
+- Dibuja 4 capas absolutas dentro del overlay usando las medidas reales:
+  - Margin box: `rect` expandido por los margins → `background: rgba(246,173,85,0.3)`
+  - Border box: `rect` → `background: rgba(253,224,71,0.3)`
+  - Padding box: `rect` reducido por borders → `background: rgba(134,239,172,0.3)`
+  - Content box: `rect` reducido por borders+padding → `background: rgba(147,197,253,0.3)`
+- Labels pequeños en cada capa con el valor en px (misma tipografía monospace)
+- Al `stop` o al salir de la tab: el overlay se elimina del DOM
+
+**Sin cambios en el side panel** — el BoxModel existente sigue igual, el overlay es additive.
+
+**Files:**
+- `src/widgets/inspector/SpacingInspector.jsx` — `injectSpacing` y `cleanupSpacing` actualizados
+
+---
+
+## 6. Document Maker
+**Complexity:** Medium–High (por fases) · **Widget:** Side Panel primary + Grid widget compacto
+
+Herramienta de documentación que vive en el side panel mientras navegas. Compite directamente con **Scribe** y **Tango** (auto-documentación de pasos) con la libertad de escritura de **Notion** — y sin salir de Chrome.
+
+---
+
+### Por qué puede ganar
+
+| | Scribe / Tango | Notion | LomuTab Docs |
+|--|--|--|--|
+| Auto-captura de pasos | ✓ | ✗ | ✓ (Phase 3) |
+| Escritura libre entre pasos | ✗ | ✓ | ✓ |
+| Imágenes anotadas | Manual | Manual | ✓ directo desde editor |
+| Siempre disponible sin abrir otra app | ✗ | ✗ | ✓ (side panel) |
+| GIFs de interacciones inline | ✗ | ✗ | ✓ (Phase 4) |
+| Sin suscripción para lo básico | ✗ | ✗ | ✓ |
+| Compartir sin cuenta | ✗ | ✗ | ✓ (lomutab.com/share) |
+
+**El insight clave:** Scribe y Tango te obligan a documentar *después*. LomuTab Docs documenta *mientras* trabajas — el side panel está abierto al lado de lo que estás haciendo.
+
+---
+
+### Phase 1 — Editor rico + múltiples documentos ✅
+**Complexity:** Medium
+
+Base sólida del editor. Sin auto-captura todavía — solo escritura rica con imágenes manuales.
+
+**Editor (Tiptap):**
+- Headings (H1–H3), bold, italic, listas, checkboxes, código inline, bloques de código
+- `Image` extension — imágenes embebidas como base64
+- Paste de imagen desde portapapeles (`Ctrl+V` con imagen copiada)
+- Drag & drop de imagen sobre el editor
+- Botón "📷 Capture tab" → captura la tab activa e inserta la imagen inline tal cual (sin editor de anotaciones)
+
+**Gestión de documentos:**
+- Lista de documentos en la parte superior del side panel (nombre + fecha)
+- Crear, renombrar, eliminar
+- Autosave en cada keystroke (debounce 500ms)
+
+**Storage:**
+```js
+// chrome.storage.local — clave: docs_store
+{
+  order: ['doc_1', 'doc_2'],
+  docs: {
+    'doc_1': { id, name, html, updatedAt, sizeBytes }
+  }
+}
+```
+- Imágenes como base64 dentro del HTML
+- Badge de tamaño visible en el documento si supera 500KB (aviso al usuario)
+
+**Files:**
+```
+src/widgets/docs/
+├── DocsSidePanel.jsx    ← side panel: lista + editor
+├── DocsWidget.jsx       ← grid: título + última edición + líneas de preview
+└── useDocsStore.js      ← CRUD, mismo patrón que useNotesStore
+```
+
+---
+
+### Phase 2 — Capture & Annotate inline ✅
+**Complexity:** Medium
+
+Integración con el screenshot editor existente. Capturar → anotar → insertar en el documento con un flujo fluido.
+
+**Flujo:**
+1. Usuario hace click en "Capture & annotate" en la barra del editor
+2. Se abre un modal/overlay con el editor de screenshots (react-konva, ya implementado)
+3. Usuario anota (flechas, texto, resaltados, recorte)
+4. Click "Insert into doc" → la imagen anotada se inserta como base64 en el cursor actual
+5. El modal se cierra y el foco vuelve al editor
+
+**Bloques de paso (Step blocks):**
+- Nuevo tipo de bloque Tiptap: `StepBlock` — número de paso + imagen + descripción editable
+- Insertado vía slash command `/step` o botón en toolbar
+- El número se auto-incrementa contando los StepBlocks del documento
+- Visual: badge circular con número (igual que los callouts del editor de screenshots)
+
+```
+┌─────────────────────────────────────┐
+│  1  │  [screenshot anotado]         │
+│     │  Descripción editable aquí    │
+└─────────────────────────────────────┘
+```
+
+---
+
+### Phase 3 — Auto-documentación (compite directo con Scribe)
+**Complexity:** High
+
+El diferenciador principal. El usuario hace click en "Auto-document" y LomuTab genera automáticamente pasos documentados con screenshots a medida que interactúa con la página — igual que Scribe, pero con libertad de edición.
+
+**Flujo:**
+1. Usuario abre el side panel → Doc Maker → click "▶ Start auto-doc"
+2. Content script se inyecta y empieza a escuchar clicks en la página
+3. En cada click:
+   - Background llama `captureVisibleTab()`
+   - Overlay visual muestra un callout numerado en la posición del click (como los callouts del screenshot editor)
+   - El frame anotado se envía al side panel
+   - Se inserta automáticamente un `StepBlock` en el documento con:
+     - Screenshot con el callout numerado en la posición del click
+     - Descripción auto-generada: `"Clicked on <element> at <url>"`
+4. Usuario hace click en "⏹ Stop" → limpia los listeners, el documento queda con todos los pasos
+5. Usuario edita las descripciones, reordena pasos, añade texto entre ellos
+
+**Arquitectura (mismo patrón que GIF Recorder):**
+```
+Side Panel → background → content script (click listeners)
+                ↑                  ↓ (click event + position)
+         captureVisibleTab() ←────┘
+                ↓
+         overlay callout inyectado en posición
+                ↓
+         StepBlock insertado en documento
+```
+
+**Diferencia vs Scribe/Tango:**
+- Los pasos viven en un documento de texto libre — puedes escribir entre ellos
+- Los screenshots pasan por el editor de anotaciones de LomuTab (no son solo capturas crudas)
+- Sin suscripción, sin cuenta, sin datos en servidores
+
+---
+
+### Phase 4 — GIF inline + Slash commands
+**Complexity:** Medium (depende de que GIF Recorder esté implementado)
+
+**GIF inline:**
+- Botón "🎬 Record GIF" en la toolbar del editor
+- Usa la misma infraestructura del GIF Recorder (ya planeado en el roadmap)
+- El GIF generado se inserta como `<img>` base64 en el cursor actual
+- Ideal para mostrar interacciones cortas dentro de un paso
+
+**Slash commands (/):**
+- `/step` — inserta un StepBlock vacío
+- `/image` — abre file picker
+- `/capture` — captura tab activa e inserta
+- `/gif` — inicia grabación de GIF
+- `/callout` — bloque de aviso con ícono (info / warning / tip)
+- `/divider` — línea separadora
+- `/code` — bloque de código con syntax highlight
+
+**Callout blocks:**
+```
+┌─ ℹ️ Info ────────────────────────────┐
+│  Texto de aviso aquí                 │
+└──────────────────────────────────────┘
+```
+
+---
+
+### Phase 5 — Export & Share
+**Complexity:** Low-Medium
+
+**Share link:**
+- Botón "Share" → codifica el HTML del documento en `lomutab.com/share/#doc=<base64>`
+- La página de share renderiza el documento en modo read-only con el mismo Tiptap (igual que notas)
+- Limitación: documentos con muchas imágenes generan URLs muy largas — mostrar aviso si supera 1MB
+
+**Export:**
+- "Copy as Markdown" → convierte el HTML de Tiptap a Markdown (librería `turndown`)
+- "Download HTML" → HTML standalone con estilos inline
+
+---
+
+### Free vs Pro
+
+| Feature | Free | Pro |
+|---------|------|-----|
+| Documentos | 1 | Ilimitados |
+| Imágenes inline | ✓ | ✓ |
+| Capture & annotate | ✓ | ✓ |
+| Step blocks manuales | ✓ | ✓ |
+| Auto-documentación (Phase 3) | 10 pasos/doc | Ilimitado |
+| GIF inline (Phase 4) | ✗ | ✓ |
+| Slash commands | ✓ | ✓ |
+| Export / Share | ✓ | ✓ |
+
+---
+
+### Implementation order
+
+1. Phase 1 — editor + documentos (base funcional)
+2. Phase 2 — capture & annotate + step blocks
+3. Phase 3 — auto-documentación (requiere content script)
+4. Phase 4 — GIF inline + slash commands (requiere GIF Recorder)
+5. Phase 5 — export & share
+
+---
+
+## 7. Share de nota — UI con Tiptap read-only
+**Complexity:** Low · **Widget:** Website (ShareApp)
+
+Cuando se abre `lomutab.com/share/#n=<base64>`, actualmente `NoteView` renderiza el HTML de la nota con `dangerouslySetInnerHTML`. La mejora es usar el editor Tiptap en modo `editable: false` — mismo componente que usa el widget de Notes — para que la tipografía, el espaciado y los estilos sean idénticos a la extensión.
+
+**Estado actual (`ShareApp.jsx` línea 157):**
+```jsx
+function NoteView({ data }) {
+  const html = sanitizeHTML(data.html || '')
+  return <div className="note-body" dangerouslySetInnerHTML={{ __html: html }} />
+}
+```
+
+**Nuevo:**
+```jsx
+import { useEditor, EditorContent } from '@tiptap/react'
+// mismas extensions que NotesWidget/NotesSidePanel
+
+function NoteView({ data }) {
+  const editor = useEditor({
+    extensions: [...],
+    content: data.html,
+    editable: false,
+  })
+  return <EditorContent editor={editor} className="tiptap" />
+}
+```
+
+**Ventajas:**
+- Checkboxes se ven como checkboxes (no como `<li>` raw)
+- Headings, listas y estilos idénticos al widget
+- No necesita `sanitizeHTML` — Tiptap sanitiza internamente
+- Si en el futuro Notes añade una extension nueva, Share la hereda automáticamente
+
+**Consideraciones:**
+- El website (`website/`) es un proyecto Astro separado — hay que instalar `@tiptap/react` y las extensions necesarias también allí
+- Asegurarse que los CSS de Tiptap (`.tiptap` prose styles de `globals.css`) estén disponibles en el website
+
+**Files:**
+- `website/src/components/ShareApp.jsx` — reemplazar `NoteView` con editor Tiptap read-only
+- `website/package.json` — añadir dependencias de Tiptap si no están ya
+
+---
+
 ## Summary table
 
 | Feature | Complexity | Type | Free | Pro | External dep |
 |---------|------------|------|------|-----|--------------|
+| Share Note — Tiptap UI | Low | Website | ✓ | — | None |
+| Inspector Box Model Overlay | Low-Medium | Inspector upgrade | ✓ | — | None |
 | Notion Widget | Medium | Grid + Side Panel | Read-only | Full | Notion token |
+| Tab Groups Manager | Medium | Side Panel | ✓ (3 sessions) | Unlimited sessions | None |
+| Document Maker | Medium | Side Panel + Grid | 1 doc | Unlimited | None |
 | Google Calendar | High | Grid | Read-only | Write | Google Cloud OAuth |
 | GIF Recorder | High | Side Panel | 15 frames | Unlimited | None |
 
@@ -152,6 +563,10 @@ src/content/
 
 ## Implementation order (recommended)
 
-1. **Notion Widget** — useful for the target audience, no OAuth complexity
-2. **GIF Recorder** — complex but no external dependencies
-3. **Google Calendar** — most complex, requires external setup before coding
+1. **Share Note — Tiptap UI** — cambio puntual, alto impacto visual
+2. **Inspector Box Model Overlay** — mejora aislada a un archivo
+3. **Notion Widget** — útil para el target, sin OAuth
+4. **Tab Groups Manager** — alto valor para power users, sin dependencias externas
+5. **Document Maker** — reutiliza Tiptap, la complejidad es el image embedding
+6. **GIF Recorder** — complejo, sin dependencias externas
+7. **Google Calendar** — más complejo, requiere setup externo antes de codear

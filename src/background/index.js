@@ -12,6 +12,37 @@ chrome.commands.onCommand.addListener((command) => {
   if (command === 'open-side-panel') openSidePanel()
 })
 
+// ── Pomodoro badge ────────────────────────────────────────────────────────────
+
+const POMODORO_KEY = 'pomodoro_shared_state'
+let _lastBadgeText = ''
+
+function updatePomodoroBadge(state) {
+  if (!state?.running) {
+    if (_lastBadgeText === '') return
+    _lastBadgeText = ''
+    chrome.action.setBadgeText({ text: '' })
+    return
+  }
+  const { timeLeft, mode } = state
+  const text = timeLeft >= 60 ? `${Math.ceil(timeLeft / 60)}m` : `${timeLeft}s`
+  if (text === _lastBadgeText) return
+  _lastBadgeText = text
+  chrome.action.setBadgeText({ text })
+  chrome.action.setBadgeBackgroundColor({ color: mode === 'work' ? '#6366f1' : '#22c55e' })
+}
+
+// Restore badge on service worker wake-up
+chrome.storage.local.get([POMODORO_KEY], (data) => {
+  if (data[POMODORO_KEY]) updatePomodoroBadge(data[POMODORO_KEY])
+})
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === 'local' && changes[POMODORO_KEY]) {
+    updatePomodoroBadge(changes[POMODORO_KEY].newValue)
+  }
+})
+
 const CLIPBOARD_KEY = 'clipboard_history'
 const CLIPBOARD_MAX = 50
 
@@ -21,6 +52,17 @@ function getActiveTab(cb) {
 }
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message.type === 'LOMU_CAPTURE_TAB') {
+    getActiveTab((tab) => {
+      if (!tab) { sendResponse({ ok: false }); return }
+      chrome.tabs.captureVisibleTab(tab.windowId, { format: 'png' }, (dataURL) => {
+        if (chrome.runtime.lastError || !dataURL) { sendResponse({ ok: false }); return }
+        sendResponse({ ok: true, dataURL })
+      })
+    })
+    return true
+  }
+
   if (message.type === 'LOMU_SCREENSHOT') {
     getActiveTab((tab) => {
       if (!tab) { sendResponse({ ok: false }); return }
