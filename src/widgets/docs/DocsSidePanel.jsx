@@ -9,7 +9,7 @@ import Image from '@tiptap/extension-image'
 import {
   Bold, Italic, Heading2, Heading3, List, ListOrdered, Code, CodeSquare,
   Plus, Pencil, Trash2, Image as ImageIcon, Camera, CheckSquare, ScanLine,
-  Share2, FileDown, FileCode, Check, Printer,
+  FileDown, FileCode, Printer,
 } from 'lucide-react'
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
@@ -58,7 +58,6 @@ export default function DocsSidePanel() {
   const [renaming, setRenaming] = useState(null)
   const [capturing, setCapturing] = useState(false)
   const [annotateState, setAnnotateState] = useState(null) // null | { dataURL }
-  const [shareCopied, setShareCopied] = useState(false)
   const fileInputRef = useRef(null)
   const saveRef = useRef(null)
   const previewTimer = useRef(null)
@@ -189,27 +188,6 @@ export default function DocsSidePanel() {
       content: [{ type: 'text', text: 'Add description here' }],
     }).run()
     setAnnotateState(null)
-  }
-
-  function buildSharePayload() {
-    if (!editor || !activeDoc) return null
-    const html = editor.getHTML()
-    const payload = JSON.stringify({ name: activeDoc.name, html })
-    return { payload, sizeKB: Math.round(payload.length / 1024) }
-  }
-
-  function handleShare() {
-    const result = buildSharePayload()
-    if (!result) return
-    if (result.sizeKB > 800) {
-      alert(`This document is ~${result.sizeKB}KB — the share link may be too large to open. Consider removing some images.`)
-    }
-    const encoded = btoa(unescape(encodeURIComponent(result.payload)))
-    const url = `https://lomutab.com/share/#doc=${encoded}`
-    navigator.clipboard.writeText(url).then(() => {
-      setShareCopied(true)
-      setTimeout(() => setShareCopied(false), 2000)
-    })
   }
 
   function handleDownloadMarkdown() {
@@ -486,17 +464,9 @@ export default function DocsSidePanel() {
             className="flex-1 overflow-y-auto px-4 py-3 [&_.tiptap]:h-full [&_.tiptap]:outline-none [&_.tiptap_p.is-editor-empty:first-child::before]:text-muted-foreground [&_.tiptap_p.is-editor-empty:first-child::before]:content-[attr(data-placeholder)] [&_.tiptap_p.is-editor-empty:first-child::before]:pointer-events-none [&_.tiptap_p.is-editor-empty:first-child::before]:float-left [&_.tiptap_p.is-editor-empty:first-child::before]:h-0 [&_.tiptap_img]:max-w-full [&_.tiptap_img]:rounded-md [&_.tiptap_img]:my-2"
           />
 
-          {/* Share / Export footer */}
+          {/* Export footer */}
           <div className="shrink-0 border-t px-3 py-1.5 flex items-center gap-1">
             <span className="text-[10px] text-muted-foreground mr-1">Export</span>
-            <button
-              onClick={handleShare}
-              title="Copy share link"
-              className="flex items-center gap-1 rounded px-2 py-1 text-[10px] font-medium text-muted-foreground hover:bg-accent transition-colors"
-            >
-              {shareCopied ? <Check className="h-3 w-3 text-green-500" /> : <Share2 className="h-3 w-3" />}
-              {shareCopied ? 'Copied!' : 'Share'}
-            </button>
             <button
               onClick={handleDownloadMarkdown}
               title="Download as Markdown"

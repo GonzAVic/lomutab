@@ -5,24 +5,48 @@ import { usePageInspector } from './usePageInspector'
 
 function injectSpacing() {
   if (window.__lomuSpacingHandler) document.removeEventListener('mousemove', window.__lomuSpacingHandler)
-  if (window.__lomuHighlightEl) {
-    window.__lomuHighlightEl.style.outline = ''
-    window.__lomuHighlightEl = null
+
+  let overlay = document.getElementById('__lomu_overlay')
+  if (!overlay) {
+    overlay = document.createElement('div')
+    overlay.id = '__lomu_overlay'
+    overlay.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:2147483647;overflow:hidden;'
+    document.body.appendChild(overlay)
   }
+
+  function pf(v) { return parseFloat(v) || 0 }
+
+  function layer(color, left, top, width, height) {
+    const d = document.createElement('div')
+    d.style.cssText = `position:absolute;background:${color};left:${left}px;top:${top}px;width:${Math.max(0,width)}px;height:${Math.max(0,height)}px;box-sizing:border-box;`
+    return d
+  }
+
   let last = 0
   window.__lomuSpacingHandler = (e) => {
     const now = Date.now()
     if (now - last < 80) return
     last = now
     const el = e.target
-    if (window.__lomuHighlightEl && window.__lomuHighlightEl !== el) {
-      window.__lomuHighlightEl.style.outline = ''
-    }
-    el.style.outline = '2px solid #f59e0b'
-    el.style.outlineOffset = '1px'
-    window.__lomuHighlightEl = el
+    if (el === overlay || overlay.contains(el)) return
+
     const s = window.getComputedStyle(el)
     const r = el.getBoundingClientRect()
+
+    const mt = pf(s.marginTop), mr = pf(s.marginRight), mb = pf(s.marginBottom), ml = pf(s.marginLeft)
+    const bt = pf(s.borderTopWidth), br = pf(s.borderRightWidth), bb = pf(s.borderBottomWidth), bl = pf(s.borderLeftWidth)
+    const pt = pf(s.paddingTop), pr = pf(s.paddingRight), pb = pf(s.paddingBottom), pl = pf(s.paddingLeft)
+
+    overlay.innerHTML = ''
+    // margin (orange)
+    overlay.appendChild(layer('rgba(246,173,85,0.25)', r.left - ml, r.top - mt, r.width + ml + mr, r.height + mt + mb))
+    // border (yellow)
+    overlay.appendChild(layer('rgba(253,224,71,0.25)', r.left, r.top, r.width, r.height))
+    // padding (green)
+    overlay.appendChild(layer('rgba(134,239,172,0.25)', r.left + bl, r.top + bt, r.width - bl - br, r.height - bt - bb))
+    // content (blue)
+    overlay.appendChild(layer('rgba(147,197,253,0.35)', r.left + bl + pl, r.top + bt + pt, r.width - bl - br - pl - pr, r.height - bt - bb - pt - pb))
+
     chrome.runtime.sendMessage({
       type: 'LOMU_SPACING',
       data: {
@@ -49,10 +73,8 @@ function cleanupSpacing() {
     document.removeEventListener('mousemove', window.__lomuSpacingHandler)
     window.__lomuSpacingHandler = null
   }
-  if (window.__lomuHighlightEl) {
-    window.__lomuHighlightEl.style.outline = ''
-    window.__lomuHighlightEl = null
-  }
+  const overlay = document.getElementById('__lomu_overlay')
+  if (overlay) overlay.remove()
 }
 
 function px(v) { return v === '0px' ? '0' : v }
