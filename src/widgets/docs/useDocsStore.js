@@ -110,7 +110,7 @@ export function useDocContent(docId, editor) {
     if (!editor || !docId) return
     storage.getLocal([docContentKey(docId)]).then((data) => {
       const saved = data[docContentKey(docId)]
-      editor.commands.setContent(saved?.content ?? saved ?? '')
+      editor.commands.setContent(saved?.content ?? saved ?? '', false)
     })
   }, [editor, docId])
 
@@ -126,7 +126,8 @@ export function useDocContent(docId, editor) {
         myWriteIds.current.delete(newVal._wid)
         return
       }
-      editor.commands.setContent(newVal.content ?? newVal)
+      // false = don't emit onUpdate — prevents the cross-tab save feedback loop
+      editor.commands.setContent(newVal.content ?? newVal, false)
     }
 
     if (typeof chrome !== 'undefined' && chrome.storage?.onChanged) {

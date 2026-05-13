@@ -101,7 +101,8 @@ export function useNoteContent(noteId, editor) {
     storage.getLocal([noteContentKey(noteId)]).then((data) => {
       const saved = data[noteContentKey(noteId)]
       // Support both old (raw TiptapJSON) and new ({ content, _wid }) format
-      editor.commands.setContent(saved?.content ?? saved ?? '')
+      // false = don't emit onUpdate, avoids triggering a spurious save on load
+      editor.commands.setContent(saved?.content ?? saved ?? '', false)
     })
   }, [editor, noteId])
 
@@ -118,7 +119,8 @@ export function useNoteContent(noteId, editor) {
         myWriteIds.current.delete(newVal._wid)
         return
       }
-      editor.commands.setContent(newVal.content ?? newVal)
+      // false = don't emit onUpdate — prevents the cross-tab save feedback loop
+      editor.commands.setContent(newVal.content ?? newVal, false)
     }
 
     if (typeof chrome !== 'undefined' && chrome.storage?.onChanged) {
