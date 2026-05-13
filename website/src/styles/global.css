@@ -1179,8 +1179,7 @@
     .widget-row .widget-name { grid-column: 2 / -1; }
     .widget-row .widget-actions { grid-column: 2 / -1; justify-self: start; }
     .wip-inner { padding: 4px 20px 24px; }
-    .widget-preview-btn span { display: none; }
-    .widget-preview-btn { padding: 6px 8px; }
+    .widget-preview-btn { padding: 6px 10px; }
     .steps { grid-template-columns: 1fr; }
     .philosophy-grid { grid-template-columns: 1fr; }
     .phil-item:nth-child(odd) { padding-right: 0; border-right: none; }
@@ -1402,6 +1401,33 @@
   --muted-foreground: 240 5% 65%;
   --accent: 240 4% 16%;
   --accent-foreground: 0 0% 98%;
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 100%;
+  --ring: 252 94% 63%;
+  --radius: 0.625rem;
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
+
+.widget-demo-frame.light {
+  border: none;
+  box-shadow: none;
+  --background: 0 0% 97%;
+  --foreground: 240 10% 4%;
+  --card: 0 0% 100%;
+  --card-foreground: 240 10% 4%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 240 10% 4%;
+  --border: 240 6% 90%;
+  --input: 240 6% 90%;
+  --primary: 252 94% 63%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 240 5% 96%;
+  --secondary-foreground: 240 6% 10%;
+  --muted: 240 5% 96%;
+  --muted-foreground: 240 4% 46%;
+  --accent: 240 5% 96%;
+  --accent-foreground: 240 6% 10%;
   --destructive: 0 84% 60%;
   --destructive-foreground: 0 0% 100%;
   --ring: 252 94% 63%;

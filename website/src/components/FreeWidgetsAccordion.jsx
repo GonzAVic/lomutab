@@ -217,7 +217,7 @@ export default function FreeWidgetsAccordion() {
                     <span className="wip-label">{name}</span>
                   </div>
                   <div
-                    className="widget-demo-frame dark"
+                    className="widget-demo-frame light"
                     style={{ borderRadius: 0, height, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}
                   >
                     {ready && mounted[id] && (

@@ -697,10 +697,141 @@ Este es el mayor palanca de crecimiento. Scribe cobra $23/mes. LomuTab lo hace g
 
 ---
 
+---
+
+## Automated Testing
+
+Three-layer plan. Each layer can be shipped independently.
+
+---
+
+### Layer 1 — Unit tests (Vitest, no browser)
+**Complexity:** Low · **Setup time:** ~2h · **Runner:** Vitest (already uses Vite, zero extra config)
+
+Pure logic with no Chrome API surface. High ROI, fast feedback loop (~200ms).
+
+**What gets tested:**
+
+`src/widgets/color-tools/colorUtils.js`
+- `hexToRgb` → correct channel values; shorthand `#fff` expansion
+- `rgbToHex` → round-trip with `hexToRgb` is lossless
+- `rgbToHsl` / `hslToRgb` → known pairs; achromatic colors (s=0); limits `#000`, `#fff`, `#f00`
+- `formatColor(hex, 'rgb'|'hsl'|'hex')` → correct string output
+
+`src/widgets/calculator/Calculator.jsx` — `reducer` and `applyOp`/`fmt` (exported or extracted)
+- `applyOp(10, '÷', 0)` → `null` (no crash)
+- Basic arithmetic sequences: `3 × 4 =` → `'12'`
+- `BACKSPACE` on single digit → `'0'`
+- `PERCENT` → divides by 100
+- `TOGGLE_SIGN` on `'0'` → no change
+- `fmt` on large number → exponential notation
+
+`src/widgets/calculator/UnitConverter.jsx` — `convert` and `convertTemp` (extracted)
+- `convert(1, 'km', 'm', 'Length')` → `'1000'`
+- `convert(1, 'lb', 'kg', 'Weight')` → correct value
+- `convertTemp(100, '°C', '°F')` → `'212'`
+- `convertTemp(0, '°C', 'K')` → `'273.15'`
+- `from === to` → same value returned
+
+`src/widgets/notes/shareNote.js` + `src/widgets/docs/DocsSidePanel.jsx` (share URL builder)
+- URL contains `?k=note` / `?k=doc` query param
+- URL contains correct hash prefix (`#n=` / `#doc=`)
+- Base64 payload decodes to valid JSON with expected keys
+- Special chars in title (`ñ`, `&`, `"`) survive encode→decode round-trip
+- `buildBookmarkShareUrl` filters items without `.url`
+
+**Setup files needed:**
+- `vitest.config.js` — extend vite config, add `globals: true`, `environment: 'node'`
+- No chrome mock needed for this layer
+
+---
+
+### Layer 2 — Component tests (Vitest + @testing-library/react + chrome mock)
+**Complexity:** Medium · **Setup time:** ~4h · **Runner:** Vitest + jsdom
+
+Widgets rendered in jsdom with `chrome` global mocked in memory. Tests verify UI behavior and storage interaction.
+
+**Chrome mock** (`src/__tests__/setup/chromeMock.js`):
+- `chrome.storage.local` / `chrome.storage.sync` — backed by an in-memory `Map`, supports `get`/`set`/`onChanged`
+- `chrome.tabs.query` — returns configurable fake tabs
+- `chrome.runtime.sendMessage` — spy that records calls
+
+**What gets tested:**
+
+`BookmarksWidget` — tree navigation and share URL building
+- Renders root folder items correctly
+- Click on folder → enters subfolder, breadcrumb updates
+- "Home" button → resets stack
+- Share button copies correct URL to clipboard
+
+`useLayout.js` — layout mutation logic (using storage mock)
+- `addWidget('clock')` → new item in layout with correct `i`, `w`, `h`
+- `removeWidget(id)` → gone from both layout and widgets map
+- `updateWidgetConfig(id, config)` → preserves other widgets
+- Multiple rapid changes → `persist` called once after debounce (use `vi.useFakeTimers`)
+
+`storage.js` — localStorage fallback (when `chrome` is undefined)
+- `get(['key'])` returns `undefined` for missing key, no crash
+- `set` + `get` round-trip returns same value
+- Multiple keys in a single `get` call
+
+**Setup files needed:**
+- `src/__tests__/setup/chromeMock.js` — the in-memory chrome stub
+- `vitest.config.js` — `environment: 'jsdom'`, `setupFiles: ['./src/__tests__/setup/chromeMock.js']`
+- `package.json` — add `vitest`, `@testing-library/react`, `@testing-library/jest-dom`, `jsdom`
+
+---
+
+### Layer 3 — E2E smoke tests (Playwright + real extension)
+**Complexity:** High · **Setup time:** ~1 day · **Runner:** Playwright
+
+Playwright loads the unpacked extension (`dist/`) in a real Chromium instance. Slow (~30s/test) — reserved for the most critical flows only, not every widget.
+
+**Playwright setup for extensions:**
+```js
+const context = await chromium.launchPersistentContext('', {
+  headless: false, // extensions require headed mode
+  args: ['--load-extension=./dist', '--disable-extensions-except=./dist']
+})
+const [background] = context.serviceWorkers()
+```
+
+**Smoke tests planned:**
+
+1. **New tab loads** — open a new tab, assert no JS errors in console, assert grid container is visible
+2. **Add widget + refresh** — add Clock widget, reload, assert it's still in the grid (storage persisted)
+3. **Remove widget** — add then remove, reload, assert it's gone
+4. **Side panel opens** — click extension action button, assert side panel URL loads
+5. **Share URL round-trip** — generate a share link from a note, navigate to `lomutab.com/share#...`, assert title rendered
+6. **Extension import bridge** — website calls `chrome.runtime.sendMessage` with `LOMU_IMPORT_NOTE`, assert background returns `{ ok: true, id }`
+
+**Notes:**
+- Requires `npm run build` before tests run
+- CI must use `--headed` or Xvfb (headless extensions are Chromium-version-dependent)
+- Keep suite to <10 tests — these are smoke checks, not regression coverage
+
+**Setup files needed:**
+- `e2e/` directory with Playwright config
+- `package.json` — add `playwright` dev dep + `test:e2e` script
+- CI: build step before E2E step
+
+---
+
+### Recommended implementation order
+
+1. **Layer 1 first** — highest ROI, can ship in an afternoon, catches encoding/math regressions
+2. **Layer 2** — add after Layer 1 is green; chrome mock is reusable across all widget tests
+3. **Layer 3** — add only when the codebase is stable; worth it before any Chrome Web Store submission
+
+---
+
 ## Summary table
 
 | Feature | Complexity | Type | Free | Pro | External dep |
 |---------|------------|------|------|-----|--------------|
+| Unit tests — Layer 1 | Low | DX / QA | — | — | None |
+| Component tests — Layer 2 | Medium | DX / QA | — | — | None |
+| E2E smoke tests — Layer 3 | High | DX / QA | — | — | Playwright |
 | Share Note — Tiptap UI ✅ | Low | Website | ✓ | — | None |
 | Inspector Box Model Overlay ✅ | Low-Medium | Inspector upgrade | ✓ | — | None |
 | "Made with LomuTab" badge | Low | Website | ✓ | — | None |
