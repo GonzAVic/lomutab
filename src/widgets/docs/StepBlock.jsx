@@ -65,6 +65,7 @@ export const StepBlock = Node.create({
       getAttrs: (el) => ({
         src: el.querySelector('.step-img')?.getAttribute('src') ?? null,
       }),
+      contentElement: '.step-content',
     }]
   },
 

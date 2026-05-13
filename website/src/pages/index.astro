@@ -247,6 +247,75 @@ import ProWidgetsAccordion from '../components/ProWidgetsAccordion.jsx'
       </div>
     </section>
 
+    <!-- ============ PRICING ============ -->
+    <section id="pricing" class="section-pricing">
+      <div class="container">
+        <div class="pricing-header">
+          <div class="section-eyebrow">— Pricing</div>
+          <h2 class="section-title">Simple pricing.</h2>
+          <p class="section-sub">Free forever. Upgrade when you need more.</p>
+          <label class="billing-toggle" id="billingToggle">
+            <span>Monthly</span>
+            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+            <span>Yearly</span>
+            <span class="save-badge">Save 35%</span>
+          </label>
+        </div>
+
+        <div class="pricing-grid">
+          <!-- Free -->
+          <div class="pricing-card">
+            <div class="plan-name">Free</div>
+            <div class="plan-price">
+              <span class="currency">$</span>
+              <span class="amount">0</span>
+              <span class="period">/mo</span>
+            </div>
+            <div class="plan-billing-note">Forever free — no card required.</div>
+            <div class="plan-divider"></div>
+            <ul class="plan-features">
+              <li><svg class="check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 8 6 12 14 4"/></svg>Up to 6 widgets on your grid</li>
+              <li><svg class="check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 8 6 12 14 4"/></svg>Clock, World Clock &amp; Calendar</li>
+              <li><svg class="check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 8 6 12 14 4"/></svg>Bookmarks &amp; Calculator</li>
+              <li><svg class="check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 8 6 12 14 4"/></svg>Notes<span class="feature-meta">up to 3</span></li>
+              <li><svg class="check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 8 6 12 14 4"/></svg>Pomodoro timer</li>
+              <li><svg class="check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 8 6 12 14 4"/></svg>QR code generator</li>
+              <li><svg class="check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 8 6 12 14 4"/></svg>Clipboard history<span class="feature-meta">20 items</span></li>
+              <li><svg class="check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 8 6 12 14 4"/></svg>Custom layouts &amp; themes</li>
+            </ul>
+            <a href="#" class="plan-cta secondary">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><line x1="21.17" y1="8" x2="12" y2="8"/><line x1="3.95" y1="6.06" x2="8.54" y2="14"/><line x1="10.88" y1="21.94" x2="15.46" y2="14"/></svg>
+              Add to Chrome — free
+            </a>
+          </div>
+
+          <!-- Pro -->
+          <div class="pricing-card featured">
+            <div class="plan-badge">Most value</div>
+            <div class="plan-name">Pro</div>
+            <div class="plan-price">
+              <span class="currency">$</span>
+              <span class="amount" id="proAmount">4.99</span>
+              <span class="period">/mo</span>
+            </div>
+            <div class="plan-billing-note" id="proBillingNote">&nbsp;</div>
+            <div class="plan-divider"></div>
+            <ul class="plan-features">
+              <li><svg class="check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 8 6 12 14 4"/></svg><strong>Everything in Free</strong></li>
+              <li><svg class="check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 8 6 12 14 4"/></svg>Unlimited widgets &amp; notes</li>
+              <li><svg class="check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 8 6 12 14 4"/></svg>Weather widget</li>
+              <li><svg class="check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 8 6 12 14 4"/></svg>Color Tools<span class="feature-meta">HEX / RGB / HSL</span></li>
+              <li><svg class="check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 8 6 12 14 4"/></svg>Tab Groups Manager</li>
+              <li><svg class="check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 8 6 12 14 4"/></svg>CSS Inspector</li>
+              <li><svg class="check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 8 6 12 14 4"/></svg>Clipboard history<span class="feature-meta">unlimited</span></li>
+              <li><svg class="check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 8 6 12 14 4"/></svg>All future Pro widgets</li>
+            </ul>
+            <a href="#" class="plan-cta primary">Get Pro</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ============ FINAL CTA ============ -->
     <section class="final-cta">
       <div class="container">
@@ -424,6 +493,21 @@ import ProWidgetsAccordion from '../components/ProWidgetsAccordion.jsx'
   if (overlay) overlay.addEventListener('click', function(e) {
     if (e.target === this) closePicker()
   })
+
+  // ── Pricing billing toggle ──────────────────────────────────────────────────
+  ;(function() {
+    var yearly = false
+    var toggle = document.getElementById('billingToggle')
+    var amount = document.getElementById('proAmount')
+    var note   = document.getElementById('proBillingNote')
+    if (!toggle) return
+    toggle.addEventListener('click', function() {
+      yearly = !yearly
+      toggle.classList.toggle('yearly', yearly)
+      amount.textContent = yearly ? '3.25' : '4.99'
+      note.textContent   = yearly ? 'Billed $39/yr — 2 months free.' : ' '
+    })
+  })()
 
   </script>
 </Base>

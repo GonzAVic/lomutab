@@ -800,6 +800,211 @@
   }
   .pomo-ring { animation: pomoDash 25s linear infinite; }
 
+  /* ============ PRICING ============ */
+  .section-pricing {
+    padding: 120px 0;
+    background: var(--bg-light);
+  }
+  .pricing-header {
+    text-align: center;
+    max-width: 520px;
+    margin: 0 auto 56px;
+  }
+  .pricing-header .section-title { margin-bottom: 12px; }
+  .pricing-header .section-sub { margin: 0 auto; text-align: center; }
+
+  .billing-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin: 28px auto 0;
+    font-size: 13px;
+    color: var(--text-muted);
+    cursor: pointer;
+    user-select: none;
+  }
+  .billing-toggle .toggle-track {
+    position: relative;
+    width: 40px; height: 22px;
+    background: var(--line);
+    border-radius: 100px;
+    transition: background 0.2s;
+    flex-shrink: 0;
+  }
+  .billing-toggle.yearly .toggle-track { background: var(--indigo); }
+  .billing-toggle .toggle-thumb {
+    position: absolute;
+    top: 3px; left: 3px;
+    width: 16px; height: 16px;
+    background: white;
+    border-radius: 50%;
+    transition: transform 0.2s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.18);
+  }
+  .billing-toggle.yearly .toggle-thumb { transform: translateX(18px); }
+  .billing-toggle .save-badge {
+    background: #dcfce7;
+    color: #16a34a;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 100px;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.02em;
+  }
+
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    max-width: 820px;
+    margin: 0 auto;
+  }
+
+  .pricing-card {
+    background: var(--card-light);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-xl);
+    padding: 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .pricing-card.featured {
+    border-color: var(--indigo);
+    box-shadow: 0 0 0 1px var(--indigo), 0 12px 40px rgba(99,102,241,0.12);
+    position: relative;
+  }
+  .pricing-card .plan-badge {
+    position: absolute;
+    top: -1px; right: 28px;
+    background: var(--indigo);
+    color: white;
+    font-size: 11px;
+    font-weight: 600;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.06em;
+    padding: 4px 12px;
+    border-radius: 0 0 8px 8px;
+    text-transform: uppercase;
+  }
+
+  .plan-name {
+    font-size: 13px;
+    font-weight: 600;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+  }
+  .pricing-card.featured .plan-name { color: var(--indigo); }
+
+  .plan-price {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    margin-bottom: 4px;
+  }
+  .plan-price .amount {
+    font-size: 48px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: var(--text-dark);
+  }
+  .plan-price .currency {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text-dark);
+    align-self: flex-start;
+    margin-top: 8px;
+  }
+  .plan-price .period {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-left: 2px;
+  }
+  .plan-billing-note {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 28px;
+    min-height: 18px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .plan-divider {
+    height: 1px;
+    background: var(--line);
+    margin-bottom: 24px;
+  }
+  .plan-features {
+    list-style: none;
+    padding: 0; margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    flex: 1;
+    margin-bottom: 32px;
+  }
+  .plan-features li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--text-dark);
+    line-height: 1.4;
+  }
+  .plan-features li .check {
+    flex-shrink: 0;
+    width: 16px; height: 16px;
+    margin-top: 1px;
+    color: var(--indigo);
+  }
+  .plan-features li.muted { color: var(--text-muted); }
+  .plan-features .feature-meta {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+    margin-left: auto;
+    white-space: nowrap;
+    padding-left: 8px;
+    flex-shrink: 0;
+  }
+  .plan-cta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 13px 20px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.15s ease;
+    border: 1px solid transparent;
+    cursor: pointer;
+    font-family: inherit;
+    width: 100%;
+  }
+  .plan-cta.secondary {
+    background: transparent;
+    color: var(--text-dark);
+    border-color: var(--line);
+  }
+  .plan-cta.secondary:hover { border-color: var(--text-muted); background: var(--bg-light); }
+  .plan-cta.primary {
+    background: var(--indigo);
+    color: white;
+    box-shadow: 0 1px 0 rgba(255,255,255,0.15) inset, 0 4px 12px rgba(99,102,241,0.25);
+  }
+  .plan-cta.primary:hover { background: var(--indigo-hover); transform: translateY(-1px); }
+
+  /* Pricing responsive */
+  @media (max-width: 640px) {
+    .pricing-grid { grid-template-columns: 1fr; }
+    .section-pricing { padding: 80px 0; }
+  }
+
   /* ============ RESPONSIVE ============ */
   @media (max-width: 900px) {
     section { padding: 80px 0; }
@@ -845,8 +1050,8 @@
       <nav>
         <a href="#widgets">Widgets</a>
         <a href="#pro">Pro</a>
+        <a href="#pricing">Pricing</a>
         <a href="#how">How it works</a>
-        <a href="#philosophy">Philosophy</a>
       </nav>
       <a href="#" class="cta-mini">Add to Chrome</a>
     </div>
@@ -1380,6 +1585,126 @@
       </div>
     </section>
 
+    <!-- ============ PRICING ============ -->
+    <section id="pricing" class="section-pricing">
+      <div class="container">
+        <div class="pricing-header">
+          <div class="section-eyebrow">— Pricing</div>
+          <h2 class="section-title">Simple pricing.</h2>
+          <p class="section-sub">Free forever. Upgrade when you need more.</p>
+
+          <label class="billing-toggle" id="billingToggle">
+            <span>Monthly</span>
+            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+            <span>Yearly</span>
+            <span class="save-badge">Save 35%</span>
+          </label>
+        </div>
+
+        <div class="pricing-grid">
+
+          <!-- Free card -->
+          <div class="pricing-card">
+            <div class="plan-name">Free</div>
+            <div class="plan-price">
+              <span class="currency">$</span>
+              <span class="amount">0</span>
+              <span class="period">/mo</span>
+            </div>
+            <div class="plan-billing-note">Forever free — no card required.</div>
+            <div class="plan-divider"></div>
+            <ul class="plan-features">
+              <li>
+                <svg class="check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 8 6 12 14 4"/></svg>
+                Up to 6 widgets on your grid
+              </li>
+              <li>
+                <svg class="check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 8 6 12 14 4"/></svg>
+                Clock, World Clock &amp; Calendar
+              </li>
+              <li>
+                <svg class="check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 8 6 12 14 4"/></svg>
+                Bookmarks &amp; Calculator
+              </li>
+              <li>
+                <svg class="check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 8 6 12 14 4"/></svg>
+                Notes<span class="feature-meta">up to 3</span>
+              </li>
+              <li>
+                <svg class="check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 8 6 12 14 4"/></svg>
+                Pomodoro timer
+              </li>
+              <li>
+                <svg class="check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 8 6 12 14 4"/></svg>
+                QR code generator
+              </li>
+              <li>
+                <svg class="check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 8 6 12 14 4"/></svg>
+                Clipboard history<span class="feature-meta">20 items</span>
+              </li>
+              <li>
+                <svg class="check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 8 6 12 14 4"/></svg>
+                Custom layouts &amp; themes
+              </li>
+            </ul>
+            <a href="#" class="plan-cta secondary">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><line x1="21.17" y1="8" x2="12" y2="8"/><line x1="3.95" y1="6.06" x2="8.54" y2="14"/><line x1="10.88" y1="21.94" x2="15.46" y2="14"/></svg>
+              Add to Chrome — free
+            </a>
+          </div>
+
+          <!-- Pro card -->
+          <div class="pricing-card featured">
+            <div class="plan-badge">Most value</div>
+            <div class="plan-name">Pro</div>
+            <div class="plan-price">
+              <span class="currency">$</span>
+              <span class="amount" id="proAmount">4.99</span>
+              <span class="period">/mo</span>
+            </div>
+            <div class="plan-billing-note" id="proBillingNote">&nbsp;</div>
+            <div class="plan-divider"></div>
+            <ul class="plan-features">
+              <li>
+                <svg class="check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 8 6 12 14 4"/></svg>
+                <strong>Everything in Free</strong>
+              </li>
+              <li>
+                <svg class="check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 8 6 12 14 4"/></svg>
+                Unlimited widgets &amp; notes
+              </li>
+              <li>
+                <svg class="check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 8 6 12 14 4"/></svg>
+                Weather widget
+              </li>
+              <li>
+                <svg class="check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 8 6 12 14 4"/></svg>
+                Color Tools<span class="feature-meta">HEX / RGB / HSL</span>
+              </li>
+              <li>
+                <svg class="check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 8 6 12 14 4"/></svg>
+                Tab Groups Manager
+              </li>
+              <li>
+                <svg class="check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 8 6 12 14 4"/></svg>
+                CSS Inspector
+              </li>
+              <li>
+                <svg class="check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 8 6 12 14 4"/></svg>
+                Clipboard history<span class="feature-meta">unlimited</span>
+              </li>
+              <li>
+                <svg class="check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 8 6 12 14 4"/></svg>
+                All future Pro widgets
+              </li>
+            </ul>
+            <a href="#" class="plan-cta primary" id="proCtaBtn">Get Pro</a>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
     <!-- ============ FINAL CTA ============ -->
     <section class="final-cta">
       <div class="container">
@@ -1562,6 +1887,26 @@
   document.getElementById('demoPickerOverlay').addEventListener('click', function(e) {
     if (e.target === this) closePicker()
   })
+
+  // ── Pricing toggle ──────────────────────────────────────────────────────────
+  ;(function() {
+    var yearly = false
+    var toggle = document.getElementById('billingToggle')
+    var amount = document.getElementById('proAmount')
+    var note   = document.getElementById('proBillingNote')
+
+    toggle.addEventListener('click', function() {
+      yearly = !yearly
+      toggle.classList.toggle('yearly', yearly)
+      if (yearly) {
+        amount.textContent = '3.25'
+        note.textContent   = 'Billed $39/yr — 2 months free.'
+      } else {
+        amount.textContent = '4.99'
+        note.textContent   = ' '
+      }
+    })
+  })()
 </script>
 </body>
 </html>

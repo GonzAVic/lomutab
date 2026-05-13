@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react'
 import { Folder, ChevronRight, Home, Share2, Check } from 'lucide-react'
 
-const SHARE_BASE_URL = 'https://lomutab.com/share.html'
+const SHARE_BASE_URL = 'https://lomutab.com/share'
 
 function encodeShareData(data) {
   const json = JSON.stringify(data)
@@ -13,7 +13,9 @@ function buildShareUrl(folderTitle, children) {
     .filter((c) => c.url)
     .map((c) => ({ title: c.title, url: c.url }))
   const data = { title: folderTitle || 'Bookmarks', items }
-  return `${SHARE_BASE_URL}#d=${encodeShareData(data)}`
+  const title = folderTitle || 'Bookmarks'
+  const params = `?t=${encodeURIComponent(title)}&k=bookmarks`
+  return `${SHARE_BASE_URL}${params}#d=${encodeShareData(data)}`
 }
 
 function getFaviconUrl(url) {

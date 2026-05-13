@@ -3,8 +3,7 @@ import { useEditor, EditorContent } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import TaskList from '@tiptap/extension-task-list'
 import TaskItem from '@tiptap/extension-task-item'
-import Image from '@tiptap/extension-image'
-import { StepBlock } from '@/widgets/docs/StepBlock'
+import { DocReadOnlyEditor } from '@/widgets/docs/DocReadOnlyEditor'
 import ColorToolsWidget from '@/widgets/color-tools/ColorToolsWidget'
 import ClockWidget from '@/widgets/clock/ClockWidget'
 import PomodoroWidget from '@/widgets/pomodoro/PomodoroWidget'
@@ -34,6 +33,47 @@ function ShareWatermark() {
       </div>
     </a>
   )
+}
+
+// ── Local copy + library helpers ──────────────────────────────────────────────
+
+function nanoid(len = 10) {
+  const chars = 'abcdefghijklmnopqrstuvwxyz0123456789'
+  return Array.from(crypto.getRandomValues(new Uint8Array(len)))
+    .map(b => chars[b % chars.length])
+    .join('')
+}
+
+function saveLocal(id, data) {
+  try { localStorage.setItem(`lomu_local_${id}`, JSON.stringify(data)) } catch {}
+}
+
+function loadLocal(id) {
+  try { return JSON.parse(localStorage.getItem(`lomu_local_${id}`)) } catch { return null }
+}
+
+const LIBRARY_KEY = 'lomu_library'
+
+function addToLibrary(id, name, type) {
+  try {
+    const lib = JSON.parse(localStorage.getItem(LIBRARY_KEY) || '[]')
+    lib.unshift({ id, name, type, createdAt: Date.now() })
+    localStorage.setItem(LIBRARY_KEY, JSON.stringify(lib))
+  } catch {}
+}
+
+// ── Extension detection hook ──────────────────────────────────────────────────
+
+function useExtensionId() {
+  const [extensionId, setExtensionId] = useState(null)
+  useEffect(() => {
+    const existing = document.documentElement.dataset.lomuId
+    if (existing) { setExtensionId(existing); return }
+    const handler = (e) => setExtensionId(e.detail.id)
+    window.addEventListener('lomu:ready', handler, { once: true })
+    return () => window.removeEventListener('lomu:ready', handler)
+  }, [])
+  return extensionId
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -186,9 +226,79 @@ function PaletteView({ data, cta }) {
   )
 }
 
+// ── Copy banner & local indicator ────────────────────────────────────────────
+
+function CopyBanner({ onCopy, extensionId }) {
+  const [extState, setExtState] = useState('idle') // idle | loading | done | error
+
+  function handleExtension() {
+    if (!extensionId) return
+    setExtState('loading')
+    // will be called with type/data from parent via onCopy('extension')
+    onCopy('extension', { onResult: (ok) => setExtState(ok ? 'done' : 'error') })
+  }
+
+  if (extensionId) {
+    return (
+      <div className="copy-banner">
+        <div className="copy-banner-info">
+          <span className="copy-banner-title">Read-only</span>
+          <span className="copy-banner-sub">Choose how to save a copy.</span>
+        </div>
+        <div className="copy-banner-actions">
+          <button
+            className={`copy-banner-btn-primary${extState === 'done' ? ' cb-success' : ''}`}
+            onClick={handleExtension}
+            disabled={extState === 'loading' || extState === 'done'}
+          >
+            <svg width="13" height="13" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true">
+              <rect x="0" y="0" width="100" height="100" rx="22"/><rect x="22" y="22" width="22" height="22" rx="6" fill="white" opacity="0.95"/><rect x="56" y="22" width="22" height="22" rx="6" fill="white" opacity="0.7"/><rect x="22" y="56" width="22" height="22" rx="6" fill="white" opacity="0.55"/><rect x="56" y="56" width="22" height="22" rx="6" fill="white" opacity="0.85"/>
+            </svg>
+            {extState === 'loading' ? 'Adding…' : extState === 'done' ? '✓ Added to LomuTab' : extState === 'error' ? 'Failed — try again' : 'Add to LomuTab'}
+          </button>
+          <button className="copy-banner-btn-secondary" onClick={() => onCopy('browser')}>
+            Save to browser
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="copy-banner">
+      <div className="copy-banner-info">
+        <span className="copy-banner-title">Read-only</span>
+        <span className="copy-banner-sub">Create a local copy to edit this content on your device.</span>
+      </div>
+      <div className="copy-banner-actions">
+        <button className="copy-banner-btn-primary" onClick={() => onCopy('browser')}>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+          </svg>
+          Save to browser
+        </button>
+        <a className="copy-banner-install" href="https://chrome.google.com/webstore" target="_blank" rel="noopener noreferrer">
+          Have LomuTab? Add directly to your new tab →
+        </a>
+      </div>
+    </div>
+  )
+}
+
+function LocalIndicator({ onSave, saved }) {
+  return (
+    <div className="local-indicator">
+      <span className="local-indicator-dot" />
+      <span className="local-indicator-label">Your copy</span>
+      <span className="local-indicator-sep">·</span>
+      <span className="local-indicator-status">{saved ? 'Saved' : 'Saving…'}</span>
+    </div>
+  )
+}
+
 // ── Note view ─────────────────────────────────────────────────────────────────
 
-function NoteEditor({ html }) {
+function NoteEditor({ html, editable = false, onChange }) {
   const editor = useEditor({
     extensions: [
       StarterKit,
@@ -196,67 +306,77 @@ function NoteEditor({ html }) {
       TaskItem.configure({ nested: true }),
     ],
     content: html || '',
-    editable: false,
+    editable,
     immediatelyRender: false,
+    onUpdate: onChange ? ({ editor }) => onChange(editor.getHTML()) : undefined,
   })
 
   return <EditorContent editor={editor} className="tiptap" />
 }
 
-function DocEditor({ html }) {
-  const editor = useEditor({
-    extensions: [
-      StarterKit,
-      TaskList,
-      TaskItem.configure({ nested: true }),
-      Image.configure({ inline: false, allowBase64: true }),
-      StepBlock,
-    ],
-    content: html || '',
-    editable: false,
-    immediatelyRender: false,
-    editorProps: {
-      attributes: {
-        class: 'outline-none prose prose-sm max-w-none dark:prose-invert text-sm',
-      },
-    },
-  })
 
-  return <EditorContent editor={editor} />
-}
+function NoteView({ data, cta, isLocal, localId, onCopy, extensionId }) {
+  const [saved, setSaved] = useState(true)
 
-function NoteView({ data, cta }) {
+  function handleChange(html) {
+    setSaved(false)
+    const updated = { ...data, html }
+    saveLocal(localId, updated)
+    setSaved(true)
+  }
+
   return (
     <>
       <div className="container">
         <div className="share-main">
-          <p className="collection-label">Shared note</p>
+          <p className="collection-label">{isLocal ? 'Your copy' : 'Shared note'}</p>
           <h1 className="collection-title">{data.name || 'Note'}</h1>
-          <div className="note-card">
-            <NoteEditor html={data.html || ''} />
+          {isLocal
+            ? <LocalIndicator saved={saved} />
+            : <CopyBanner extensionId={extensionId} onCopy={(mode, opts) => onCopy(mode, 'note', data, opts)} />
+          }
+          <div className={`note-card${isLocal ? ' note-card-editable' : ''}`}>
+            <NoteEditor html={data.html || ''} editable={isLocal} onChange={isLocal ? handleChange : undefined} />
           </div>
         </div>
       </div>
-      <CTASection pick={cta} />
+      {!isLocal && <CTASection pick={cta} />}
     </>
   )
 }
 
 // ── Doc view ──────────────────────────────────────────────────────────────────
 
-function DocView({ data, cta }) {
+function DocView({ data, cta, isLocal, localId, onCopy, extensionId }) {
+  const [saved, setSaved] = useState(true)
+
+  function handleChange(html) {
+    setSaved(false)
+    const updated = { ...data, html }
+    saveLocal(localId, updated)
+    setSaved(true)
+  }
+
   return (
     <>
       <div className="container">
         <div className="share-main">
-          <p className="collection-label">Shared document</p>
+          <p className="collection-label">{isLocal ? 'Your copy' : 'Shared document'}</p>
           <h1 className="collection-title">{data.name || 'Document'}</h1>
-          <div className="note-card">
-            <DocEditor html={data.html || ''} />
+          {isLocal
+            ? <LocalIndicator saved={saved} />
+            : <CopyBanner extensionId={extensionId} onCopy={(mode, opts) => onCopy(mode, 'doc', data, opts)} />
+          }
+          <div style={{ marginTop: 24 }}>
+            <DocReadOnlyEditor
+              html={data.html || ''}
+              editable={isLocal}
+              onChange={isLocal ? handleChange : undefined}
+            />
           </div>
         </div>
       </div>
-      <CTASection pick={cta} />
+      {!isLocal && <CTASection pick={cta} />}
     </>
   )
 }
@@ -403,10 +523,22 @@ function EmptyView({ title, sub, cta }) {
 
 export default function ShareApp() {
   const [view, setView] = useState(null)
+  const extensionId = useExtensionId()
 
-  useEffect(() => {
-    const hash = window.location.hash
-    const cta = CTA_OPTIONS[Math.floor(Math.random() * CTA_OPTIONS.length)]
+  function resolveView(hash, cta) {
+    // Local copy stored in localStorage
+    if (hash.startsWith('#local=')) {
+      const id = hash.slice(7)
+      const saved = loadLocal(id)
+      if (!saved) {
+        setView({ type: 'empty', title: 'Copy not found', sub: 'This local copy no longer exists on this device.', cta })
+        return
+      }
+      document.title = `${saved.name || (saved.type === 'doc' ? 'Document' : 'Note')} · LomuTab`
+      setView({ type: saved.type, data: saved, cta, isLocal: true, localId: id })
+      return
+    }
+
     const hashType = getTypeFromHash(hash)
 
     if (hashType === 'screenshot') {
@@ -447,7 +579,35 @@ export default function ShareApp() {
     }
 
     setView({ type: 'empty', title: 'Nothing to show', sub: 'This collection appears to be empty or the link is invalid.', cta })
+  }
+
+  useEffect(() => {
+    const cta = CTA_OPTIONS[Math.floor(Math.random() * CTA_OPTIONS.length)]
+    resolveView(window.location.hash, cta)
   }, [])
+
+  function handleCopy(mode, type, data, opts = {}) {
+    if (mode === 'extension' && extensionId) {
+      const msgType = type === 'doc' ? 'LOMU_IMPORT_DOC' : 'LOMU_IMPORT_NOTE'
+      window.chrome?.runtime?.sendMessage(
+        extensionId,
+        { type: msgType, name: data.name, html: data.html },
+        (res) => opts.onResult?.(res?.ok ?? false)
+      )
+      return
+    }
+
+    // browser copy
+    const id = nanoid()
+    const payload = { ...data, type }
+    saveLocal(id, payload)
+    addToLibrary(id, data.name || (type === 'doc' ? 'Document' : 'Note'), type)
+    window.dispatchEvent(new CustomEvent('lomu:library-updated'))
+    const newHash = `#local=${id}`
+    history.replaceState(null, '', newHash)
+    const cta = CTA_OPTIONS[Math.floor(Math.random() * CTA_OPTIONS.length)]
+    resolveView(newHash, cta)
+  }
 
   if (!view) {
     return (
@@ -461,9 +621,9 @@ export default function ShareApp() {
   return (
     <>
       {view.type === 'screenshot' && <ScreenshotView b64={view.b64} cta={view.cta} />}
-      {view.type === 'doc'        && <DocView data={view.data} cta={view.cta} />}
+      {view.type === 'doc'        && <DocView data={view.data} cta={view.cta} isLocal={view.isLocal} localId={view.localId} onCopy={handleCopy} extensionId={extensionId} />}
       {view.type === 'palette'    && <PaletteView data={view.data} cta={view.cta} />}
-      {view.type === 'note'       && <NoteView data={view.data} cta={view.cta} />}
+      {view.type === 'note'       && <NoteView data={view.data} cta={view.cta} isLocal={view.isLocal} localId={view.localId} onCopy={handleCopy} extensionId={extensionId} />}
       {view.type === 'bookmarks'  && <BookmarksView data={view.data} cta={view.cta} />}
       {(view.type === 'empty' || (!view.type && view.title)) && <EmptyView title={view.title} sub={view.sub} cta={view.cta} />}
       <ShareWatermark />

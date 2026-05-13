@@ -100,6 +100,40 @@ chrome.runtime.onMessageExternal.addListener((message, sender, sendResponse) => 
     })
     return true
   }
+
+  if (message.type === 'LOMU_IMPORT_DOC') {
+    const { name, html } = message
+    const id = `d_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 5)}`
+    const now = Date.now()
+    chrome.storage.local.get(['docs_meta'], (data) => {
+      const prev = data.docs_meta || { docs: {}, order: [] }
+      const next = {
+        docs: { ...prev.docs, [id]: { id, name: name || 'Imported doc', updatedAt: now, preview: '' } },
+        order: [id, ...prev.order],
+      }
+      chrome.storage.local.set({ docs_meta: next, [`doc_content_${id}`]: { content: html } }, () => {
+        sendResponse({ ok: true, id })
+      })
+    })
+    return true
+  }
+
+  if (message.type === 'LOMU_IMPORT_NOTE') {
+    const { name, html } = message
+    const id = `n_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 5)}`
+    const now = Date.now()
+    chrome.storage.local.get(['notes_meta'], (data) => {
+      const prev = data.notes_meta || { notes: {}, order: [] }
+      const next = {
+        notes: { ...prev.notes, [id]: { id, name: name || 'Imported note', updatedAt: now } },
+        order: [id, ...prev.order],
+      }
+      chrome.storage.local.set({ notes_meta: next, [`note_content_${id}`]: { content: html } }, () => {
+        sendResponse({ ok: true, id })
+      })
+    })
+    return true
+  }
 })
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {

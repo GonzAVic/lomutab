@@ -81,7 +81,8 @@ function toBase64Url(str) {
 
 function buildShareURL(name, html) {
   const b64 = toBase64Url(JSON.stringify({ name, html }))
-  return `https://lomutab.com/share/#doc=${b64}`
+  const params = name ? `?t=${encodeURIComponent(name)}&k=doc` : '?k=doc'
+  return `https://lomutab.com/share/${params}#doc=${b64}`
 }
 
 function shareSizeKB(url) {

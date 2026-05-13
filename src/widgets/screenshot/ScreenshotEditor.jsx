@@ -120,6 +120,16 @@ function nextId() {
   return `s${++uid}`
 }
 
+const SETTINGS_KEY = 'lomu_screenshot_settings'
+
+function loadSettings() {
+  try { return JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') } catch { return {} }
+}
+
+function saveSettings(settings) {
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)) } catch {}
+}
+
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 function normalizeRect(r) {
@@ -260,7 +270,7 @@ function ShareButton({ getDataURL }) {
         .replace(/\+/g, '-')
         .replace(/\//g, '_')
         .replace(/=/g, '')
-      const url = `https://lomutab.com/share#img=${base64url}`
+      const url = `https://lomutab.com/share?k=img#img=${base64url}`
       if (typeof chrome !== 'undefined' && chrome.tabs?.create) {
         chrome.tabs.create({ url })
       } else {
@@ -355,19 +365,21 @@ export default function ScreenshotEditor({ dataURL, onDiscard, onInsert }) {
   const image = useKonvaImage(localDataURL)
 
   const [tool, setTool] = useState('arrow')
-  const [color, setColor] = useState('#ef4444')
+  const [color, setColor] = useState(() => loadSettings().color ?? '#ef4444')
   const [shapes, setShapes] = useState([])
   const [past, setPast] = useState([])
   const [selectedId, setSelectedId] = useState(null)
   const [cropRect, setCropRect] = useState(null) // { x,y,width,height } in image coords
 
   const [stageWidth, setStageWidth] = useState(320)
-  const [padFrac, setPadFrac] = useState(0)
-  const [bgId, setBgId] = useState(null)
+  const [padFrac, setPadFrac] = useState(() => loadSettings().padFrac ?? 0)
+  const [bgId, setBgId] = useState(() => loadSettings().bgId ?? null)
 
-  const [showFrame, setShowFrame] = useState(false)
-  const [frameDark, setFrameDark] = useState(true)
+  const [showFrame, setShowFrame] = useState(() => loadSettings().showFrame ?? false)
+  const [frameDark, setFrameDark] = useState(() => loadSettings().frameDark ?? true)
   const [frameUrl, setFrameUrl] = useState('')
+
+  const isFirstRender = useRef(true)
 
   const stageRef = useRef()
   const trRef = useRef()
@@ -419,6 +431,11 @@ export default function ScreenshotEditor({ dataURL, onDiscard, onInsert }) {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [selectedId, tool])
+
+  useEffect(() => {
+    if (isFirstRender.current) { isFirstRender.current = false; return }
+    saveSettings({ padFrac, bgId, color, showFrame, frameDark })
+  }, [padFrac, bgId, color, showFrame, frameDark])
 
   function pushHistory() {
     setPast((p) => [...p.slice(-30), shapes])

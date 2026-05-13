@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import * as Icons from 'lucide-react'
 import { WIDGET_REGISTRY } from '../widgets/registry'
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer'
@@ -14,6 +14,13 @@ export default function WidgetPicker({ open, onOpenChange, onAdd }) {
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('all')
   const { isPro } = usePro()
+  const searchRef = useRef(null)
+
+  useEffect(() => {
+    if (!open) return
+    const t = setTimeout(() => searchRef.current?.focus(), 80)
+    return () => clearTimeout(t)
+  }, [open])
 
   const filtered = WIDGET_REGISTRY.filter((w) => {
     if (!w.component) return false          // side-panel-only widgets have no grid component
@@ -39,6 +46,7 @@ export default function WidgetPicker({ open, onOpenChange, onAdd }) {
         </DrawerHeader>
         <div className="flex flex-1 flex-col gap-4 overflow-hidden p-4 pb-8">
           <Input
+            ref={searchRef}
             placeholder="Search widgets…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}

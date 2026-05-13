@@ -45,7 +45,7 @@ function SharePaletteButton({ palette }) {
   function share() {
     const payload = JSON.stringify({ type: 'palette', colors: palette })
     const encoded = btoa(unescape(encodeURIComponent(payload)))
-    const url = `https://lomutab.com/share#p=${encoded}`
+    const url = `https://lomutab.com/share?k=palette#p=${encoded}`
     navigator.clipboard.writeText(url).then(() => {
       setCopied(true)
       setTimeout(() => setCopied(false), 1500)

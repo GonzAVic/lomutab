@@ -1,18 +1,29 @@
 ---
 import Nav from '../components/Nav.astro'
 import Footer from '../components/Footer.astro'
+import LibraryDrawer from '../components/LibraryDrawer.jsx'
 import '../styles/tailwind.css'
 import '../styles/global.css'
 
 interface Props {
   title?: string
   description?: string
+  ogTitle?: string
+  ogDescription?: string
+  ogType?: string
 }
 
 const {
   title = 'LomuTab — Your new tab, your way.',
   description = 'A modular new tab dashboard. Free, no account required.',
+  ogTitle,
+  ogDescription,
+  ogType = 'website',
 } = Astro.props
+
+const resolvedOgTitle = ogTitle ?? title
+const resolvedOgDesc  = ogDescription ?? description
+const canonicalUrl    = Astro.url.href
 ---
 
 <!doctype html>
@@ -27,10 +38,23 @@ const {
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <!-- Open Graph -->
+  <meta property="og:type"        content={ogType} />
+  <meta property="og:title"       content={resolvedOgTitle} />
+  <meta property="og:description" content={resolvedOgDesc} />
+  <meta property="og:url"         content={canonicalUrl} />
+  <meta property="og:site_name"   content="LomuTab" />
+  <meta property="og:image"       content="/og-default.png" />
+  <!-- Twitter -->
+  <meta name="twitter:card"        content="summary_large_image" />
+  <meta name="twitter:title"       content={resolvedOgTitle} />
+  <meta name="twitter:description" content={resolvedOgDesc} />
+  <meta name="twitter:image"       content="/og-default.png" />
   <slot name="head" />
 </head>
 <body>
   <Nav />
+  <LibraryDrawer client:only="react" />
   <main>
     <slot />
   </main>

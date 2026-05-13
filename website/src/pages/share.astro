@@ -1,9 +1,25 @@
 ---
 import Base from '../layouts/Base.astro'
 import ShareApp from '../components/ShareApp.jsx'
+
+const TYPE_META: Record<string, { label: string; desc: string }> = {
+  doc:       { label: 'Document',          desc: 'A step-by-step document shared with LomuTab.' },
+  note:      { label: 'Note',              desc: 'A note shared with LomuTab — your new tab, your way.' },
+  img:       { label: 'Screenshot',        desc: 'An annotated screenshot shared with LomuTab.' },
+  palette:   { label: 'Color palette',     desc: 'A color palette shared with LomuTab.' },
+  bookmarks: { label: 'Bookmark collection', desc: 'A curated bookmark collection shared with LomuTab.' },
+}
+
+const rawT = Astro.url.searchParams.get('t')
+const k    = Astro.url.searchParams.get('k') ?? ''
+const name = rawT ? decodeURIComponent(rawT) : null
+
+const meta    = TYPE_META[k] ?? { label: 'Shared content', desc: 'Content shared with LomuTab — your new tab, your way.' }
+const ogTitle = name ? `${name} · LomuTab` : `${meta.label} · LomuTab`
+const ogDesc  = meta.desc
 ---
 
-<Base title="Shared · LomuTab" description="Content shared with LomuTab.">
+<Base title={ogTitle} description={ogDesc} ogTitle={ogTitle} ogDescription={ogDesc}>
 
   <section class="share-section">
     <ShareApp client:only="react" />
@@ -134,6 +150,69 @@ import ShareApp from '../components/ShareApp.jsx'
     padding: 28px 32px;
     margin-top: 24px;
   }
+
+  /* Copy banner */
+  :global(.copy-banner) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 16px 0 24px;
+    padding: 14px 18px;
+    background: var(--indigo-soft);
+    border: 1px solid rgba(99,102,241,0.2);
+    border-radius: var(--radius);
+    flex-wrap: wrap;
+  }
+  :global(.copy-banner-info) { display: flex; flex-direction: column; gap: 2px; }
+  :global(.copy-banner-title) { font-size: 13px; font-weight: 600; color: var(--text-dark); }
+  :global(.copy-banner-sub) { font-size: 12px; color: var(--text-muted); }
+  :global(.copy-banner-actions) { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  :global(.copy-banner-btn-primary) {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 8px 16px; background: var(--indigo); color: #fff;
+    border: none; border-radius: 8px; font-size: 13px; font-weight: 600;
+    cursor: pointer; font-family: inherit; white-space: nowrap;
+    transition: background 0.15s, transform 0.15s; flex-shrink: 0;
+  }
+  :global(.copy-banner-btn-primary:hover:not(:disabled)) { background: var(--indigo-hover); transform: translateY(-1px); }
+  :global(.copy-banner-btn-primary:disabled) { opacity: 0.7; cursor: default; }
+  :global(.copy-banner-btn-primary.cb-success) { background: #16a34a; }
+  :global(.copy-banner-btn-secondary) {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 8px 14px; background: transparent; color: var(--text-dark);
+    border: 1px solid var(--line); border-radius: 8px; font-size: 13px; font-weight: 500;
+    cursor: pointer; font-family: inherit; white-space: nowrap;
+    transition: border-color 0.15s, background 0.15s; flex-shrink: 0;
+  }
+  :global(.copy-banner-btn-secondary:hover) { border-color: var(--text-muted); background: white; }
+  :global(.copy-banner-install) {
+    font-size: 12px; color: var(--indigo); text-decoration: none; white-space: nowrap;
+    transition: opacity 0.15s;
+  }
+  :global(.copy-banner-install:hover) { opacity: 0.75; }
+
+  /* Local indicator */
+  :global(.local-indicator) {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 12px 0 20px;
+    font-size: 12px;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  :global(.local-indicator-dot) {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: #22c55e;
+    box-shadow: 0 0 0 3px rgba(34,197,94,0.2);
+    flex-shrink: 0;
+  }
+  :global(.local-indicator-label) { font-weight: 600; color: var(--text-dark); }
+  :global(.local-indicator-sep) { opacity: 0.4; }
+  :global(.note-card-editable) { cursor: text; }
+  :global(.note-card-editable .tiptap:focus) { outline: none; }
 
   /* Empty / error */
   :global(.share-empty) { text-align: center; padding: 80px 0; }
