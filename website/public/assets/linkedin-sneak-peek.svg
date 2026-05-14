@@ -1,0 +1,244 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="628" viewBox="0 0 1200 628">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="628" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0b0b13"/>
+      <stop offset="100%" stop-color="#0f0f1c"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="45%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#7c6bf0" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#7c6bf0" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Vignette -->
+    <radialGradient id="vig" cx="50%" cy="50%" r="75%">
+      <stop offset="0%"   stop-color="black" stop-opacity="0"/>
+      <stop offset="100%" stop-color="black" stop-opacity="0.45"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1200" height="628" fill="url(#bg)"/>
+  <rect width="1200" height="628" fill="url(#glow)"/>
+
+  <rect x="24" y="24" width="234" height="122" rx="12" fill="#14141e" stroke="#1e1e2e" stroke-width="1"/>
+    <text x="40" y="44" font-family="'Helvetica Neue', Arial, sans-serif" font-size="9" letter-spacing="1.5" fill="#50506a">CLOCK</text>
+    <text x="40" y="89" font-family="'Helvetica Neue', Arial, sans-serif" font-size="44" font-weight="700" fill="#e8e8f0">14:32</text>
+    <text x="40" y="108" font-family="'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#8888aa">Wednesday, May 13</text>
+    <text x="40" y="124" font-family="'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#50506a">Local time</text>
+  
+  <rect x="24" y="158" width="234" height="200" rx="12" fill="#14141e" stroke="#1e1e2e" stroke-width="1"/>
+    <text x="113" y="178" font-family="'Helvetica Neue', Arial, sans-serif" font-size="9" letter-spacing="1.5" fill="#50506a">POMODORO</text>
+    <circle cx="141" cy="260" r="56" fill="none" stroke="#1e1e2e" stroke-width="7"/>
+    <circle cx="141" cy="260" r="56" fill="none" stroke="#7c6bf0" stroke-width="7"
+      stroke-dasharray="351.86" stroke-dashoffset="133.71"
+      stroke-linecap="round" transform="rotate(-90 141 260)"/>
+    <text x="141" y="254" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="9" letter-spacing="1" fill="#7c6bf0">FOCUS</text>
+    <text x="141" y="280" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="700" fill="#e8e8f0">24:15</text>
+    <circle cx="113" cy="336" r="5" fill="#7c6bf0"/><circle cx="132" cy="336" r="5" fill="#7c6bf0"/><circle cx="151" cy="336" r="5" fill="#1e1e2e"/><circle cx="170" cy="336" r="5" fill="#1e1e2e"/>
+    <text x="141" y="351" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#50506a">Session 2 of 4</text>
+  
+  
+    <rect x="24" y="370" width="234" height="234" rx="12" fill="#14141e" stroke="#1e1e2e" stroke-width="1"/>
+      <text x="40" y="390" font-family="'Helvetica Neue', Arial, sans-serif" font-size="9" letter-spacing="1.5" fill="#50506a">BOOKMARKS</text>
+      
+      <rect x="36" y="403" width="210" height="30" rx="7" fill="#1a1a2a"/>
+      <rect x="40" y="407" width="18" height="18" rx="4" fill="#e8e8f022"/>
+      <text x="49" y="419" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="8" font-weight="700" fill="#e8e8f0">GH</text>
+      <text x="64" y="419" font-family="'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#8888aa">github.com/workspace</text>
+    
+      <rect x="36" y="440" width="210" height="30" rx="7" fill="#1a1a2a"/>
+      <rect x="40" y="444" width="18" height="18" rx="4" fill="#f472b622"/>
+      <text x="49" y="456" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="8" font-weight="700" fill="#f472b6">Fi</text>
+      <text x="64" y="456" font-family="'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#8888aa">figma.com / designs</text>
+    
+      <rect x="36" y="477" width="210" height="30" rx="7" fill="#1a1a2a"/>
+      <rect x="40" y="481" width="18" height="18" rx="4" fill="#60a5fa22"/>
+      <text x="49" y="493" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="8" font-weight="700" fill="#60a5fa">Li</text>
+      <text x="64" y="493" font-family="'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#8888aa">linear.app / sprints</text>
+    
+      <rect x="36" y="514" width="210" height="30" rx="7" fill="#1a1a2a"/>
+      <rect x="40" y="518" width="18" height="18" rx="4" fill="#e8e8f022"/>
+      <text x="49" y="530" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="8" font-weight="700" fill="#e8e8f0">VE</text>
+      <text x="64" y="530" font-family="'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#8888aa">vercel.com / projects</text>
+    
+      <rect x="36" y="551" width="210" height="30" rx="7" fill="#1a1a2a"/>
+      <rect x="40" y="555" width="18" height="18" rx="4" fill="#e8e8f022"/>
+      <text x="49" y="567" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="8" font-weight="700" fill="#e8e8f0">No</text>
+      <text x="64" y="567" font-family="'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#8888aa">notion.so / roadmap</text>
+    
+    
+    <defs>
+      <linearGradient id="bkFade" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="55%" stop-color="#14141e" stop-opacity="0"/>
+        <stop offset="100%" stop-color="#14141e" stop-opacity="1"/>
+      </linearGradient>
+    </defs>
+    <rect x="25" y="487" width="232" height="116" fill="url(#bkFade)" rx="0"/>
+  
+  <rect x="270" y="24" width="382" height="362" rx="12" fill="#14141e" stroke="#1e1e2e" stroke-width="1"/>
+    
+    <rect x="270" y="24" width="382" height="34" rx="12 12 0 0" fill="#1a1a2a"/>
+    <rect x="270" y="57" width="382" height="1" fill="#1e1e2e"/>
+    
+      <rect x="282" y="31" width="20" height="20" rx="5" fill="#7c6bf030"/>
+      <text x="292" y="45" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" font-style="normal" fill="#7c6bf0">B</text>
+    
+      <rect x="308" y="31" width="20" height="20" rx="5" fill="transparent"/>
+      <text x="318" y="45" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" font-style="italic" fill="#8888aa">I</text>
+    
+      <rect x="334" y="31" width="20" height="20" rx="5" fill="transparent"/>
+      <text x="344" y="45" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" font-style="normal" fill="#8888aa">U</text>
+    
+    <text x="362" y="45" font-family="'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#50506a">|</text>
+    <text x="374" y="45" font-family="'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#8888aa">H1</text>
+    <text x="396" y="45" font-family="'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#8888aa">H2</text>
+    <text x="420" y="45" font-family="'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#50506a">|</text>
+    <text x="432" y="45" font-family="'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#8888aa">&#8801;</text>
+    <text x="452" y="45" font-family="'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#8888aa">&#8226;</text>
+  
+    
+    <text x="288" y="96" font-family="'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" fill="#e8e8f0">Browser workspace notes</text>
+    <text x="288" y="124" font-family="'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#8888aa">When tools live in separate tabs, context gets lost</text>
+    <text x="288" y="140" font-family="'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#8888aa">between them. The browser is where work happens —</text>
+    <text x="288" y="156" font-family="'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#8888aa">everything should feel connected.</text>
+    <text x="288" y="186" font-family="'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#e8e8f0">Key patterns noticed:</text>
+    <text x="288" y="204" font-family="'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#8888aa">&#8212; Switching tabs to check a note breaks flow</text>
+    <text x="288" y="220" font-family="'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#8888aa">&#8212; Clipboard history as ambient context layer</text>
+    <text x="288" y="236" font-family="'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#8888aa">&#8212; Timer awareness changes work rhythm</text>
+  
+    
+      <rect x="288" y="256" width="14" height="14" rx="3" fill="#7c6bf0" stroke="#7c6bf0" stroke-width="1.5"/>
+      <text x="295" y="267" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="9" fill="white">✓</text>
+      <text x="310" y="267" font-family="'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#50506a">Reduce context switching between tools</text>
+    
+      <rect x="288" y="282" width="14" height="14" rx="3" fill="#7c6bf0" stroke="#7c6bf0" stroke-width="1.5"/>
+      <text x="295" y="293" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="9" fill="white">✓</text>
+      <text x="310" y="293" font-family="'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#50506a">Keep workflows connected in one space</text>
+    
+      <rect x="288" y="308" width="14" height="14" rx="3" fill="transparent" stroke="#50506a" stroke-width="1.5"/>
+      
+      <text x="310" y="319" font-family="'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#8888aa">Make it feel like one thing, not many</text>
+    
+    <rect x="288" y="358" width="2" height="15" rx="1" fill="#7c6bf0" opacity="0.9"/>
+    <text x="294" y="370" font-family="'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#50506a">One workspace for the whole day&#x2026;</text>
+  
+  <rect x="270" y="398" width="382" height="206" rx="12" fill="#14141e" stroke="#1e1e2e" stroke-width="1"/>
+    <text x="286" y="418" font-family="'Helvetica Neue', Arial, sans-serif" font-size="9" letter-spacing="1.5" fill="#50506a">WORLD CLOCK</text>
+    <line x1="271" y1="426" x2="651" y2="426" stroke="#1e1e2e" stroke-width="1"/>
+    
+      <circle cx="290" cy="456.25" r="4" fill="#60a5fa"/>
+      <text x="304" y="460.25" font-family="'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#8888aa">San Francisco</text>
+      <text x="578" y="460.25" font-family="'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#e8e8f0">06:32</text>
+      <text x="638" y="460.25" text-anchor="end" font-family="'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#50506a">UTC−7</text>
+    
+      <circle cx="290" cy="496.75" r="4" fill="#4ade80"/>
+      <text x="304" y="500.75" font-family="'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#8888aa">New York</text>
+      <text x="578" y="500.75" font-family="'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#e8e8f0">09:32</text>
+      <text x="638" y="500.75" text-anchor="end" font-family="'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#50506a">UTC−4</text>
+    
+      <circle cx="290" cy="537.25" r="4" fill="#fb923c"/>
+      <text x="304" y="541.25" font-family="'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#8888aa">London</text>
+      <text x="578" y="541.25" font-family="'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#e8e8f0">14:32</text>
+      <text x="638" y="541.25" text-anchor="end" font-family="'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#50506a">UTC+1</text>
+    
+      <circle cx="290" cy="577.75" r="4" fill="#f472b6"/>
+      <text x="304" y="581.75" font-family="'Helvetica Neue', Arial, sans-serif" font-size="12" fill="#8888aa">Tokyo</text>
+      <text x="578" y="581.75" font-family="'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="600" fill="#e8e8f0">22:32</text>
+      <text x="638" y="581.75" text-anchor="end" font-family="'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#50506a">UTC+9</text>
+    
+  
+  <rect x="664" y="24" width="234" height="196" rx="12" fill="#14141e" stroke="#1e1e2e" stroke-width="1"/>
+    <text x="680" y="44" font-family="'Helvetica Neue', Arial, sans-serif" font-size="9" letter-spacing="1.5" fill="#50506a">CALENDAR</text>
+    <text x="781" y="60" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#e8e8f0">May 2026</text>
+    <text x="692.7142857142857" y="72" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#50506a">M</text><text x="722.1428571428571" y="72" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#50506a">T</text><text x="751.5714285714286" y="72" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#50506a">W</text><text x="780.9999999999999" y="72" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#50506a">T</text><text x="810.4285714285713" y="72" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#50506a">F</text><text x="839.8571428571428" y="72" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#50506a">S</text><text x="869.2857142857142" y="72" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#50506a">S</text>
+    <text x="810.4285714285713" y="90" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#50506a">1</text><text x="839.8571428571428" y="90" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#50506a">2</text><text x="869.2857142857142" y="90" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#50506a">3</text><text x="692.7142857142857" y="114" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#50506a">4</text><text x="722.1428571428571" y="114" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#50506a">5</text><text x="751.5714285714286" y="114" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#50506a">6</text><text x="780.9999999999999" y="114" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#50506a">7</text><text x="810.4285714285713" y="114" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#50506a">8</text><text x="839.8571428571428" y="114" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#50506a">9</text><text x="869.2857142857142" y="114" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#50506a">10</text><text x="692.7142857142857" y="138" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#50506a">11</text><text x="722.1428571428571" y="138" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#50506a">12</text><circle cx="751.5714285714286" cy="130" r="11" fill="#7c6bf0"/><text x="751.5714285714286" y="138" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="white">13</text><text x="780.9999999999999" y="138" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#8888aa">14</text><text x="810.4285714285713" y="138" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#8888aa">15</text><text x="839.8571428571428" y="138" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#8888aa">16</text><text x="869.2857142857142" y="138" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#8888aa">17</text><text x="692.7142857142857" y="162" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#8888aa">18</text><text x="722.1428571428571" y="162" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#8888aa">19</text><text x="751.5714285714286" y="162" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#8888aa">20</text><text x="780.9999999999999" y="162" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#8888aa">21</text><text x="810.4285714285713" y="162" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#8888aa">22</text><text x="839.8571428571428" y="162" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#8888aa">23</text><text x="869.2857142857142" y="162" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#8888aa">24</text><text x="692.7142857142857" y="186" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#8888aa">25</text><text x="722.1428571428571" y="186" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#8888aa">26</text><text x="751.5714285714286" y="186" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#8888aa">27</text><text x="780.9999999999999" y="186" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#8888aa">28</text><text x="810.4285714285713" y="186" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#8888aa">29</text><text x="839.8571428571428" y="186" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#8888aa">30</text><text x="869.2857142857142" y="186" text-anchor="middle" font-family="'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" fill="#8888aa">31</text>
+  
+  <rect x="664" y="232" width="234" height="166" rx="12" fill="#14141e" stroke="#1e1e2e" stroke-width="1"/>
+    <text x="680" y="252" font-family="'Helvetica Neue', Arial, sans-serif" font-size="9" letter-spacing="1.5" fill="#50506a">COLOR TOOLS</text>
+    <rect x="678" y="262" width="44" height="44" rx="9" fill="#7c6bf0"/>
+    <rect x="728" y="262" width="156" height="20" rx="4" fill="#1a1a2a"/>
+    <text x="736" y="276" font-family="'Courier New', monospace" font-size="11" fill="#e8e8f0">#7C6BF0</text>
+    <rect x="728" y="286" width="156" height="20" rx="4" fill="#1a1a2a"/>
+    <text x="736" y="300" font-family="'Courier New', monospace" font-size="11" fill="#8888aa">124  107  240</text>
+    <rect x="678" y="322" width="20" height="20" rx="5" fill="#7c6bf0"/><rect x="703" y="322" width="20" height="20" rx="5" fill="#4ade80"/><rect x="728" y="322" width="20" height="20" rx="5" fill="#fb923c"/><rect x="753" y="322" width="20" height="20" rx="5" fill="#f87171"/><rect x="778" y="322" width="20" height="20" rx="5" fill="#60a5fa"/><rect x="803" y="322" width="20" height="20" rx="5" fill="#f472b6"/><rect x="828" y="322" width="20" height="20" rx="5" fill="#a3e635"/><rect x="853" y="322" width="20" height="20" rx="5" fill="#fbbf24"/>
+    <text x="678" y="388" font-family="'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#50506a">HEX  ·  RGB  ·  HSL</text>
+  
+  <rect x="664" y="410" width="234" height="194" rx="12" fill="#14141e" stroke="#1e1e2e" stroke-width="1"/>
+    <text x="680" y="430" font-family="'Helvetica Neue', Arial, sans-serif" font-size="9" letter-spacing="1.5" fill="#50506a">TRIGGERS</text>
+    
+      <rect x="676" y="453.75" width="210" height="28" rx="6" fill="#1a1a2a"/>
+      <rect x="680" y="457.75" width="32" height="16" rx="3" fill="#4ade8022"/>
+      <text x="696" y="468.75" text-anchor="middle" font-family="'Courier New', monospace" font-size="9" font-weight="700" fill="#4ade80">POST</text>
+      <text x="718" y="468.75" font-family="'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#8888aa">n8n workflow</text>
+      <text x="884" y="468.75" text-anchor="end" font-family="'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#4ade80">✓ done</text>
+    
+      <rect x="676" y="491.25" width="210" height="28" rx="6" fill="#1a1a2a"/>
+      <rect x="680" y="495.25" width="32" height="16" rx="3" fill="#fb923c22"/>
+      <text x="696" y="506.25" text-anchor="middle" font-family="'Courier New', monospace" font-size="9" font-weight="700" fill="#fb923c">POST</text>
+      <text x="718" y="506.25" font-family="'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#8888aa">Deploy build</text>
+      <text x="884" y="506.25" text-anchor="end" font-family="'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#50506a">2m ago</text>
+    
+      <rect x="676" y="528.75" width="210" height="28" rx="6" fill="#1a1a2a"/>
+      <rect x="680" y="532.75" width="32" height="16" rx="3" fill="#60a5fa22"/>
+      <text x="696" y="543.75" text-anchor="middle" font-family="'Courier New', monospace" font-size="9" font-weight="700" fill="#60a5fa">GET</text>
+      <text x="718" y="543.75" font-family="'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#8888aa">Check status</text>
+      
+    
+      <rect x="676" y="566.25" width="210" height="28" rx="6" fill="#1a1a2a"/>
+      <rect x="680" y="570.25" width="32" height="16" rx="3" fill="#f472b622"/>
+      <text x="696" y="581.25" text-anchor="middle" font-family="'Courier New', monospace" font-size="9" font-weight="700" fill="#f472b6">PUT</text>
+      <text x="718" y="581.25" font-family="'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#8888aa">Update config</text>
+      
+    
+  
+  
+    <rect x="910" y="24" width="266" height="580" rx="12" fill="#14141e" stroke="#1e1e2e" stroke-width="1"/>
+      <text x="924" y="44" font-family="'Helvetica Neue', Arial, sans-serif" font-size="9" letter-spacing="1.5" fill="#50506a">CLIPBOARD</text>
+      <line x1="911" y1="52" x2="1175" y2="52" stroke="#1e1e2e" stroke-width="1"/>
+      
+      <rect x="920" y="56" width="246" height="48" rx="8" fill="#1a1a2a"/>
+      <rect x="924" y="62" width="3" height="22" rx="2" fill="#7c6bf055"/>
+      <text x="932" y="74" font-family="'Courier New', monospace" font-size="10" fill="#8888aa">git push origin main</text>
+      <text x="932" y="90" font-family="'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#50506a">just now</text>
+    
+      <rect x="920" y="116" width="246" height="48" rx="8" fill="#1a1a2a"/>
+      <rect x="924" y="122" width="3" height="22" rx="2" fill="#7c6bf055"/>
+      <text x="932" y="134" font-family="'Courier New', monospace" font-size="10" fill="#8888aa">workspace.getModules()</text>
+      <text x="932" y="150" font-family="'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#50506a">2 min ago</text>
+    
+      <rect x="920" y="176" width="246" height="48" rx="8" fill="#1a1a2a"/>
+      <rect x="924" y="182" width="3" height="22" rx="2" fill="#7c6bf055"/>
+      <text x="932" y="194" font-family="'Courier New', monospace" font-size="10" fill="#8888aa">#7c6bf0</text>
+      <text x="932" y="210" font-family="'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#50506a">5 min ago</text>
+    
+      <rect x="920" y="236" width="246" height="48" rx="8" fill="#1a1a2a"/>
+      <rect x="924" y="242" width="3" height="22" rx="2" fill="#7c6bf055"/>
+      <text x="932" y="254" font-family="'Courier New', monospace" font-size="10" fill="#8888aa">https://lomutab.com/sh…</text>
+      <text x="932" y="270" font-family="'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#50506a">8 min ago</text>
+    
+      <rect x="920" y="296" width="246" height="48" rx="8" fill="#1a1a2a"/>
+      <rect x="924" y="302" width="3" height="22" rx="2" fill="#7c6bf055"/>
+      <text x="932" y="314" font-family="'Courier New', monospace" font-size="10" fill="#8888aa">border-radius: 12px</text>
+      <text x="932" y="330" font-family="'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#50506a">12 min ago</text>
+    
+      <rect x="920" y="356" width="246" height="48" rx="8" fill="#1a1a2a"/>
+      <rect x="924" y="362" width="3" height="22" rx="2" fill="#7c6bf055"/>
+      <text x="932" y="374" font-family="'Courier New', monospace" font-size="10" fill="#8888aa">const ctx = useContext…</text>
+      <text x="932" y="390" font-family="'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#50506a">18 min ago</text>
+    
+      <rect x="920" y="416" width="246" height="48" rx="8" fill="#1a1a2a"/>
+      <rect x="924" y="422" width="3" height="22" rx="2" fill="#7c6bf055"/>
+      <text x="932" y="434" font-family="'Courier New', monospace" font-size="10" fill="#8888aa">display: grid; gap: 12…</text>
+      <text x="932" y="450" font-family="'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#50506a">22 min ago</text>
+    
+    
+    <defs>
+      <linearGradient id="panFade" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="40%" stop-color="#14141e" stop-opacity="0"/>
+        <stop offset="100%" stop-color="#0b0b13"  stop-opacity="1"/>
+      </linearGradient>
+    </defs>
+    <rect x="910" y="24" width="266" height="580" rx="12" fill="url(#panFade)"/>
+  
+
+  <!-- Vignette overlay -->
+  <rect width="1200" height="628" fill="url(#vig)"/>
+</svg>

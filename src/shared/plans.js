@@ -45,37 +45,42 @@ export const FEATURES = {
   'widget:calculator':    { tier: 'free' },
   'widget:bookmarks':     { tier: 'free' },
   'widget:notes':         { tier: 'free' },
-  'widget:weather':       { tier: 'free' },
   'widget:pomodoro':      { tier: 'free' },
   'widget:calendar':      { tier: 'free' },
-  'widget:color-tools':   { tier: 'free' },
+  'widget:docs':          { tier: 'free' },
 
   // Pro widgets
   'widget:tab-manager':   { tier: 'pro' },
-  'widget:inspector':     { tier: 'pro' },
+  'widget:color-tools':   { tier: 'pro' },
+  'widget:weather':       { tier: 'pro' },
+  'widget:stocks':        { tier: 'pro' },
 
   // Max active widgets on the grid at once
   'widgets:max':          { tier: 'free', limits: { free: 6, pro: Infinity } },
 
   // ── Notes ────────────────────────────────────────────────────────────────
-  'notes:max':            { tier: 'free', limits: { free: 3, pro: Infinity } },
+  'notes:max':            { tier: 'free', limits: { free: 1, pro: Infinity } },
+
+  // ── Docs ─────────────────────────────────────────────────────────────────
+  'docs:max':             { tier: 'free', limits: { free: 1, pro: Infinity } },
 
   // ── Side panel tools ─────────────────────────────────────────────────────
   // Free panel tools
   'panel:qr-code':        { tier: 'free' },
-  'panel:clipboard':      { tier: 'free', limits: { free: 20, pro: Infinity } },
+  'panel:clipboard':      { tier: 'free', limits: { free: 15, pro: Infinity } },
 
-  // Pro panel tools
-  'panel:inspector':      { tier: 'pro' },
+  'panel:screenshot':     { tier: 'free' },
+  'panel:webhook':        { tier: 'free', limits: { free: 1, pro: Infinity } },
+
+  // Inspector — partially free (fonts + colors), partially pro (spacing/meta/breakpoints)
+  'panel:inspector':       { tier: 'free' },
 
   // ── Inspector sub-tools ──────────────────────────────────────────────────
-  // All inspector sub-tools inherit the panel:inspector gate.
-  // List them individually only if you want to split them later.
-  'inspector:font':        { tier: 'pro' },
+  'inspector:font':        { tier: 'free' },
+  'inspector:colors':      { tier: 'free' },
   'inspector:spacing':     { tier: 'pro' },
   'inspector:meta':        { tier: 'pro' },
   'inspector:breakpoints': { tier: 'pro' },
-  'inspector:colors':      { tier: 'pro' },
 
 }
 

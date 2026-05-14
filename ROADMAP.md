@@ -833,7 +833,9 @@ const [background] = context.serviceWorkers()
 | Component tests — Layer 2 | Medium | DX / QA | — | — | None |
 | E2E smoke tests — Layer 3 | High | DX / QA | — | — | Playwright |
 | Share Note — Tiptap UI ✅ | Low | Website | ✓ | — | None |
-| Inspector Box Model Overlay ✅ | Low-Medium | Inspector upgrade | ✓ | — | None |
+| Inspector Box Model Overlay ✅ | Low-Medium | Inspector upgrade | — | ✓ (spacing tab) | None |
+| Screenshot — clipboard only | ✅ Shipped | Side Panel | ✓ (copy to clipboard) | Export PNG + share link | None |
+| Inspector — fonts + colors | ✅ Shipped | Side Panel | ✓ (font + color tabs) | Spacing · Meta · Breakpoints | None |
 | "Made with LomuTab" badge | Low | Website | ✓ | — | None |
 | Layout presets / Starter kits | Low-Medium | Onboarding | ✓ | — | None |
 | Reading List widget | Low-Medium | Grid + Side Panel | 20 items | Unlimited | None |
@@ -841,7 +843,7 @@ const [background] = context.serviceWorkers()
 | Tab Groups Manager | Medium | Side Panel | ✓ (3 sessions) | Unlimited sessions | None |
 | Dev News Feed widget | Medium | Grid + Side Panel | HN only | All sources | None |
 | AI Step Descriptions | Medium | Doc Maker upgrade | ✗ | ✓ | Anthropic API key |
-| Document Maker Phase 3 | High | Side Panel | 10 steps | Unlimited | None |
+| Document Maker Phase 3 | High | Side Panel | 1 doc | Unlimited | None |
 | GIF Recorder | High | Side Panel | 15 frames | Unlimited | None |
 | Google Calendar | High | Grid | Read-only | Write | Google Cloud OAuth |
 

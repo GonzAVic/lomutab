@@ -80,6 +80,72 @@ const ChevronDown = () => (
   </svg>
 )
 
+function ScreenshotPreview() {
+  return (
+    <div style={{ height: '100%', display: 'flex', flexDirection: 'column', background: 'hsl(var(--background))' }}>
+      <div style={{ padding: '8px 10px', borderBottom: '1px solid hsl(var(--border))', display: 'flex', gap: '5px', alignItems: 'center', flexWrap: 'wrap' }}>
+        {['↗ Arrow', 'T Text', '▭ Highlight', '■ Redact', '⌗ Crop'].map(t => (
+          <span key={t} style={{ padding: '3px 8px', borderRadius: '6px', border: '1px solid hsl(var(--border))', fontSize: '11px', background: 'hsl(var(--card))', color: 'hsl(var(--foreground))', cursor: 'default' }}>{t}</span>
+        ))}
+        <span style={{ marginLeft: 'auto', fontSize: '11px', color: 'hsl(var(--muted-foreground))' }}>Copy to clipboard</span>
+      </div>
+      <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px', background: 'linear-gradient(135deg, #e0e7ff 0%, #f0f9ff 100%)', position: 'relative' }}>
+        <div style={{ width: '88%', background: 'white', borderRadius: '10px', padding: '18px', boxShadow: '0 6px 24px rgba(0,0,0,0.13)', position: 'relative' }}>
+          <div style={{ height: '9px', width: '55%', background: '#1f2937', borderRadius: '4px', marginBottom: '10px' }} />
+          <div style={{ height: '6px', width: '85%', background: '#e5e7eb', borderRadius: '3px', marginBottom: '7px' }} />
+          <div style={{ height: '6px', width: '70%', background: '#e5e7eb', borderRadius: '3px', marginBottom: '7px' }} />
+          <div style={{ height: '6px', width: '78%', background: '#e5e7eb', borderRadius: '3px' }} />
+          <div style={{ position: 'absolute', top: '-12px', right: '24px', background: '#6366f1', color: 'white', fontSize: '10px', fontWeight: 600, padding: '3px 8px', borderRadius: '4px', whiteSpace: 'nowrap' }}>
+            Click this
+          </div>
+          <svg style={{ position: 'absolute', top: '-22px', right: '64px', overflow: 'visible', pointerEvents: 'none' }} width="1" height="1">
+            <defs><marker id="ah" markerWidth="5" markerHeight="5" refX="5" refY="2.5" orient="auto"><path d="M0,0 L5,2.5 L0,5 Z" fill="#6366f1"/></marker></defs>
+            <line x1="-30" y1="-8" x2="-8" y2="4" stroke="#6366f1" strokeWidth="2" markerEnd="url(#ah)"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function InspectorPreview() {
+  const fonts = [
+    { name: 'Inter', size: '16px', weight: '400', tag: 'body' },
+    { name: 'Inter', size: '24px', weight: '700', tag: 'h1' },
+    { name: 'JetBrains Mono', size: '13px', weight: '500', tag: 'code' },
+  ]
+  const colors = ['#0a0a0f', '#6366f1', '#71717a', '#ffffff', '#f9fafb', '#e5e7eb']
+  return (
+    <div style={{ height: '100%', display: 'flex', flexDirection: 'column', background: 'hsl(var(--background))' }}>
+      <div style={{ padding: '10px 14px', borderBottom: '1px solid hsl(var(--border))' }}>
+        <div style={{ fontSize: '10px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'hsl(var(--muted-foreground))' }}>Font Inspector</div>
+      </div>
+      <div style={{ flex: 1, overflowY: 'auto', padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+        {fonts.map(f => (
+          <div key={f.tag} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 10px', borderRadius: '8px', background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}>
+            <div>
+              <div style={{ fontSize: '12px', fontWeight: 600, color: 'hsl(var(--foreground))' }}>{f.name}</div>
+              <div style={{ fontSize: '11px', color: 'hsl(var(--muted-foreground))', marginTop: '2px' }}>{f.size} · {f.weight}</div>
+            </div>
+            <span style={{ fontSize: '10px', padding: '2px 6px', borderRadius: '4px', background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))', fontFamily: 'monospace' }}>{f.tag}</span>
+          </div>
+        ))}
+        <div>
+          <div style={{ fontSize: '10px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'hsl(var(--muted-foreground))', marginBottom: '8px' }}>Page Colors</div>
+          <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+            {colors.map(c => (
+              <div key={c} title={c} style={{ width: '24px', height: '24px', borderRadius: '6px', background: c, border: '1px solid hsl(var(--border))', cursor: 'default' }} />
+            ))}
+          </div>
+        </div>
+        <div style={{ marginTop: '4px', padding: '8px 10px', borderRadius: '8px', background: 'hsl(var(--muted))', fontSize: '11px', color: 'hsl(var(--muted-foreground))' }}>
+          🔒 Spacing · Meta tags · Breakpoints — Pro
+        </div>
+      </div>
+    </div>
+  )
+}
+
 const WIDGETS = [
   {
     id: 'clock',
@@ -159,6 +225,26 @@ const WIDGETS = [
     Component: PomodoroWidget,
     icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="13" r="8"/><polyline points="12 9 12 13 15 15"/><line x1="9" y1="2" x2="15" y2="2"/></svg>,
   },
+  {
+    id: 'screenshot',
+    name: 'Screenshot', meta: 'Annotate & copy',
+    desc: 'Capture the active tab, annotate with arrows, text and redactions, then copy to clipboard — all without leaving Chrome.',
+    caption: 'Capture, annotate and export — fully free, no limits.',
+    height: 280,
+    config: {},
+    Component: ScreenshotPreview,
+    icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>,
+  },
+  {
+    id: 'inspector',
+    name: 'Inspector', meta: 'Font & color',
+    desc: 'Inspect fonts, sizes, weights and color palette of any page — without opening DevTools.',
+    caption: 'Free: font inspector + page colors. Spacing, meta tags and breakpoints on Pro.',
+    height: 310,
+    config: {},
+    Component: InspectorPreview,
+    icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>,
+  },
 ]
 
 export default function FreeWidgetsAccordion() {
@@ -221,10 +307,9 @@ export default function FreeWidgetsAccordion() {
                     style={{ borderRadius: 0, height, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}
                   >
                     {ready && mounted[id] && (
-                      <Component
-                        config={configs[id]}
-                        onConfigChange={next => updateConfig(id, next)}
-                      />
+                      configs[id]
+                        ? <Component config={configs[id]} onConfigChange={next => updateConfig(id, next)} />
+                        : <Component />
                     )}
                   </div>
                 </div>

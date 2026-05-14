@@ -119,6 +119,10 @@ Developer tool that extracts design information from the current page — fonts,
 - Meta tags (title, description, OG)
 - Active CSS breakpoint indicator
 
+**Free vs Pro**
+- Free: font inspector + page color palette
+- Pro: spacing / box model, meta tags panel, breakpoints indicator
+
 ---
 
 ### Webhook Buttons
@@ -226,28 +230,56 @@ Capture the current browser tab, annotate it, and share or export it — all wit
 - Drop shadow on screenshot
 
 **Export**
-- Download as PNG (full native resolution)
-- Copy to clipboard as PNG
-- Share link (opens `lomutab.com/share` with image embedded) — 850px wide WebP
+- Download as PNG (full native resolution) — Pro
+- Copy to clipboard as PNG — Free
+- Share link (opens `lomutab.com/share` with image embedded) — Pro
+
+**Free vs Pro**
+- Free: capture + full annotation tools + copy to clipboard
+- Pro: export as PNG file + share link
+
+---
+
+## Productivity (cont.)
+
+### Docs
+**Grid widget · Side panel**
+
+Rich document editor with images, headings, step blocks and checklists. Lives in the side panel while you browse — capture screenshots inline, annotate them, and share the finished doc via link. Competes directly with Scribe and Notion without a subscription.
+
+**Key features**
+- Tiptap-based rich text editor (headings, bold, italic, lists, checkboxes, code)
+- Inline image paste / drag & drop
+- Step blocks: numbered screenshot + description
+- Capture & annotate tab inline from the editor
+- Autosave on every keystroke
+- Share via `lomutab.com/share` — no account needed
+- Multiple documents (Pro)
+
+**Free vs Pro**
+- Free: 1 document
+- Pro: unlimited documents
 
 ---
 
 ## Widget availability summary
 
-| Widget | Grid | Side Panel | Settings | Free | Pro |
-|--------|------|------------|----------|------|-----|
-| Clock | ✓ | — | ✓ | ✓ | — |
-| World Clock | ✓ | — | ✓ | ✓ (3 clocks) | Unlimited |
-| Calendar | ✓ | — | ✓ | ✓ | — |
-| Calculator | ✓ | ✓ | — | ✓ | — |
-| Color Tools | ✓ | — | ✓ | ✓ | — |
-| Tab Manager | ✓ | ✓ | — | ✓ | — |
-| QR Code | — | ✓ | — | ✓ | — |
-| Clipboard | — | ✓ | — | ✓ | — |
-| Inspector | — | ✓ | — | ✓ | — |
-| Webhook Buttons | ✓ | — | ✓ | ✓ (3 triggers) | Unlimited |
-| Notes | ✓ | ✓ | ✓ | ✓ (1 note) | Unlimited |
-| Pomodoro | ✓ | ✓ | ✓ | ✓ | — |
-| Weather | ✓ | — | ✓ | ✓ | — |
-| Stocks | ✓ | ✓ | ✓ | ✓ | — |
-| Screenshot | — | ✓ | — | ✓ | — |
+| Widget          | Grid | Side Panel | Plan  | Limits / Upgrade                                    |
+|-----------------|:----:|:----------:|:-----:|-----------------------------------------------------|
+| Clock           |  ✓   |     —      | Free  | —                                                   |
+| World Clock     |  ✓   |     —      | Free  | 3 clocks free → unlimited on Pro                    |
+| Calendar        |  ✓   |     —      | Free  | —                                                   |
+| Calculator      |  ✓   |     ✓      | Free  | —                                                   |
+| Bookmarks       |  ✓   |     ✓      | Free  | —                                                   |
+| QR Code         |  —   |     ✓      | Free  | —                                                   |
+| Pomodoro        |  ✓   |     ✓      | Free  | —                                                   |
+| Notes           |  ✓   |     ✓      | Free  | 1 note free → unlimited on Pro                      |
+| Docs            |  ✓   |     ✓      | Free  | 1 document free → unlimited on Pro                  |
+| Clipboard       |  —   |     ✓      | Free  | 15 items free → unlimited on Pro                    |
+| Webhook Buttons |  ✓   |     —      | Free  | 1 trigger free → unlimited on Pro                   |
+| Screenshot      |  —   |     ✓      | Free  | —                                                   |
+| Inspector       |  —   |     ✓      | Free  | Fonts + colors free → spacing, meta, breakpoints on Pro |
+| Color Tools     |  ✓   |     —      | Pro   | —                                                   |
+| Tab Manager     |  ✓   |     ✓      | Pro   | —                                                   |
+| Weather         |  ✓   |     —      | Pro   | —                                                   |
+| Stocks          |  ✓   |     ✓      | Pro   | —                                                   |

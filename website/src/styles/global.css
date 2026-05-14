@@ -592,27 +592,7 @@
     background: var(--text-light);
     border-color: var(--text-light);
   }
-  .section-pro .pro-cta {
-    margin-top: 56px;
-    padding: 28px 32px;
-    background: var(--card-dark);
-    border: 1px solid var(--line-dark);
-    border-radius: var(--radius-lg);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 24px;
-  }
-  .section-pro .pro-cta .pc-text {
-    font-size: 17px;
-    font-weight: 500;
-    letter-spacing: -0.01em;
-  }
-  .section-pro .pro-cta .pc-sub {
-    font-size: 13px;
-    color: rgba(249,249,249,0.5);
-    margin-top: 4px;
-  }
+
   .section-pro .btn-primary { background: var(--indigo); }
   .section-pro .btn-secondary {
     background: transparent;

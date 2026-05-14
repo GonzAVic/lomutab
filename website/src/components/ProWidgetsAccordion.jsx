@@ -193,6 +193,63 @@ function setupMocks() {
   seedStocksCache()
 }
 
+// ── Static previews for side-panel / chrome-api widgets ─────────────────────
+
+function WebhookPreview() {
+  const buttons = [
+    { label: 'Deploy to Prod', method: 'POST', ok: true,  ago: '2m ago' },
+    { label: 'Ping Health',    method: 'GET',  ok: true,  ago: '5m ago' },
+    { label: 'Clear Cache',    method: 'POST', ok: false, ago: '12m ago' },
+    { label: 'Run Tests',      method: 'POST', ok: null,  ago: null },
+    { label: 'Notify Slack',   method: 'POST', ok: true,  ago: 'just now' },
+    { label: 'Restart Worker', method: 'PUT',  ok: null,  ago: null },
+  ]
+  const methodColor = { POST: '#22c55e', GET: '#3b82f6', PUT: '#f59e0b' }
+  return (
+    <div style={{ height: '100%', display: 'grid', gap: '8px', padding: '10px', gridTemplateColumns: 'repeat(auto-fill, minmax(110px, 1fr))', alignContent: 'start', background: 'hsl(var(--background))' }}>
+      {buttons.map(b => (
+        <div key={b.label} style={{ display: 'flex', flexDirection: 'column', gap: '5px', padding: '10px', borderRadius: '10px', border: `1px solid ${b.ok === true ? 'rgba(34,197,94,0.25)' : b.ok === false ? 'rgba(239,68,68,0.2)' : 'hsl(var(--border))'}`, background: 'hsl(var(--card))', cursor: 'default' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '4px' }}>
+            <span style={{ fontSize: '11px', fontWeight: 600, color: 'hsl(var(--foreground))', lineHeight: 1.3 }}>{b.label}</span>
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="hsl(var(--muted-foreground))" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, opacity: 0.4 }}><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          </div>
+          <span style={{ fontSize: '10px', fontWeight: 700, padding: '1px 5px', borderRadius: '4px', background: `${methodColor[b.method]}18`, color: methodColor[b.method], width: 'fit-content' }}>{b.method}</span>
+          {b.ago && <span style={{ fontSize: '10px', color: b.ok ? '#22c55e' : '#ef4444', marginTop: 'auto' }}>{b.ok ? `200 · ${b.ago}` : `Error · ${b.ago}`}</span>}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function DocsPreview() {
+  const docs = [
+    { name: 'API Integration Guide',  preview: 'Step 1: Set up authentication…', ago: '2h ago' },
+    { name: 'Onboarding Flow',         preview: 'Click "Get started" on the…',   ago: '1d ago' },
+    { name: 'Sprint Retrospective',    preview: 'What went well: shipped the…',   ago: '3d ago' },
+    { name: 'Deployment Checklist',    preview: 'Run tests, bump version, tag…',  ago: '5d ago' },
+  ]
+  return (
+    <div style={{ height: '100%', display: 'flex', flexDirection: 'column', background: 'hsl(var(--background))' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 14px', borderBottom: '1px solid hsl(var(--border))' }}>
+        <span style={{ fontSize: '10px', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'hsl(var(--muted-foreground))' }}>Docs</span>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="hsl(var(--muted-foreground))" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+      </div>
+      <div style={{ flex: 1, overflowY: 'auto' }}>
+        {docs.map((d, i) => (
+          <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', padding: '10px 14px', borderBottom: '1px solid hsl(var(--border))', cursor: 'default' }}>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="hsl(var(--muted-foreground))" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{ marginTop: '2px', flexShrink: 0, opacity: 0.5 }}><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontSize: '12px', fontWeight: 600, color: 'hsl(var(--foreground))', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{d.name}</div>
+              <div style={{ fontSize: '11px', color: 'hsl(var(--muted-foreground))', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginTop: '2px' }}>{d.preview}</div>
+              <div style={{ fontSize: '10px', color: 'hsl(var(--muted-foreground))', opacity: 0.6, marginTop: '2px' }}>{d.ago}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 // ── Widget list ───────────────────────────────────────────────────────────────
 
 const ChevronDown = () => (
@@ -241,6 +298,26 @@ const WIDGETS = [
     config: { apiKey: 'DEMO', symbols: ['AAPL', 'MSFT', 'NVDA'], refreshInterval: 60 },
     Component: StocksWidget,
     icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>,
+  },
+  {
+    id: 'webhook-buttons',
+    name: 'Webhook Buttons', meta: 'n8n · Make · HASS',
+    desc: 'One-click HTTP buttons for n8n, Make, Home Assistant or any endpoint. Configure method, headers, and JSON body per trigger.',
+    caption: 'Free: up to 3 triggers. Pro: unlimited triggers + custom headers.',
+    height: 260,
+    config: null,
+    Component: WebhookPreview,
+    icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>,
+  },
+  {
+    id: 'docs',
+    name: 'Docs', meta: 'Step-by-step guides',
+    desc: 'Write rich documents with images, headings and step blocks in the side panel — then share via link. Competes directly with Scribe and Notion, without a subscription.',
+    caption: 'Unlimited documents. Share via lomutab.com/share — no account needed.',
+    height: 280,
+    config: null,
+    Component: DocsPreview,
+    icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>,
   },
 ]
 
@@ -306,10 +383,9 @@ export default function ProWidgetsAccordion() {
                     style={{ borderRadius: 0, height, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}
                   >
                     {ready && mounted[id] && (
-                      <Component
-                        config={configs[id]}
-                        onConfigChange={next => updateConfig(id, next)}
-                      />
+                      configs[id]
+                        ? <Component config={configs[id]} onConfigChange={next => updateConfig(id, next)} />
+                        : <Component />
                     )}
                   </div>
                 </div>
