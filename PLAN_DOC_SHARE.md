@@ -1,7 +1,18 @@
 # Plan — Doc Share con Supabase
 
-Implementar share de documentos con backend real. Reemplaza el enfoque actual de
-codificar el doc en el hash de la URL (`#doc=<base64>`), que se rompe con imágenes.
+Compartir documentos con backend real. Reemplaza el enfoque de codificar el doc
+en el hash de la URL (`#doc=<base64>`), que se rompe con documentos con imágenes.
+
+---
+
+## Enfoque elegido: UUID mapper
+
+En lugar de extraer y subir imágenes por separado, se guarda el hash base64 completo
+en Supabase y se mapea a un ID corto. Simple, rápido de lanzar, sin Storage bucket.
+
+**Escalabilidad:** si el storage de la DB crece (docs con muchas imágenes), se migra
+a extraer imágenes → Supabase Storage. La URL pública no cambia — solo cambia lo que
+hay detrás del ID en Supabase.
 
 ---
 
@@ -10,14 +21,15 @@ codificar el doc en el hash de la URL (`#doc=<base64>`), que se rompe con imáge
 ```
 Extension (Chrome)
   └── DocsSidePanel.jsx
-        ├── Sube imágenes  → Supabase Storage (bucket: doc-images)
-        ├── Guarda doc     → Supabase DB (tabla: shared_docs)
-        └── Guarda localmente { share_id, delete_token } → chrome.storage.local
+        └── useDocShare.js
+              ├── Sube { id, hash, delete_token } → Supabase DB
+              └── Guarda { share_id, delete_token, url } → chrome.storage.local
 
 Website (Hostinger / Astro)
   └── share.astro → ShareApp.jsx
-        ├── Detecta ?s=abc123 en la URL
-        └── Fetch doc → Supabase DB + imágenes desde Storage
+        ├── Detecta ?s=<id> en la URL
+        ├── Fetch hash → Supabase DB
+        └── Renderiza con DocView (lógica existente, sin cambios)
 ```
 
 ---
@@ -26,7 +38,7 @@ Website (Hostinger / Astro)
 
 | Tipo | URL | Origen |
 |------|-----|--------|
-| Doc con backend (nuevo) | `lomutab.com/share?s=abc123` | Supabase DB |
+| Doc con backend (nuevo) | `lomutab.com/share?s=abc123&k=doc` | Supabase DB |
 | Doc sin backend (legacy) | `lomutab.com/share#doc=<base64>` | URL hash |
 | Nota, palette, etc. | `lomutab.com/share#n=<base64>` | URL hash (sin cambios) |
 
@@ -41,208 +53,112 @@ El hash sigue funcionando para compatibilidad con shares existentes.
 
 ```sql
 create table shared_docs (
-  id           text        primary key,        -- nanoid(10): va en la URL ?s=
-  delete_token text        not null,           -- uuid v4: nunca se devuelve en SELECT público
-  name         text        not null default '', -- título del doc
-  html         text        not null,           -- HTML del doc (imágenes como URLs de Storage)
-  size_bytes   integer     not null default 0, -- peso total para monitoring
+  id           text        primary key,         -- nanoid(10): va en la URL ?s=
+  hash         text        not null,            -- contenido base64 completo
+  delete_token text,                            -- uuid v4: nunca se devuelve en SELECT
   created_at   timestamptz not null default now(),
-  expires_at   timestamptz                     -- null = no expira
+  updated_at   timestamptz,
+  expires_at   timestamptz not null default (now() + interval '90 days')
 );
-```
 
-### RLS policies
-
-```sql
--- Lectura pública (nunca expone delete_token)
+-- Lectura pública (nunca expone delete_token — seleccionar solo columnas necesarias)
 create policy "public read"
   on shared_docs for select
   using (true);
 
--- Cualquiera puede crear un share
+-- Inserción pública
 create policy "public insert"
   on shared_docs for insert
   with check (true);
 
--- Solo con el token correcto se puede borrar
--- (la verificación real se hace en la Edge Function, no aquí)
-create policy "no direct delete"
-  on shared_docs for delete
-  using (false);
+alter table shared_docs enable row level security;
 ```
 
-> El delete y el insert con lógica sensible van por **Edge Function**,
-> nunca directo desde el cliente.
+### RPC functions (delete y update seguros)
 
-### Storage bucket `doc-images`
+Delete y update se hacen via RPC, nunca directo desde el cliente.
+Las funciones son `security definer` — verifican el token internamente
+sin exponerlo nunca en una query pública.
 
-```
-Bucket: doc-images (público)
-Path:   {share_id}/{image_hash}.jpg
+```sql
+-- Solo borra si id + delete_token coinciden
+create or replace function delete_shared_doc(p_id text, p_token text)
+returns void language plpgsql security definer as $$
+begin
+  delete from shared_docs where id = p_id and delete_token = p_token;
+end;
+$$;
 
-Ejemplo:
-  doc-images/abc123de4f/img_a1b2c3.jpg
-  → https://<project>.supabase.co/storage/v1/object/public/doc-images/abc123de4f/img_a1b2c3.jpg
-```
-
-Política de Storage: lectura pública, escritura solo con service role key (via Edge Function).
-
-### Edge Functions
-
-Dos funciones, ambas usan la **service role key** (nunca expuesta al cliente):
-
-**`POST /functions/v1/share-doc`**
-```
-Body: { name, html_with_base64_images }
-Proceso:
-  1. Generar share_id (nanoid 10 chars)
-  2. Generar delete_token (uuid v4)
-  3. Extraer imágenes base64 del HTML
-  4. Subir cada imagen a Storage → obtener URL pública
-  5. Reemplazar base64 por URLs en el HTML
-  6. Insertar fila en shared_docs
-  7. Devolver { share_id, delete_token }  ← delete_token solo aquí
-```
-
-**`DELETE /functions/v1/share-doc`**
-```
-Body: { share_id, delete_token }
-Proceso:
-  1. SELECT delete_token FROM shared_docs WHERE id = share_id
-  2. Comparar con el delete_token recibido (timing-safe)
-  3. Si coincide:
-     - Borrar archivos de Storage en doc-images/{share_id}/
-     - DELETE FROM shared_docs WHERE id = share_id
-  4. Devolver { ok: true } o { error: 'unauthorized' }
+-- Solo actualiza si id + delete_token coinciden
+create or replace function update_shared_doc(p_id text, p_token text, p_hash text)
+returns void language plpgsql security definer as $$
+begin
+  update shared_docs
+  set hash = p_hash, updated_at = now()
+  where id = p_id and delete_token = p_token;
+end;
+$$;
 ```
 
 ---
 
-## Cambios en la extensión
+## Ownership — cómo sabe el usuario que es el autor
 
-### Nuevo archivo: `src/widgets/docs/useDocShare.js`
-
-Hook que maneja todo el ciclo share/delete:
+Al crear un share se guarda en `chrome.storage.local`:
 
 ```js
-// Estado por doc guardado en chrome.storage.local:
-// shares_store: { [doc_id]: { share_id, delete_token, shared_at, url } }
-
-export function useDocShare(docId) {
-  // shareDoc(name, html)  → sube a Supabase, guarda token localmente
-  // deleteShare()         → llama Edge Function con token
-  // shareInfo             → { share_id, url } si existe, null si no
+// Clave: doc_shares
+{
+  [docId]: {
+    share_id:     'Qi03WWDDn9',
+    delete_token: 'uuid-v4-secreto',
+    url:          'https://lomutab.com/share?s=Qi03WWDDn9&k=doc&t=...',
+    shared_at:    1716000000000,
+  }
 }
 ```
 
-### Modificar: `src/widgets/docs/DocsSidePanel.jsx`
+La extensión consulta esto al abrir un doc. Si existe una entrada → el usuario es el autor.
+Si no existe (otro dispositivo, reinstalación) → no puede borrar ni actualizar.
 
-Añadir en la barra de acciones del doc activo:
+### UI según estado del doc
 
-- **Botón "Share"** — si no tiene share activo: llama `shareDoc()`, muestra URL copiada
-- **Botón "Shared ↗"** — si ya tiene share: muestra la URL + opción de borrar
-- **Estado de loading** durante la subida (puede tardar si hay imágenes pesadas)
-- **Opción "Unshare"** — llama `deleteShare()`, elimina el share
+```
+Sin share   →  [Share]              crea nuevo share, copia URL
 
-No se modifica `useDocsStore.js` — el share es un concern separado.
+Con share   →  [↗ Shared]           abre el share link en nueva pestaña
+               [Update]             sobreescribe el hash en Supabase (misma URL)
+               [Unshare]            borra de Supabase + borra de chrome.storage.local
+```
+
+El "Update" mantiene la misma URL — quien tenga el link siempre ve la versión más reciente.
 
 ---
 
-## Cambios en el website
+## Archivos
 
-### Modificar: `website/src/pages/share.astro`
-
-Detectar `?s=` en la URL para pasar el tipo correcto al meta:
-
-```astro
-const s = Astro.url.searchParams.get('s')  // share_id de Supabase
-// Si hay ?s= → es un doc de Supabase → usar meta 'doc'
-```
-
-### Modificar: `website/src/components/ShareApp.jsx`
-
-Añadir detección del param `?s=`:
-
-```js
-// Al montar:
-const s = new URLSearchParams(location.search).get('s')
-if (s) {
-  // Fetch desde Supabase: GET shared_docs?id=eq.{s}&select=name,html
-  // Renderizar con DocView existente
-} else {
-  // Flujo actual de hash — sin cambios
-}
-```
-
-La `DocView` ya existe y no necesita cambios — solo cambia de dónde viene el `data`.
-
-### Añadir: `website/src/lib/supabase.js`
-
-Cliente de Supabase para el website (solo anon key, solo lectura):
-
-```js
-import { createClient } from '@supabase/supabase-js'
-
-export const supabase = createClient(
-  import.meta.env.PUBLIC_SUPABASE_URL,
-  import.meta.env.PUBLIC_SUPABASE_ANON_KEY
-)
-```
-
----
-
-## Variables de entorno
-
-### Extensión (`src/`)
-```
-VITE_SUPABASE_URL=https://<project>.supabase.co
-VITE_SUPABASE_ANON_KEY=<anon_key>          # solo para leer desde extensión si hace falta
-VITE_SHARE_DOC_FUNCTION_URL=https://<project>.supabase.co/functions/v1/share-doc
-```
-
-### Website (`website/`)
-```
-PUBLIC_SUPABASE_URL=https://<project>.supabase.co
-PUBLIC_SUPABASE_ANON_KEY=<anon_key>
-```
-
-La **service role key** nunca sale de las Edge Functions — no va en la extensión ni en el website.
-
----
-
-## Archivos a crear / modificar
-
-| Acción | Archivo |
+| Estado | Archivo |
 |--------|---------|
-| Crear | `src/widgets/docs/useDocShare.js` |
-| Modificar | `src/widgets/docs/DocsSidePanel.jsx` |
-| Crear | `website/src/lib/supabase.js` |
-| Modificar | `website/src/components/ShareApp.jsx` |
-| Modificar | `website/src/pages/share.astro` |
-| Crear | `supabase/functions/share-doc/index.ts` |
-| Crear | `supabase/migrations/001_shared_docs.sql` |
+| ✅ Creado | `src/widgets/docs/useDocShare.js` |
+| ✅ Modificado | `src/widgets/docs/DocsSidePanel.jsx` |
+| ✅ Creado | `website/src/lib/supabase.js` |
+| ✅ Modificado | `website/src/components/ShareApp.jsx` |
+| ⬜ Pendiente | UI de ownership en `DocsSidePanel.jsx` (Share / Update / Unshare) |
+| ⬜ Pendiente | `delete_token` en `useDocShare.js` (uploadDocShare + deleteDocShare + updateDocShare) |
+| ⬜ Pendiente | SQL: `alter table` para añadir `delete_token` + `updated_at` + RPC functions |
 
 ---
 
 ## Orden de implementación
 
-1. **Supabase setup** — crear proyecto, tabla, bucket, RLS
-2. **Edge Functions** — `share-doc` POST y DELETE
-3. **`useDocShare.js`** — lógica de share en la extensión
-4. **`DocsSidePanel.jsx`** — UI del botón Share
-5. **`website/src/lib/supabase.js`** — cliente para el website
-6. **`ShareApp.jsx`** — detectar `?s=` y fetch desde Supabase
-7. **`share.astro`** — meta tags para docs de Supabase
-
----
-
-## Lo que NO cambia
-
-- El flujo de share de notas (`#n=<base64>`) — sigue igual
-- El flujo de share de imágenes, paletas y bookmarks — sigue igual
-- `useDocsStore.js` — storage local del doc no se toca
-- `DocReadOnlyEditor.jsx` — el renderer read-only ya existe y sirve
-- El hash `#doc=<base64>` sigue funcionando para shares ya existentes
+1. ✅ Supabase — tabla `shared_docs` (id, hash, created_at, expires_at)
+2. ✅ `useDocShare.js` — uploadDocShare básico
+3. ✅ `DocsSidePanel.jsx` — botón Share async con feedback
+4. ✅ `ShareApp.jsx` — detectar `?s=` y fetch desde Supabase
+5. ✅ `.env` — variables de entorno en extensión y website
+6. ⬜ SQL — añadir `delete_token`, `updated_at`, RPC functions
+7. ⬜ `useDocShare.js` — añadir delete_token al insert + deleteDocShare + updateDocShare
+8. ⬜ `DocsSidePanel.jsx` — UI de ownership (Update / Unshare)
 
 ---
 
@@ -263,15 +179,10 @@ acceso técnico a todo lo compartido. Las URLs siguen siendo públicas — eso n
 | Abuso de storage (spam) | Rate limit: max 10 shares/día por IP en la Edge Function |
 | Contenido ilegal hosteado | Terms of Service con acceptable use + proceso de reporte |
 | Retención indefinida | `expires_at` automático a 90 días (renovable al abrir el share) |
-| Data breach | Supabase GDPR-compliant; service role key nunca expuesta al cliente |
+| Data breach | Supabase GDPR-compliant; delete_token nunca expuesto en SELECT público |
 | IP logging | Declarar en privacy policy que se registra temporalmente |
 
-El **expires_at automático a 90 días** es el más importante — evita crecimiento
-sin control del storage y reduce responsabilidad legal por retención indefinida.
-
 ### Cambios necesarios en Privacy Policy
-
-Añadir antes de lanzar:
 
 ```
 - Shared documents are stored on our servers (Supabase / AWS us-east-1)
@@ -282,30 +193,31 @@ Añadir antes de lanzar:
 - Supabase Privacy Policy: https://supabase.com/privacy
 ```
 
-### Tú te conviertes en data controller (GDPR)
+### GDPR
 
-Supabase es GDPR-compliant en su infraestructura, pero tú eres el data controller.
-Obligaciones mínimas: declarar qué guardas, dónde, por cuánto tiempo, y cómo se borra.
-El mecanismo de delete_token ya cubre el derecho de supresión.
+Supabase es GDPR-compliant en su infraestructura, pero el proyecto es el data controller.
+Obligaciones mínimas: declarar qué se guarda, dónde, por cuánto tiempo, y cómo se borra.
+El mecanismo de delete_token cubre el derecho de supresión.
 
 ---
 
 ## Consideraciones
 
-**Tamaño máximo de doc:**
-- Supabase Storage: sin límite práctico por archivo
-- Columna `html` en PostgreSQL: sin límite práctico (tipo `text`)
-- Mostrar aviso en la UI si el doc supera 10 MB (muchas imágenes)
+**Tamaño de docs:**
+Docs con muchas imágenes (base64) pueden pesar 5-15 MB en la columna `hash`.
+Mostrar aviso en la UI si el doc supera 5 MB antes de compartir.
+Migración futura: extraer imágenes → Supabase Storage, guardar solo HTML limpio en DB.
 
 **Expiración:**
-- `expires_at` en la tabla permite auto-borrar docs viejos
-- Por ahora dejar `null` (no expira) — añadir lógica después si hace falta
+`expires_at` se establece a 90 días al crear. No hay lógica de renovación automática aún.
+Añadir en el futuro: al abrir un share link, renovar `expires_at` si quedan menos de 7 días.
+
+**Otro dispositivo / reinstalación:**
+Si el usuario reinstala la extensión o usa otro dispositivo, pierde el `delete_token`
+(no está en `chrome.storage.sync` — es intencional, el token es sensible).
+El share sigue siendo accesible públicamente hasta que expire.
 
 **Imágenes duplicadas:**
-- Si el mismo doc se comparte dos veces, se suben las imágenes dos veces
-- Optimización futura: hash del contenido como nombre de archivo para deduplicar
-- Para el MVP no es necesario
-
-**Rate limiting:**
-- Supabase Edge Functions tienen rate limiting nativo
-- Para el MVP el free tier (500k invocaciones/mes) es más que suficiente
+Si el mismo doc se comparte dos veces, se crean dos filas distintas en la DB.
+Optimización futura: si el doc ya tiene un share activo, ofrecer "Update" en lugar de crear uno nuevo.
+(Ya cubierto en la UI de ownership planeada.)

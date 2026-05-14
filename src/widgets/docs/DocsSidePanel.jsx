@@ -17,7 +17,7 @@ import {
 import TurndownService from 'turndown'
 import { cn } from '@/shared/utils'
 import { useDocsStore, useDocContent } from './useDocsStore'
-import { uploadDocShare } from './useDocShare'
+import { uploadDocShare, updateDocShare, deleteDocShare, getShareInfo } from './useDocShare'
 import { StepBlock } from './StepBlock'
 
 const ScreenshotEditor = lazy(() => import('../screenshot/ScreenshotEditor'))
@@ -88,7 +88,8 @@ export default function DocsSidePanel() {
   const [capturing, setCapturing] = useState(false)
   const [annotateState, setAnnotateState] = useState(null) // null | { dataURL }
   const [shareStatus, setShareStatus] = useState(null) // null | { ok, url, error }
-  const [shareLoading, setShareLoading] = useState(false)
+  const [shareLoading, setShareLoading] = useState(false) // false | 'sharing' | 'updating' | 'unsharing'
+  const [shareInfo, setShareInfo] = useState(null) // null | { share_id, url, ... }
   const fileInputRef = useRef(null)
   const saveRef = useRef(null)
   const previewTimer = useRef(null)
@@ -96,6 +97,11 @@ export default function DocsSidePanel() {
   useEffect(() => {
     if (!activeId && docs.length > 0) setActiveId(docs[0].id)
   }, [docs, activeId])
+
+  useEffect(() => {
+    if (!activeId) { setShareInfo(null); return }
+    getShareInfo(activeId).then(setShareInfo)
+  }, [activeId])
 
   const handlePaste = useCallback((view, event) => {
     const items = event.clipboardData?.items ?? []
@@ -351,13 +357,49 @@ export default function DocsSidePanel() {
 
   async function handleShare() {
     if (!editor || !activeDoc || shareLoading) return
-    setShareLoading(true)
+    setShareLoading('sharing')
     setShareStatus(null)
     try {
-      const url = await uploadDocShare(activeDoc.name, editor.getHTML())
+      const url = await uploadDocShare(activeId, activeDoc.name, editor.getHTML())
       navigator.clipboard.writeText(url).catch(() => {})
-      setShareStatus({ ok: true, url })
+      const info = await getShareInfo(activeId)
+      setShareInfo(info)
+      setShareStatus({ ok: true, url, msg: '✓ Link copied!' })
       setTimeout(() => setShareStatus(null), 6000)
+    } catch (err) {
+      setShareStatus({ ok: false, error: err.message })
+      setTimeout(() => setShareStatus(null), 6000)
+    } finally {
+      setShareLoading(false)
+    }
+  }
+
+  async function handleUpdate() {
+    if (!editor || !activeDoc || shareLoading) return
+    setShareLoading('updating')
+    setShareStatus(null)
+    try {
+      const url = await updateDocShare(activeId, activeDoc.name, editor.getHTML())
+      navigator.clipboard.writeText(url).catch(() => {})
+      setShareStatus({ ok: true, url, msg: '✓ Updated — link copied!' })
+      setTimeout(() => setShareStatus(null), 6000)
+    } catch (err) {
+      setShareStatus({ ok: false, error: err.message })
+      setTimeout(() => setShareStatus(null), 6000)
+    } finally {
+      setShareLoading(false)
+    }
+  }
+
+  async function handleUnshare() {
+    if (!activeDoc || shareLoading) return
+    setShareLoading('unsharing')
+    setShareStatus(null)
+    try {
+      await deleteDocShare(activeId)
+      setShareInfo(null)
+      setShareStatus({ ok: true, msg: '✓ Share removed' })
+      setTimeout(() => setShareStatus(null), 4000)
     } catch (err) {
       setShareStatus({ ok: false, error: err.message })
       setTimeout(() => setShareStatus(null), 6000)
@@ -549,15 +591,46 @@ export default function DocsSidePanel() {
                 PDF
               </button>
               <div className="flex-1" />
-              <button
-                onClick={handleShare}
-                disabled={shareLoading}
-                title="Copy share link"
-                className="flex items-center gap-1 rounded px-2 py-1 text-[10px] font-medium text-primary hover:bg-accent transition-colors disabled:opacity-50"
-              >
-                <Link className="h-3 w-3" />
-                {shareLoading ? 'Sharing…' : 'Share'}
-              </button>
+              {shareInfo ? (
+                <>
+                  <a
+                    href={shareInfo.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    title="Open share link"
+                    className="flex items-center gap-1 rounded px-2 py-1 text-[10px] font-medium text-primary hover:bg-accent transition-colors"
+                  >
+                    <Link className="h-3 w-3" />
+                    Shared ↗
+                  </a>
+                  <button
+                    onClick={handleUpdate}
+                    disabled={!!shareLoading}
+                    title="Update shared content"
+                    className="flex items-center gap-1 rounded px-2 py-1 text-[10px] font-medium text-muted-foreground hover:bg-accent transition-colors disabled:opacity-50"
+                  >
+                    {shareLoading === 'updating' ? 'Updating…' : 'Update'}
+                  </button>
+                  <button
+                    onClick={handleUnshare}
+                    disabled={!!shareLoading}
+                    title="Remove share"
+                    className="flex items-center gap-1 rounded px-2 py-1 text-[10px] font-medium text-destructive hover:bg-accent transition-colors disabled:opacity-50"
+                  >
+                    {shareLoading === 'unsharing' ? 'Removing…' : 'Unshare'}
+                  </button>
+                </>
+              ) : (
+                <button
+                  onClick={handleShare}
+                  disabled={!!shareLoading}
+                  title="Create share link"
+                  className="flex items-center gap-1 rounded px-2 py-1 text-[10px] font-medium text-primary hover:bg-accent transition-colors disabled:opacity-50"
+                >
+                  <Link className="h-3 w-3" />
+                  {shareLoading === 'sharing' ? 'Sharing…' : 'Share'}
+                </button>
+              )}
             </div>
             {shareStatus && (
               <div className={cn(
@@ -567,8 +640,8 @@ export default function DocsSidePanel() {
                   : 'bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-400'
               )}>
                 {shareStatus.ok
-                  ? <>✓ Link copied! <span className="font-mono opacity-70 truncate max-w-[180px]">{shareStatus.url}</span></>
-                  : <>✗ {shareStatus.error ?? 'Failed to share'}</>
+                  ? <>{shareStatus.msg}{shareStatus.url && <span className="font-mono opacity-70 truncate max-w-[160px]">{shareStatus.url}</span>}</>
+                  : <>✗ {shareStatus.error ?? 'Something went wrong'}</>
                 }
               </div>
             )}

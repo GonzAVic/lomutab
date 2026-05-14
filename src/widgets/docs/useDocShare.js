@@ -6,6 +6,8 @@ const supabase = createClient(
   import.meta.env.VITE_SUPABASE_ANON_KEY,
 )
 
+const STORE_KEY = 'doc_shares'
+
 function toBase64Url(str) {
   const bytes = new TextEncoder().encode(str)
   let binary = ''
@@ -15,25 +17,93 @@ function toBase64Url(str) {
   return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '')
 }
 
-/**
- * Uploads a doc to Supabase and returns a short share URL.
- * The full base64 payload is stored in the DB; the URL only contains a nanoid.
- *
- * @param {string} name  — doc title
- * @param {string} html  — Tiptap HTML content
- * @returns {Promise<string>} — full share URL e.g. https://lomutab.com/share?s=abc123&k=doc
- */
-export async function uploadDocShare(name, html) {
-  const id   = nanoid(10)
-  const hash = `#doc=${toBase64Url(JSON.stringify({ name, html }))}`
+function buildHash(name, html) {
+  return `#doc=${toBase64Url(JSON.stringify({ name, html }))}`
+}
+
+function buildUrl(shareId, name) {
+  const params = new URLSearchParams({ k: 'doc', s: shareId })
+  if (name) params.set('t', name)
+  return `https://lomutab.com/share?${params.toString()}`
+}
+
+async function getStore() {
+  return new Promise((resolve) => {
+    chrome.storage.local.get(STORE_KEY, (res) => resolve(res[STORE_KEY] ?? {}))
+  })
+}
+
+async function setStore(store) {
+  return new Promise((resolve) => {
+    chrome.storage.local.set({ [STORE_KEY]: store }, resolve)
+  })
+}
+
+/** Returns share info for a doc if the user is the author, null otherwise. */
+export async function getShareInfo(docId) {
+  const store = await getStore()
+  return store[docId] ?? null
+}
+
+/** Creates a new share. If the doc already has one, returns the existing URL. */
+export async function uploadDocShare(docId, name, html) {
+  const store = await getStore()
+
+  // Already shared — return existing URL without hitting Supabase
+  if (store[docId]) return store[docId].url
+
+  const shareId      = nanoid(10)
+  const deleteToken  = crypto.randomUUID()
+  const hash         = buildHash(name, html)
 
   const { error } = await supabase
     .from('shared_docs')
-    .insert({ id, hash })
+    .insert({ id: shareId, hash, delete_token: deleteToken })
 
   if (error) throw new Error(error.message)
 
-  const params = new URLSearchParams({ k: 'doc', s: id })
-  if (name) params.set('t', name)
-  return `https://lomutab.com/share?${params.toString()}`
+  const url = buildUrl(shareId, name)
+  store[docId] = { share_id: shareId, delete_token: deleteToken, url, shared_at: Date.now() }
+  await setStore(store)
+
+  return url
+}
+
+/** Overwrites the shared content. The URL stays the same. */
+export async function updateDocShare(docId, name, html) {
+  const store = await getStore()
+  const info  = store[docId]
+  if (!info) throw new Error('No share found for this doc')
+
+  const hash = buildHash(name, html)
+
+  const { error } = await supabase.rpc('update_shared_doc', {
+    p_id:    info.share_id,
+    p_token: info.delete_token,
+    p_hash:  hash,
+  })
+
+  if (error) throw new Error(error.message)
+
+  // Update name in URL if it changed
+  const url = buildUrl(info.share_id, name)
+  store[docId] = { ...info, url }
+  await setStore(store)
+
+  return url
+}
+
+/** Deletes the share from Supabase and removes local ownership record. */
+export async function deleteDocShare(docId) {
+  const store = await getStore()
+  const info  = store[docId]
+  if (!info) return
+
+  await supabase.rpc('delete_shared_doc', {
+    p_id:    info.share_id,
+    p_token: info.delete_token,
+  })
+
+  delete store[docId]
+  await setStore(store)
 }
