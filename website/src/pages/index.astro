@@ -303,7 +303,7 @@ import ProWidgetsAccordion from '../components/ProWidgetsAccordion.jsx'
               <li><svg class="check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 8 6 12 14 4"/></svg>Clipboard history<span class="feature-meta">unlimited</span></li>
               <li><svg class="check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 8 6 12 14 4"/></svg>All future Pro widgets</li>
             </ul>
-            <a href="#" class="plan-cta primary">Get Pro</a>
+            <a href="https://lomutab.lemonsqueezy.com/checkout/buy/ad6259b5-72e1-4445-97b9-04852f75606b?media=0&enabled=1655523" id="proCtaBtn" class="plan-cta primary" target="_blank" rel="noopener noreferrer">Get Pro</a>
           </div>
         </div>
       </div>
@@ -493,12 +493,16 @@ import ProWidgetsAccordion from '../components/ProWidgetsAccordion.jsx'
     var toggle = document.getElementById('billingToggle')
     var amount = document.getElementById('proAmount')
     var note   = document.getElementById('proBillingNote')
+    var cta        = document.getElementById('proCtaBtn')
+    var monthlyUrl = 'https://lomutab.lemonsqueezy.com/checkout/buy/ad6259b5-72e1-4445-97b9-04852f75606b?media=0&enabled=1655523'
+    var yearlyUrl  = 'https://lomutab.lemonsqueezy.com/checkout/buy/45ac56f5-f44b-40f9-9fa1-fff13ae03192?media=0&enabled=1648246'
     if (!toggle) return
     toggle.addEventListener('click', function() {
       yearly = !yearly
       toggle.classList.toggle('yearly', yearly)
       amount.textContent = yearly ? '3.25' : '4.99'
       note.textContent   = yearly ? 'Billed $39/yr — 2 months free.' : ' '
+      if (cta) cta.href  = yearly ? yearlyUrl : monthlyUrl
     })
   })()
 

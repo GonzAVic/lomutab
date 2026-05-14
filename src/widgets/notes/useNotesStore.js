@@ -19,12 +19,12 @@ export function useNotesStore() {
   const myWriteIds = useRef(new Set())
 
   useEffect(() => {
-    storage.getLocal([META_KEY]).then((data) => {
+    storage.get([META_KEY]).then((data) => {
       applyMeta(data[META_KEY], setNotes)
     })
 
     function onChanged(changes, area) {
-      if (area !== 'local' || !changes[META_KEY]) return
+      if (area !== 'sync' || !changes[META_KEY]) return
       const newVal = changes[META_KEY].newValue
       if (!newVal) return
       if (myWriteIds.current.has(newVal._wid)) {
@@ -41,12 +41,12 @@ export function useNotesStore() {
   }, [])
 
   const writeMeta = useCallback((updater) => {
-    storage.getLocal([META_KEY]).then((data) => {
+    storage.get([META_KEY]).then((data) => {
       const prev = data[META_KEY] || { notes: {}, order: [] }
       const next = updater(prev)
       const wid = `${Date.now()}-${Math.random()}`
       myWriteIds.current.add(wid)
-      storage.setLocal({ [META_KEY]: { ...next, _wid: wid } })
+      storage.set({ [META_KEY]: { ...next, _wid: wid } })
       applyMeta(next, setNotes)
     })
   }, [])
@@ -75,7 +75,7 @@ export function useNotesStore() {
 
   const deleteNote = useCallback(
     (id) => {
-      storage.setLocal({ [noteContentKey(id)]: null })
+      storage.set({ [noteContentKey(id)]: null })
       writeMeta((prev) => ({
         notes: Object.fromEntries(Object.entries(prev.notes).filter(([k]) => k !== id)),
         order: prev.order.filter((i) => i !== id),
@@ -98,7 +98,7 @@ export function useNoteContent(noteId, editor) {
   // Load content when noteId changes
   useEffect(() => {
     if (!editor || !noteId) return
-    storage.getLocal([noteContentKey(noteId)]).then((data) => {
+    storage.get([noteContentKey(noteId)]).then((data) => {
       const saved = data[noteContentKey(noteId)]
       // Support both old (raw TiptapJSON) and new ({ content, _wid }) format
       // false = don't emit onUpdate, avoids triggering a spurious save on load
@@ -112,7 +112,7 @@ export function useNoteContent(noteId, editor) {
     const key = noteContentKey(noteId)
 
     function onChanged(changes, area) {
-      if (area !== 'local' || !changes[key]) return
+      if (area !== 'sync' || !changes[key]) return
       const newVal = changes[key].newValue
       if (!newVal) return
       if (myWriteIds.current.has(newVal._wid)) {
@@ -140,7 +140,7 @@ export function useNoteContent(noteId, editor) {
         if (!id) return
         const wid = `${Date.now()}-${Math.random()}`
         myWriteIds.current.add(wid)
-        storage.setLocal({ [noteContentKey(id)]: { content, _wid: wid } })
+        storage.set({ [noteContentKey(id)]: { content, _wid: wid } })
       }, 800)
     },
     []

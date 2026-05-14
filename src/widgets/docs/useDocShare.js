@@ -29,13 +29,13 @@ function buildUrl(shareId, name) {
 
 async function getStore() {
   return new Promise((resolve) => {
-    chrome.storage.local.get(STORE_KEY, (res) => resolve(res[STORE_KEY] ?? {}))
+    chrome.storage.sync.get(STORE_KEY, (res) => resolve(res[STORE_KEY] ?? {}))
   })
 }
 
 async function setStore(store) {
   return new Promise((resolve) => {
-    chrome.storage.local.set({ [STORE_KEY]: store }, resolve)
+    chrome.storage.sync.set({ [STORE_KEY]: store }, resolve)
   })
 }
 

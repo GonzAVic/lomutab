@@ -13,7 +13,7 @@ function useClipboardHistory() {
   const [history, setHistory] = useState([])
 
   const load = useCallback(() => {
-    chrome.storage.local.get([STORAGE_KEY], (data) => {
+    chrome.storage.sync.get([STORAGE_KEY], (data) => {
       setHistory(data[STORAGE_KEY] ?? [])
     })
   }, [])
@@ -28,14 +28,14 @@ function useClipboardHistory() {
   }, [load])
 
   function remove(ts) {
-    chrome.storage.local.get([STORAGE_KEY], (data) => {
+    chrome.storage.sync.get([STORAGE_KEY], (data) => {
       const next = (data[STORAGE_KEY] ?? []).filter((e) => e.ts !== ts)
-      chrome.storage.local.set({ [STORAGE_KEY]: next })
+      chrome.storage.sync.set({ [STORAGE_KEY]: next })
     })
   }
 
   function clearAll() {
-    chrome.storage.local.set({ [STORAGE_KEY]: [] })
+    chrome.storage.sync.set({ [STORAGE_KEY]: [] })
   }
 
   return { history, remove, clearAll }

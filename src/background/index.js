@@ -44,7 +44,8 @@ chrome.storage.onChanged.addListener((changes, area) => {
 })
 
 const CLIPBOARD_KEY = 'clipboard_history'
-const CLIPBOARD_MAX = 50
+const CLIPBOARD_MAX = 20
+const CLIPBOARD_ENTRY_MAX = 500
 
 // ── Screenshot ────────────────────────────────────────────────────────────────
 function getActiveTab(cb) {
@@ -122,13 +123,13 @@ chrome.runtime.onMessageExternal.addListener((message, sender, sendResponse) => 
     const { name, html } = message
     const id = `n_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 5)}`
     const now = Date.now()
-    chrome.storage.local.get(['notes_meta'], (data) => {
+    chrome.storage.sync.get(['notes_meta'], (data) => {
       const prev = data.notes_meta || { notes: {}, order: [] }
       const next = {
         notes: { ...prev.notes, [id]: { id, name: name || 'Imported note', updatedAt: now } },
         order: [id, ...prev.order],
       }
-      chrome.storage.local.set({ notes_meta: next, [`note_content_${id}`]: { content: html } }, () => {
+      chrome.storage.sync.set({ notes_meta: next, [`note_content_${id}`]: { content: html } }, () => {
         sendResponse({ ok: true, id })
       })
     })
@@ -159,13 +160,14 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 
   if (message.type === 'LOMU_CLIPBOARD') {
-    const text = message.text?.trim()
-    if (!text) return
-    chrome.storage.local.get([CLIPBOARD_KEY], (data) => {
+    const raw = message.text?.trim()
+    if (!raw) return
+    const text = raw.length > CLIPBOARD_ENTRY_MAX ? raw.slice(0, CLIPBOARD_ENTRY_MAX) + '…' : raw
+    chrome.storage.sync.get([CLIPBOARD_KEY], (data) => {
       const history = data[CLIPBOARD_KEY] ?? []
       const deduped = history.filter((e) => e.text !== text)
       const next = [{ text, ts: Date.now() }, ...deduped].slice(0, CLIPBOARD_MAX)
-      chrome.storage.local.set({ [CLIPBOARD_KEY]: next })
+      chrome.storage.sync.set({ [CLIPBOARD_KEY]: next })
     })
   }
 })

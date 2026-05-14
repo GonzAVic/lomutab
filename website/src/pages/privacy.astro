@@ -89,6 +89,12 @@ import Base from '../layouts/Base.astro'
               <p>When you click "Share" on a note, the note's content is URL-encoded and embedded in a <code>lomutab.com/share</code> link. The content travels via URL parameter — it is not stored on any server. Anyone who receives the link can read the note content. You control whether you share the link.</p>
             </div>
             <div class="priv-service">
+              <div class="priv-service-name">Document sharing <span>supabase.com (AWS us-east-1)</span></div>
+              <p>When you click "Share" on a document, the document's HTML content is uploaded to our Supabase database. A short URL (<code>lomutab.com/share?s=…</code>) is generated and copied to your clipboard. The content is stored on Supabase's servers (AWS us-east-1) for up to 90 days.</p>
+              <p>Only the content you explicitly click "Share" on is uploaded. Documents you never share are never sent anywhere. You can delete a shared document at any time using the "Unshare" button in the extension — this permanently removes the content from our servers. If you reinstall the extension or use a different device, the ownership token needed to delete the share is no longer available and the share will expire automatically after 90 days.</p>
+              <p>We do not access shared document content except for routine infrastructure operations (backups, security monitoring). Your IP address is logged temporarily by Supabase's infrastructure. Supabase privacy policy: <a href="https://supabase.com/privacy" target="_blank" rel="noopener noreferrer">supabase.com/privacy</a>.</p>
+            </div>
+            <div class="priv-service">
               <div class="priv-service-name">Google Fonts</div>
               <p>The lomutab.com website (not the extension) loads Inter and JetBrains Mono from Google Fonts. Google may log the request. The extension itself does not contact Google Fonts.</p>
             </div>
@@ -114,11 +120,11 @@ import Base from '../layouts/Base.astro'
           <h2>8. Your rights (GDPR / CCPA)</h2>
           <p>Because all data is stored locally on your device, you retain full control at all times:</p>
           <ul>
-            <li><strong>Access:</strong> All data is readable directly in the extension UI or via <code>chrome.storage</code> DevTools.</li>
-            <li><strong>Deletion:</strong> Clear extension data from <code>chrome://extensions</code> or uninstall. Clipboard history can be cleared from the side panel. Notes can be deleted individually.</li>
-            <li><strong>Portability:</strong> Notes can be exported. There is no server-side data to request.</li>
+            <li><strong>Access:</strong> All local data is readable directly in the extension UI or via <code>chrome.storage</code> DevTools. Shared documents are stored server-side and accessible via the share URL.</li>
+            <li><strong>Deletion:</strong> Clear extension data from <code>chrome://extensions</code> or uninstall. Clipboard history can be cleared from the side panel. Notes can be deleted individually. Shared documents can be permanently deleted using "Unshare" in the extension.</li>
+            <li><strong>Portability:</strong> Notes and documents can be exported locally. Shared documents expire automatically after 90 days.</li>
           </ul>
-          <p>For residents of California (CCPA) or the European Union (GDPR): since we do not collect, sell, or share your personal data, most statutory obligations do not apply. We do not sell data to third parties. Ever.</p>
+          <p>For residents of California (CCPA) or the European Union (GDPR): we do not sell, rent, or share your personal data with third parties for commercial purposes. The only server-side data we hold is the content of documents you have explicitly chosen to share — which you can delete at any time via "Unshare".</p>
         </section>
 
         <section class="priv-section">

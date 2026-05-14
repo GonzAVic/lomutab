@@ -17,12 +17,12 @@ export function useTriggersStore() {
   const myWriteIds = useRef(new Set())
 
   useEffect(() => {
-    storage.getLocal([STORE_KEY]).then((data) => {
+    storage.get([STORE_KEY]).then((data) => {
       applyStore(data[STORE_KEY], setTriggers)
     })
 
     function onChanged(changes, area) {
-      if (area !== 'local' || !changes[STORE_KEY]) return
+      if (area !== 'sync' || !changes[STORE_KEY]) return
       const newVal = changes[STORE_KEY].newValue
       if (!newVal) return
       if (myWriteIds.current.has(newVal._wid)) {
@@ -39,12 +39,12 @@ export function useTriggersStore() {
   }, [])
 
   const write = useCallback((updater) => {
-    storage.getLocal([STORE_KEY]).then((data) => {
+    storage.get([STORE_KEY]).then((data) => {
       const prev = data[STORE_KEY] || { triggers: {}, order: [] }
       const next = updater(prev)
       const wid = `${Date.now()}-${Math.random()}`
       myWriteIds.current.add(wid)
-      storage.setLocal({ [STORE_KEY]: { ...next, _wid: wid } })
+      storage.set({ [STORE_KEY]: { ...next, _wid: wid } })
       applyStore(next, setTriggers)
     })
   }, [])

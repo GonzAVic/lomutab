@@ -192,12 +192,21 @@ export default function SettingsPanel() {
                     </li>
                   ))}
                 </ul>
-                <button
-                  onClick={() => PLANS.pro.lemonsqueezy.storeUrl && window.open(PLANS.pro.lemonsqueezy.storeUrl, '_blank')}
-                  className="w-full rounded-lg bg-primary py-2 text-xs font-semibold text-primary-foreground hover:opacity-90 transition-opacity"
-                >
-                  Get Pro · ${PLANS.pro.price.monthly}/mo or ${PLANS.pro.price.yearly}/yr
-                </button>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    onClick={() => PLANS.pro.lemonsqueezy.monthlyUrl && window.open(PLANS.pro.lemonsqueezy.monthlyUrl, '_blank')}
+                    className="rounded-lg bg-primary py-2 text-xs font-semibold text-primary-foreground hover:opacity-90 transition-opacity"
+                  >
+                    Monthly · ${PLANS.pro.price.monthly}/mo
+                  </button>
+                  <button
+                    onClick={() => PLANS.pro.lemonsqueezy.yearlyUrl && window.open(PLANS.pro.lemonsqueezy.yearlyUrl, '_blank')}
+                    className="relative rounded-lg bg-primary py-2 text-xs font-semibold text-primary-foreground hover:opacity-90 transition-opacity"
+                  >
+                    Yearly · ${PLANS.pro.price.yearly}/yr
+                    <span className="absolute -top-2 -right-1 rounded-full bg-green-500 px-1.5 py-px text-[9px] font-bold leading-none text-white">-35%</span>
+                  </button>
+                </div>
               </div>
 
               {/* License key input */}

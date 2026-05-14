@@ -22,11 +22,12 @@ export const PLANS = {
       monthly: 4.99,
       yearly: 39,
     },
-    // Fill in after creating products in Lemon Squeezy
     lemonsqueezy: {
-      monthlyVariantId: null,
-      yearlyVariantId: null,
-      storeUrl: null,
+      monthlyVariantId: 1655523,
+      yearlyVariantId: 1648246,
+      monthlyUrl: 'https://lomutab.lemonsqueezy.com/checkout/buy/ad6259b5-72e1-4445-97b9-04852f75606b?media=0&enabled=1655523',
+      yearlyUrl:  'https://lomutab.lemonsqueezy.com/checkout/buy/45ac56f5-f44b-40f9-9fa1-fff13ae03192?media=0&enabled=1648246',
+      storeUrl:   'https://lomutab.lemonsqueezy.com/checkout/buy/ad6259b5-72e1-4445-97b9-04852f75606b?media=0&enabled=1655523',
     },
   },
 }
