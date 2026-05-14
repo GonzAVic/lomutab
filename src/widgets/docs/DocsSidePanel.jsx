@@ -17,6 +17,7 @@ import {
 import TurndownService from 'turndown'
 import { cn } from '@/shared/utils'
 import { useDocsStore, useDocContent } from './useDocsStore'
+import { uploadDocShare } from './useDocShare'
 import { StepBlock } from './StepBlock'
 
 const ScreenshotEditor = lazy(() => import('../screenshot/ScreenshotEditor'))
@@ -79,15 +80,6 @@ function toBase64Url(str) {
   return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '')
 }
 
-function buildShareURL(name, html) {
-  const b64 = toBase64Url(JSON.stringify({ name, html }))
-  const params = name ? `?t=${encodeURIComponent(name)}&k=doc` : '?k=doc'
-  return `https://lomutab.com/share/${params}#doc=${b64}`
-}
-
-function shareSizeKB(url) {
-  return Math.round(url.length / 1024)
-}
 
 export default function DocsSidePanel() {
   const { docs, createDoc, renameDoc, deleteDoc, updatePreview } = useDocsStore()
@@ -95,7 +87,8 @@ export default function DocsSidePanel() {
   const [renaming, setRenaming] = useState(null)
   const [capturing, setCapturing] = useState(false)
   const [annotateState, setAnnotateState] = useState(null) // null | { dataURL }
-  const [shareStatus, setShareStatus] = useState(null) // null | { kb, ok, url }
+  const [shareStatus, setShareStatus] = useState(null) // null | { ok, url, error }
+  const [shareLoading, setShareLoading] = useState(false)
   const fileInputRef = useRef(null)
   const saveRef = useRef(null)
   const previewTimer = useRef(null)
@@ -356,14 +349,21 @@ export default function DocsSidePanel() {
     setTimeout(() => URL.revokeObjectURL(url), 30000)
   }
 
-  function handleShare() {
-    if (!editor || !activeDoc) return
-    const url = buildShareURL(activeDoc.name, editor.getHTML())
-    const kb = shareSizeKB(url)
-    const level = kb < 200 ? 'ok' : kb < 800 ? 'warn' : 'error'
-    if (level !== 'error') navigator.clipboard.writeText(url).catch(() => {})
-    setShareStatus({ kb, ok: level, url })
-    setTimeout(() => setShareStatus(null), 5000)
+  async function handleShare() {
+    if (!editor || !activeDoc || shareLoading) return
+    setShareLoading(true)
+    setShareStatus(null)
+    try {
+      const url = await uploadDocShare(activeDoc.name, editor.getHTML())
+      navigator.clipboard.writeText(url).catch(() => {})
+      setShareStatus({ ok: true, url })
+      setTimeout(() => setShareStatus(null), 6000)
+    } catch (err) {
+      setShareStatus({ ok: false, error: err.message })
+      setTimeout(() => setShareStatus(null), 6000)
+    } finally {
+      setShareLoading(false)
+    }
   }
 
   function insertEmptyStep() {
@@ -551,28 +551,25 @@ export default function DocsSidePanel() {
               <div className="flex-1" />
               <button
                 onClick={handleShare}
+                disabled={shareLoading}
                 title="Copy share link"
-                className="flex items-center gap-1 rounded px-2 py-1 text-[10px] font-medium text-primary hover:bg-accent transition-colors"
+                className="flex items-center gap-1 rounded px-2 py-1 text-[10px] font-medium text-primary hover:bg-accent transition-colors disabled:opacity-50"
               >
                 <Link className="h-3 w-3" />
-                Share
+                {shareLoading ? 'Sharing…' : 'Share'}
               </button>
             </div>
             {shareStatus && (
               <div className={cn(
                 'rounded px-2 py-1 text-[10px] flex items-center gap-1.5',
-                shareStatus.ok === 'ok'
+                shareStatus.ok
                   ? 'bg-green-50 text-green-700 dark:bg-green-950/40 dark:text-green-400'
-                  : shareStatus.ok === 'warn'
-                  ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400'
                   : 'bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-400'
               )}>
-                {shareStatus.ok === 'ok' && '✓ Link copied!'}
-                {shareStatus.ok === 'warn' && '⚠ Large link —'}
-                {shareStatus.ok === 'error' && '✗ Too large to share —'}
-                <span className="font-mono">{shareStatus.kb} KB</span>
-                {shareStatus.ok === 'warn' && <span className="opacity-70">may not work in all apps</span>}
-                {shareStatus.ok === 'error' && <span className="opacity-70">use Download HTML instead</span>}
+                {shareStatus.ok
+                  ? <>✓ Link copied! <span className="font-mono opacity-70 truncate max-w-[180px]">{shareStatus.url}</span></>
+                  : <>✗ {shareStatus.error ?? 'Failed to share'}</>
+                }
               </div>
             )}
           </div>

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react'
+import { supabase } from '../lib/supabase'
 import { useEditor, EditorContent } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import TaskList from '@tiptap/extension-task-list'
@@ -583,6 +584,23 @@ export default function ShareApp() {
 
   useEffect(() => {
     const cta = CTA_OPTIONS[Math.floor(Math.random() * CTA_OPTIONS.length)]
+    const s = new URLSearchParams(window.location.search).get('s')
+    if (s) {
+      // Doc stored in Supabase — fetch hash and resolve
+      supabase
+        .from('shared_docs')
+        .select('hash')
+        .eq('id', s)
+        .single()
+        .then(({ data, error }) => {
+          if (error || !data) {
+            setView({ type: 'empty', title: 'Not found', sub: 'This link has expired or does not exist.', cta })
+            return
+          }
+          resolveView(data.hash, cta)
+        })
+      return
+    }
     resolveView(window.location.hash, cta)
   }, [])
 
