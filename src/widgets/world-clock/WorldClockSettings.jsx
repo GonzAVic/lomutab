@@ -3,6 +3,8 @@ import { Plus, Trash2 } from 'lucide-react'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
+import ProGate from '@/shared/ProGate'
+import { usePro } from '@/shared/ProContext'
 
 const TIMEZONES = Intl.supportedValuesOf('timeZone')
 
@@ -21,6 +23,7 @@ const PRESETS = [
 
 export default function WorldClockSettings({ config, onChange }) {
   const { clocks = [], format = '24h' } = config
+  const { isPro } = usePro()
   const [newLabel, setNewLabel] = useState('')
   const [newTz, setNewTz] = useState('')
 
@@ -30,6 +33,7 @@ export default function WorldClockSettings({ config, onChange }) {
 
   function addClock() {
     if (!newTz) return
+    if (!isPro && clocks.length >= 3) return
     const label = newLabel.trim() || newTz.split('/').pop().replace(/_/g, ' ')
     set('clocks', [...clocks, { label, timezone: newTz }])
     setNewLabel('')
@@ -38,6 +42,7 @@ export default function WorldClockSettings({ config, onChange }) {
 
   function addPreset(preset) {
     if (clocks.some((c) => c.timezone === preset.timezone)) return
+    if (!isPro && clocks.length >= 3) return
     set('clocks', [...clocks, preset])
   }
 
@@ -85,6 +90,11 @@ export default function WorldClockSettings({ config, onChange }) {
           </div>
         </div>
       )}
+
+      {/* Upgrade prompt when free limit reached */}
+      <ProGate feature="worldclock:max" label="World Clock" variant="inline" count={clocks.length}>
+        <span />
+      </ProGate>
 
       {/* Add custom */}
       <div className="space-y-1.5">

@@ -43,6 +43,7 @@ export const FEATURES = {
   // Free widgets — always available
   'widget:clock':         { tier: 'free' },
   'widget:world-clock':   { tier: 'free' },
+  'worldclock:max':       { tier: 'free', limits: { free: 3, pro: Infinity } },
   'widget:calculator':    { tier: 'free' },
   'widget:bookmarks':     { tier: 'free' },
   'widget:notes':         { tier: 'free' },

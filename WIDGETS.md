@@ -230,13 +230,11 @@ Capture the current browser tab, annotate it, and share or export it — all wit
 - Drop shadow on screenshot
 
 **Export**
-- Download as PNG (full native resolution) — Pro
-- Copy to clipboard as PNG — Free
-- Share link (opens `lomutab.com/share` with image embedded) — Pro
+- Download as PNG (full native resolution)
+- Copy to clipboard as PNG
+- Share link (opens `lomutab.com/share` with image embedded)
 
-**Free vs Pro**
-- Free: capture + full annotation tools + copy to clipboard
-- Pro: export as PNG file + share link
+**Plan: Free — all features included**
 
 ---
 

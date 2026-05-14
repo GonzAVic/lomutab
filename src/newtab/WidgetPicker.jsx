@@ -5,7 +5,7 @@ import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/u
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { ProBadge } from '@/shared/ProGate'
-import { isProFeature } from '@/shared/plans'
+import { isProFeature, PLANS } from '@/shared/plans'
 import { usePro } from '@/shared/ProContext'
 
 const CATEGORIES = ['all', 'utilities', 'productivity', 'info']
@@ -31,6 +31,11 @@ export default function WidgetPicker({ open, onOpenChange, onAdd }) {
   })
 
   function handleAdd(widgetId) {
+    if (isProFeature(`widget:${widgetId}`) && !isPro) {
+      const url = PLANS.pro.lemonsqueezy.storeUrl
+      if (url) window.open(url, '_blank')
+      return
+    }
     onAdd(widgetId)
     onOpenChange(false)
   }

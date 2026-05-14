@@ -9,6 +9,8 @@ import { Bold, Italic, Heading2, List, ListOrdered, Code, Plus, Pencil, Trash2, 
 import { cn } from '@/shared/utils'
 import { useNotesStore, useNoteContent } from './useNotesStore'
 import { buildNoteShareUrl } from './shareNote'
+import ProGate from '@/shared/ProGate'
+import { usePro } from '@/shared/ProContext'
 
 function ToolbarButton({ onClick, active, children, title }) {
   return (
@@ -51,6 +53,7 @@ function ShareNoteButton({ editor, noteName }) {
 
 export default function NotesSidePanel() {
   const { notes, createNote, renameNote, deleteNote } = useNotesStore()
+  const { isPro } = usePro()
   const [activeId, setActiveId] = useState(null)
   const [renaming, setRenaming] = useState(null)
 
@@ -83,6 +86,7 @@ export default function NotesSidePanel() {
   saveRef.current = save
 
   function handleCreate() {
+    if (!isPro && notes.length >= 1) return
     const id = createNote('Untitled')
     setActiveId(id)
   }
@@ -165,6 +169,11 @@ export default function NotesSidePanel() {
           ))}
         </div>
       )}
+
+      {/* Upgrade prompt when free limit reached */}
+      <ProGate feature="notes:max" label="Notes" variant="inline" count={notes.length}>
+        <span />
+      </ProGate>
 
       {/* Empty state */}
       {notes.length === 0 && (

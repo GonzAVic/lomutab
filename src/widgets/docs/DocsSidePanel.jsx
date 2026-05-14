@@ -18,6 +18,8 @@ import TurndownService from 'turndown'
 import { cn } from '@/shared/utils'
 import { useDocsStore, useDocContent } from './useDocsStore'
 import { uploadDocShare, updateDocShare, deleteDocShare, getShareInfo } from './useDocShare'
+import ProGate from '@/shared/ProGate'
+import { usePro } from '@/shared/ProContext'
 import { StepBlock } from './StepBlock'
 
 const ScreenshotEditor = lazy(() => import('../screenshot/ScreenshotEditor'))
@@ -83,6 +85,7 @@ function toBase64Url(str) {
 
 export default function DocsSidePanel() {
   const { docs, createDoc, renameDoc, deleteDoc, updatePreview } = useDocsStore()
+  const { isPro } = usePro()
   const [activeId, setActiveId] = useState(null)
   const [renaming, setRenaming] = useState(null)
   const [capturing, setCapturing] = useState(false)
@@ -176,6 +179,7 @@ export default function DocsSidePanel() {
   saveRef.current = save
 
   function handleCreate() {
+    if (!isPro && docs.length >= 1) return
     const id = createDoc('Untitled')
     setActiveId(id)
   }
@@ -482,6 +486,11 @@ export default function DocsSidePanel() {
           <Plus className="h-3.5 w-3.5" />
         </button>
       </div>
+
+      {/* Upgrade prompt when free limit reached */}
+      <ProGate feature="docs:max" label="Docs" variant="inline" count={docs.length}>
+        <span />
+      </ProGate>
 
       {/* Empty state */}
       {docs.length === 0 && (

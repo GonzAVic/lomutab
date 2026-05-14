@@ -2,8 +2,8 @@ import React, { useState } from 'react'
 import { Plus, Pencil, Trash2, ArrowLeft, X } from 'lucide-react'
 import { cn } from '@/shared/utils'
 import { useTriggersStore } from './useTriggersStore'
-
-const FREE_LIMIT = 3
+import { usePro } from '@/shared/ProContext'
+import ProGate from '@/shared/ProGate'
 
 const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE']
 
@@ -170,6 +170,7 @@ function TriggerForm({ initial, onSave, onBack }) {
 export default function HttpTriggersSettings({ config, onChange }) {
   const { selectedIds = [] } = config
   const { triggers, createTrigger, updateTrigger, deleteTrigger } = useTriggersStore()
+  const { isPro } = usePro()
   const [editing, setEditing] = useState(null)
 
   function toggleSelected(id) {
@@ -184,8 +185,8 @@ export default function HttpTriggersSettings({ config, onChange }) {
     if (isExisting) {
       updateTrigger(trigger)
     } else {
+      if (!isPro && triggers.length >= 1) { setEditing(null); return }
       const newId = createTrigger(trigger)
-      // Auto-select newly created trigger in this instance
       onChange({ ...config, selectedIds: [...selectedIds, newId] })
     }
     setEditing(null)
@@ -201,8 +202,6 @@ export default function HttpTriggersSettings({ config, onChange }) {
   if (editing) {
     return <TriggerForm initial={editing} onSave={handleSave} onBack={() => setEditing(null)} />
   }
-
-  const atLimit = triggers.length >= FREE_LIMIT
 
   return (
     <div className="flex flex-col gap-3">
@@ -238,14 +237,7 @@ export default function HttpTriggersSettings({ config, onChange }) {
         ))}
       </div>
 
-      {atLimit ? (
-        <div className="rounded-lg border border-dashed px-3 py-3 text-center">
-          <p className="text-xs text-muted-foreground">
-            Free plan includes up to {FREE_LIMIT} triggers.
-          </p>
-          <p className="mt-0.5 text-xs font-semibold text-primary">Upgrade to Pro for unlimited.</p>
-        </div>
-      ) : (
+      <ProGate feature="panel:webhook" label="Webhook triggers" variant="inline" count={triggers.length}>
         <button
           onClick={() => setEditing(emptyTrigger())}
           className="flex w-full items-center justify-center gap-2 rounded-lg border border-dashed py-2.5 text-sm text-muted-foreground hover:border-primary hover:text-primary transition-colors"
@@ -253,7 +245,7 @@ export default function HttpTriggersSettings({ config, onChange }) {
           <Plus className="h-4 w-4" />
           Add trigger
         </button>
-      )}
+      </ProGate>
     </div>
   )
 }
