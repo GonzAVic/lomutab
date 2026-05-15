@@ -4,6 +4,24 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>New Tab</title>
+    <script>
+      // Apply theme synchronously before React mounts to avoid flash
+      ;(function () {
+        try {
+          chrome.storage.sync.get(['colorMode'], function (data) {
+            var mode = data.colorMode || 'system'
+            var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
+            var isDark = mode === 'dark' || (mode === 'system' && prefersDark)
+            document.documentElement.classList.toggle('dark', isDark)
+          })
+        } catch (e) {
+          // Fallback: apply system preference immediately
+          if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark')
+          }
+        }
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

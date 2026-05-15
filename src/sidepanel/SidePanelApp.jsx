@@ -3,6 +3,7 @@ import { WIDGET_REGISTRY } from '../widgets/registry'
 import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from '../components/ui/tooltip'
 import * as Icons from 'lucide-react'
 import { useSidePanelModules } from '../shared/useSidePanelModules'
+import { useAppearance } from '../shared/useAppearance'
 
 const ALL_SIDE_PANEL_WIDGETS = WIDGET_REGISTRY.filter((w) => w.sidePanelComponent)
 const LAST_VIEW_KEY = 'sidepanel_last_view'
@@ -40,6 +41,7 @@ export default function SidePanelApp() {
   const [activeId, setActiveId] = useState(null)
   const currentTab = useCurrentTab()
   const { isEnabled } = useSidePanelModules()
+  useAppearance()
 
   const SIDE_PANEL_WIDGETS = ALL_SIDE_PANEL_WIDGETS.filter((w) => isEnabled(w.id))
 

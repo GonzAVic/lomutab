@@ -8,12 +8,21 @@ import WidgetPicker from './WidgetPicker'
 import PresetPicker from './PresetPicker'
 import StatusBar from './StatusBar'
 import SettingsDrawer from '@/settings/SettingsDrawer'
+import { usePro } from '@/shared/ProContext'
+import { getLimit } from '@/shared/plans'
+import { useAppearance } from '@/shared/useAppearance'
+
+const FREE_WIDGET_LIMIT = 6
 
 export default function App() {
   const [pickerOpen, setPickerOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [skippedPreset, setSkippedPreset] = useState(false)
   const { layout, widgets, loaded, addWidget, removeWidget, updateWidgetConfig, onLayoutChange, applyPreset } = useLayout()
+  const { isPro } = usePro()
+  useAppearance() // ensures theme is applied and reactive from app root
+
+  const gridFull = !isPro && layout.length >= FREE_WIDGET_LIMIT
 
   if (!loaded) return null
 
@@ -85,6 +94,7 @@ export default function App() {
           open={pickerOpen}
           onOpenChange={setPickerOpen}
           onAdd={addWidget}
+          gridFull={gridFull}
         />
 
         <SettingsDrawer

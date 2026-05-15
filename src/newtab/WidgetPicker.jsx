@@ -7,10 +7,11 @@ import { Badge } from '@/components/ui/badge'
 import { ProBadge } from '@/shared/ProGate'
 import { isProFeature, PLANS } from '@/shared/plans'
 import { usePro } from '@/shared/ProContext'
+import { Lock, Zap } from 'lucide-react'
 
 const CATEGORIES = ['all', 'utilities', 'productivity', 'info']
 
-export default function WidgetPicker({ open, onOpenChange, onAdd }) {
+export default function WidgetPicker({ open, onOpenChange, onAdd, gridFull }) {
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('all')
   const { isPro } = usePro()
@@ -36,6 +37,7 @@ export default function WidgetPicker({ open, onOpenChange, onAdd }) {
       if (url) window.open(url, '_blank')
       return
     }
+    if (gridFull) return
     onAdd(widgetId)
     onOpenChange(false)
   }
@@ -50,6 +52,21 @@ export default function WidgetPicker({ open, onOpenChange, onAdd }) {
           <DrawerTitle>Add Widget</DrawerTitle>
         </DrawerHeader>
         <div className="flex flex-1 flex-col gap-4 overflow-hidden p-4 pb-8">
+          {gridFull && (
+            <div className="flex items-start gap-2.5 rounded-lg border border-dashed px-3 py-2.5 text-xs text-muted-foreground">
+              <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
+              <span className="flex-1">
+                Free plan includes up to 6 widgets.{' '}
+                <button
+                  onClick={() => { const u = PLANS.pro.lemonsqueezy.storeUrl; if (u) window.open(u, '_blank') }}
+                  className="text-primary underline-offset-2 hover:underline"
+                >
+                  Upgrade to Pro
+                </button>
+                {' '}for unlimited.
+              </span>
+            </div>
+          )}
           <Input
             ref={searchRef}
             placeholder="Search widgets…"
