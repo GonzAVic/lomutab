@@ -70,5 +70,31 @@ export function useLayout() {
     persist(newLayout, widgets)
   }
 
-  return { layout, widgets, loaded, addWidget, removeWidget, updateWidgetConfig, onLayoutChange }
+  function applyPreset(preset) {
+    const newLayout = []
+    const newWidgets = {}
+    preset.widgets.forEach((item) => {
+      const descriptor = WIDGET_REGISTRY.find((w) => w.id === item.widgetId)
+      if (!descriptor) return
+      const instanceId = `${item.widgetId}-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`
+      newLayout.push({
+        i: instanceId,
+        x: item.x,
+        y: item.y,
+        w: item.w,
+        h: item.h,
+        minW: descriptor.minSize?.w ?? 1,
+        minH: descriptor.minSize?.h ?? 1,
+      })
+      newWidgets[instanceId] = {
+        widgetId: item.widgetId,
+        config: { ...(descriptor.defaultConfig ?? {}), ...(item.config ?? {}) },
+      }
+    })
+    setLayout(newLayout)
+    setWidgets(newWidgets)
+    persist(newLayout, newWidgets)
+  }
+
+  return { layout, widgets, loaded, addWidget, removeWidget, updateWidgetConfig, onLayoutChange, applyPreset }
 }

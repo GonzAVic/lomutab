@@ -7,6 +7,7 @@ import { usePro } from '@/shared/ProContext'
 import { PLANS } from '@/shared/plans'
 import { useSidePanelModules } from '@/shared/useSidePanelModules'
 import { WIDGET_REGISTRY } from '@/widgets/registry'
+import { PRESETS } from '@/newtab/presets'
 
 const SIDE_PANEL_FEATURES = WIDGET_REGISTRY.filter((w) => w.sidePanelComponent)
 
@@ -115,7 +116,7 @@ function LicenseInput({ onActivate }) {
   )
 }
 
-export default function SettingsPanel() {
+export default function SettingsPanel({ onApplyPreset }) {
   const { colorMode, setMode } = useAppearance()
   const { isPro, plan, licenseKey, activate, deactivate, isLoading } = usePro()
 
@@ -222,6 +223,24 @@ export default function SettingsPanel() {
         <SidePanelSection />
 
         {/* About */}
+        {onApplyPreset && (
+          <Section title="Layout">
+            <p className="text-xs text-muted-foreground mb-2">Apply a starter layout. This will replace your current grid.</p>
+            <div className="grid grid-cols-2 gap-2">
+              {PRESETS.map((preset) => (
+                <button
+                  key={preset.id}
+                  onClick={() => onApplyPreset(preset)}
+                  className="flex items-center gap-2 rounded-lg border px-3 py-2 text-left text-xs transition-colors hover:border-primary hover:bg-accent"
+                >
+                  <span className="text-base">{preset.emoji}</span>
+                  <span className="font-medium">{preset.name}</span>
+                </button>
+              ))}
+            </div>
+          </Section>
+        )}
+
         <Section title="About">
           <div className="space-y-1.5 text-xs text-muted-foreground">
             <div className="flex justify-between">

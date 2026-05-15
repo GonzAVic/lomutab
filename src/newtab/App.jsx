@@ -5,13 +5,15 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { useLayout } from './useLayout'
 import GridLayout from './GridLayout'
 import WidgetPicker from './WidgetPicker'
+import PresetPicker from './PresetPicker'
 import StatusBar from './StatusBar'
 import SettingsDrawer from '@/settings/SettingsDrawer'
 
 export default function App() {
   const [pickerOpen, setPickerOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
-  const { layout, widgets, loaded, addWidget, removeWidget, updateWidgetConfig, onLayoutChange } = useLayout()
+  const [skippedPreset, setSkippedPreset] = useState(false)
+  const { layout, widgets, loaded, addWidget, removeWidget, updateWidgetConfig, onLayoutChange, applyPreset } = useLayout()
 
   if (!loaded) return null
 
@@ -20,7 +22,12 @@ export default function App() {
   return (
     <TooltipProvider>
       <div className="relative min-h-screen w-full bg-background">
-        {isEmpty ? (
+        {isEmpty && !skippedPreset ? (
+          <PresetPicker
+            onSelect={(preset) => applyPreset(preset)}
+            onSkip={() => setSkippedPreset(true)}
+          />
+        ) : isEmpty ? (
           <div className="flex h-screen items-center justify-center">
             <div className="text-center">
               <p className="mb-4 text-muted-foreground">Your dashboard is empty.</p>
@@ -80,7 +87,11 @@ export default function App() {
           onAdd={addWidget}
         />
 
-        <SettingsDrawer open={settingsOpen} onOpenChange={setSettingsOpen} />
+        <SettingsDrawer
+          open={settingsOpen}
+          onOpenChange={setSettingsOpen}
+          onApplyPreset={(preset) => { applyPreset(preset); setSettingsOpen(false) }}
+        />
 
         <StatusBar />
       </div>

@@ -2,7 +2,7 @@ import React from 'react'
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer'
 import SettingsPanel from './SettingsPanel'
 
-export default function SettingsDrawer({ open, onOpenChange }) {
+export default function SettingsDrawer({ open, onOpenChange, onApplyPreset }) {
   return (
     <Drawer open={open} onOpenChange={onOpenChange} direction="right">
       <DrawerContent
@@ -13,7 +13,7 @@ export default function SettingsDrawer({ open, onOpenChange }) {
           <DrawerTitle>Settings</DrawerTitle>
         </DrawerHeader>
         <div className="flex-1 overflow-hidden">
-          <SettingsPanel />
+          <SettingsPanel onApplyPreset={onApplyPreset} />
         </div>
       </DrawerContent>
     </Drawer>
