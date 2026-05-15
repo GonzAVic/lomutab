@@ -60,7 +60,7 @@ function useScreenshot() {
   return { dataURL, capturing, error, capture, openFromFile, clear }
 }
 
-export default function ScreenshotSidePanel() {
+export default function ScreenshotSidePanel({ currentTab }) {
   const { dataURL, capturing, error, capture, openFromFile, clear } = useScreenshot()
   const fileInputRef = useRef(null)
   const [dragging, setDragging] = useState(false)
@@ -128,7 +128,7 @@ export default function ScreenshotSidePanel() {
       <div className="flex-1 min-h-0 overflow-hidden flex flex-col">
         {dataURL ? (
           <Suspense fallback={<div className="flex-1 flex items-center justify-center text-xs text-muted-foreground">Loading editor…</div>}>
-            <ScreenshotEditor dataURL={dataURL} onDiscard={clear} />
+            <ScreenshotEditor dataURL={dataURL} onDiscard={clear} defaultFrameUrl={currentTab?.url ?? ''} />
           </Suspense>
         ) : (
           <div

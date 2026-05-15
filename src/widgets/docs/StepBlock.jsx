@@ -78,6 +78,32 @@ export const StepBlock = Node.create({
     return ['div', attrs, content]
   },
 
+  addKeyboardShortcuts() {
+    return {
+      Backspace: () => {
+        const { selection } = this.editor.state
+        const { empty, $anchor } = selection
+        if (!empty) return false
+        if ($anchor.parent.type.name !== 'stepBlock') return false
+        if ($anchor.parentOffset !== 0) return false
+        if ($anchor.parent.content.size === 0) {
+          return this.editor.commands.deleteNode('stepBlock')
+        }
+        return false
+      },
+      Delete: () => {
+        const { selection } = this.editor.state
+        const { empty, $anchor } = selection
+        if (!empty) return false
+        if ($anchor.parent.type.name !== 'stepBlock') return false
+        if ($anchor.parent.content.size === 0) {
+          return this.editor.commands.deleteNode('stepBlock')
+        }
+        return false
+      },
+    }
+  },
+
   addNodeView() {
     return ReactNodeViewRenderer(StepBlockView)
   },

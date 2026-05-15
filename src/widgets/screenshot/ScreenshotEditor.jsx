@@ -25,17 +25,18 @@ import {
   Crop,
   Scan,
   Trash2,
+  RefreshCw,
 } from 'lucide-react'
 import { cn } from '@/shared/utils'
 
 const TOOLS = [
-  { id: 'select', icon: MousePointer2, label: 'Select' },
-  { id: 'arrow', icon: ArrowUpRight, label: 'Arrow' },
-  { id: 'text', icon: Type, label: 'Text' },
-  { id: 'rect', icon: Square, label: 'Highlight' },
-  { id: 'redact', icon: EyeOff, label: 'Redact' },
-  { id: 'blur', icon: Scan, label: 'Pixelate' },
-  { id: 'crop', icon: Crop, label: 'Crop' },
+  { id: 'select', icon: MousePointer2, label: 'Select', key: 'v' },
+  { id: 'arrow', icon: ArrowUpRight, label: 'Arrow', key: 'a' },
+  { id: 'text', icon: Type, label: 'Text', key: 't' },
+  { id: 'rect', icon: Square, label: 'Highlight', key: 'r' },
+  { id: 'redact', icon: EyeOff, label: 'Redact', key: 'x' },
+  { id: 'blur', icon: Scan, label: 'Pixelate', key: 'b' },
+  { id: 'crop', icon: Crop, label: 'Crop', key: 'c' },
 ]
 
 const COLORS = ['#ef4444', '#f97316', '#eab308', '#22c55e', '#3b82f6', '#ffffff']
@@ -354,7 +355,7 @@ function BrowserFrameGroup({ image, frameH, frameDark, frameUrl }) {
 
 // ── Editor ────────────────────────────────────────────────────────────────────
 
-export default function ScreenshotEditor({ dataURL, onDiscard, onInsert }) {
+export default function ScreenshotEditor({ dataURL, onDiscard, onInsert, defaultFrameUrl = '' }) {
   // Internal image URL — updated by crop; resets when prop changes (Retake)
   const [localDataURL, setLocalDataURL] = useState(dataURL)
   useEffect(() => {
@@ -377,13 +378,19 @@ export default function ScreenshotEditor({ dataURL, onDiscard, onInsert }) {
 
   const [showFrame, setShowFrame] = useState(() => loadSettings().showFrame ?? false)
   const [frameDark, setFrameDark] = useState(() => loadSettings().frameDark ?? true)
-  const [frameUrl, setFrameUrl] = useState('')
+  const [frameUrl, setFrameUrl] = useState(defaultFrameUrl)
+  useEffect(() => {
+    if (defaultFrameUrl && !frameUrl) setFrameUrl(defaultFrameUrl)
+  }, [defaultFrameUrl])
+  const [bgPickerOpen, setBgPickerOpen] = useState(false)
+  const [retaking, setRetaking] = useState(false)
 
   const isFirstRender = useRef(true)
 
   const stageRef = useRef()
   const trRef = useRef()
   const containerRef = useRef()
+  const bgPickerRef = useRef(null)
   const drawing = useRef(false)
   const activeId = useRef(null)
   const textareaRef = useRef(null)
@@ -411,31 +418,54 @@ export default function ScreenshotEditor({ dataURL, onDiscard, onInsert }) {
     trRef.current.getLayer()?.batchDraw()
   }, [selectedId, shapes])
 
-  useEffect(() => {
-    function onKey(e) {
-      if (e.key === 'Escape' && tool === 'crop') {
-        setCropRect(null)
-        setTool('select')
-        return
-      }
-      if (
-        (e.key === 'Delete' || e.key === 'Backspace') &&
-        selectedId &&
-        document.activeElement?.tagName !== 'TEXTAREA'
-      ) {
-        pushHistory()
-        setShapes((s) => s.filter((sh) => sh.id !== selectedId))
-        setSelectedId(null)
-      }
+  const keyHandlerRef = useRef(null)
+  keyHandlerRef.current = (e) => {
+    const isTyping = ['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)
+
+    if (e.key === 'Escape' && tool === 'crop') {
+      setCropRect(null)
+      setTool('select')
+      return
     }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [selectedId, tool])
+
+    if (isTyping) return
+
+    if ((e.ctrlKey || e.metaKey) && e.key === 'z') {
+      e.preventDefault()
+      undo()
+      return
+    }
+
+    if ((e.key === 'Delete' || e.key === 'Backspace') && selectedId) {
+      pushHistory()
+      setShapes((s) => s.filter((sh) => sh.id !== selectedId))
+      setSelectedId(null)
+      return
+    }
+
+    const match = TOOLS.find((t) => t.key === e.key.toLowerCase())
+    if (match) handleToolChange(match.id)
+  }
+
+  useEffect(() => {
+    function handler(e) { keyHandlerRef.current?.(e) }
+    window.addEventListener('keydown', handler)
+    return () => window.removeEventListener('keydown', handler)
+  }, [])
 
   useEffect(() => {
     if (isFirstRender.current) { isFirstRender.current = false; return }
     saveSettings({ padFrac, bgId, color, showFrame, frameDark })
   }, [padFrac, bgId, color, showFrame, frameDark])
+
+  useEffect(() => {
+    if (!bgPickerOpen) return
+    function onOutside(e) {
+      if (!bgPickerRef.current?.contains(e.target)) setBgPickerOpen(false)
+    }
+    document.addEventListener('mousedown', onOutside)
+    return () => document.removeEventListener('mousedown', onOutside)
+  }, [bgPickerOpen])
 
   function pushHistory() {
     setPast((p) => [...p.slice(-30), shapes])
@@ -705,6 +735,21 @@ export default function ScreenshotEditor({ dataURL, onDiscard, onInsert }) {
     })
   }
 
+  function handleRetake() {
+    if (retaking) return
+    setRetaking(true)
+    chrome.runtime.sendMessage({ type: 'LOMU_CAPTURE_TAB' }, (res) => {
+      setRetaking(false)
+      if (res?.dataURL) {
+        setLocalDataURL(res.dataURL)
+        setShapes([])
+        setPast([])
+        setSelectedId(null)
+        setCropRect(null)
+      }
+    })
+  }
+
   function handlePickBg(id) {
     setBgId(id)
     if (padFrac === 0) setPadFrac(0.12)
@@ -739,7 +784,7 @@ export default function ScreenshotEditor({ dataURL, onDiscard, onInsert }) {
           <button
             key={t.id}
             onClick={() => handleToolChange(t.id)}
-            title={t.label}
+            title={`${t.label} · ${t.key.toUpperCase()}`}
             className={cn(
               'p-1.5 rounded-md transition-colors',
               tool === t.id
@@ -770,7 +815,7 @@ export default function ScreenshotEditor({ dataURL, onDiscard, onInsert }) {
           <button
             onClick={undo}
             disabled={!past.length}
-            title="Undo"
+            title="Undo · Ctrl+Z"
             className="p-1.5 rounded-md text-muted-foreground hover:bg-muted disabled:opacity-30 transition-colors"
           >
             <Undo2 className="h-3.5 w-3.5" />
@@ -789,28 +834,6 @@ export default function ScreenshotEditor({ dataURL, onDiscard, onInsert }) {
           )}
         </div>
       </div>
-
-      {/* ── Crop apply / cancel row ─────────────────────────────────────────── */}
-      {tool === 'crop' && croppedRegion && croppedRegion.w > 0 && croppedRegion.h > 0 && (
-        <div className="flex items-center gap-2 px-2 py-1.5 border-b shrink-0 bg-emerald-500/5">
-          <span className="text-[10px] text-muted-foreground flex-1 tabular-nums">
-            {Math.round(croppedRegion.w)} × {Math.round(croppedRegion.h)} px
-          </span>
-          <button
-            onClick={() => setCropRect(null)}
-            className="px-2 py-0.5 rounded text-[11px] font-medium text-muted-foreground hover:bg-muted transition-colors"
-          >
-            Cancel
-          </button>
-          <button
-            onClick={applyCrop}
-            disabled={croppedRegion.w < 10 || croppedRegion.h < 10}
-            className="px-3 py-0.5 rounded bg-emerald-600 text-white text-[11px] font-semibold hover:bg-emerald-700 disabled:opacity-50 transition-colors"
-          >
-            Apply crop
-          </button>
-        </div>
-      )}
 
       {/* ── Frame controls ──────────────────────────────────────────────────── */}
       <div className="flex items-center gap-1.5 px-2 py-1.5 border-b shrink-0 bg-muted/20">
@@ -837,18 +860,52 @@ export default function ScreenshotEditor({ dataURL, onDiscard, onInsert }) {
 
         <div className="h-3 w-px bg-border mx-0.5 shrink-0" />
 
-        {BG_PRESETS.map((p) => (
+        {/* BG picker trigger */}
+        <div className="relative shrink-0" ref={bgPickerRef}>
           <button
-            key={p.id}
-            onClick={() => handlePickBg(p.id)}
-            title={p.name}
-            style={{ background: p.css }}
+            onClick={() => setBgPickerOpen((v) => !v)}
+            title={padFrac === 0 ? 'Background · add padding to activate' : 'Background'}
             className={cn(
-              'h-4 w-4 rounded-full border-2 shrink-0 transition-transform hover:scale-110',
-              bgId === p.id ? 'border-foreground' : 'border-transparent'
+              'flex items-center gap-1.5 px-1.5 py-0.5 rounded border text-[10px] font-medium transition-colors',
+              bgPickerOpen ? 'border-primary bg-primary/10' : 'border-border text-muted-foreground hover:bg-muted',
+              padFrac === 0 && 'opacity-40'
             )}
-          />
-        ))}
+          >
+            {activeBg && padFrac > 0 && (
+              <span className="inline-block h-2.5 w-2.5 rounded-sm shrink-0" style={{ background: activeBg.css }} />
+            )}
+            <span>{activeBg && padFrac > 0 ? activeBg.name : 'BG'}</span>
+          </button>
+
+          {bgPickerOpen && (
+            <div className="absolute top-full left-0 mt-1 z-20 rounded-lg border bg-background shadow-md py-1 min-w-[130px]">
+              {BG_PRESETS.map((p) => (
+                <button
+                  key={p.id}
+                  onClick={() => { handlePickBg(p.id); setBgPickerOpen(false) }}
+                  className={cn(
+                    'flex w-full items-center gap-2 px-2.5 py-1.5 text-[11px] transition-colors hover:bg-accent',
+                    bgId === p.id && padFrac > 0 ? 'font-semibold text-foreground' : 'text-muted-foreground'
+                  )}
+                >
+                  <span className="inline-block h-3 w-3 rounded-sm shrink-0" style={{ background: p.css }} />
+                  {p.name}
+                </button>
+              ))}
+              <div className="my-1 border-t" />
+              <button
+                onClick={() => { setBgId(null); setBgPickerOpen(false) }}
+                className={cn(
+                  'flex w-full items-center gap-2 px-2.5 py-1.5 text-[11px] transition-colors hover:bg-accent',
+                  bgId === null ? 'font-semibold text-foreground' : 'text-muted-foreground'
+                )}
+              >
+                <span className="inline-block h-3 w-3 rounded-sm shrink-0 border border-border" />
+                None
+              </button>
+            </div>
+          )}
+        </div>
 
         <div className="h-3 w-px bg-border mx-0.5 shrink-0" />
 
@@ -891,7 +948,7 @@ export default function ScreenshotEditor({ dataURL, onDiscard, onInsert }) {
       )}
 
       {/* ── Canvas ─────────────────────────────────────────────────────────── */}
-      <div ref={containerRef} className="flex-1 overflow-auto bg-checkerboard">
+      <div ref={containerRef} className="relative flex-1 overflow-auto bg-checkerboard">
         <Stage
           ref={stageRef}
           width={stageWidth}
@@ -1137,6 +1194,29 @@ export default function ScreenshotEditor({ dataURL, onDiscard, onInsert }) {
             </Group>
           </Layer>
         </Stage>
+
+        {/* ── Crop overlay ───────────────────────────────────────────────────── */}
+        {tool === 'crop' && croppedRegion && croppedRegion.w > 0 && croppedRegion.h > 0 && (
+          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2 rounded-lg border bg-background/95 shadow-lg backdrop-blur-sm px-3 py-1.5">
+            <span className="text-[10px] text-muted-foreground tabular-nums whitespace-nowrap">
+              {Math.round(croppedRegion.w)} × {Math.round(croppedRegion.h)} px
+            </span>
+            <div className="h-3 w-px bg-border shrink-0" />
+            <button
+              onClick={() => setCropRect(null)}
+              className="px-2 py-0.5 rounded text-[11px] font-medium text-muted-foreground hover:bg-muted transition-colors"
+            >
+              Cancel
+            </button>
+            <button
+              onClick={applyCrop}
+              disabled={croppedRegion.w < 10 || croppedRegion.h < 10}
+              className="px-3 py-0.5 rounded bg-emerald-600 text-white text-[11px] font-semibold hover:bg-emerald-700 disabled:opacity-50 transition-colors"
+            >
+              Apply crop
+            </button>
+          </div>
+        )}
       </div>
 
       {/* ── Export ─────────────────────────────────────────────────────────── */}
@@ -1144,9 +1224,17 @@ export default function ScreenshotEditor({ dataURL, onDiscard, onInsert }) {
         <div className="shrink-0 border-t p-2 flex gap-1.5">
           <button
             onClick={onDiscard}
-            className="flex flex-1 items-center justify-center gap-1 rounded-lg border py-2 text-xs font-medium text-muted-foreground hover:bg-muted transition-colors"
+            className="flex items-center justify-center gap-1 rounded-lg border px-3 py-2 text-xs font-medium text-muted-foreground hover:bg-muted transition-colors"
           >
             Cancel
+          </button>
+          <button
+            onClick={handleRetake}
+            disabled={retaking}
+            className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border py-2 text-xs font-medium text-muted-foreground hover:bg-muted disabled:opacity-50 transition-colors"
+          >
+            <RefreshCw className={cn('h-3.5 w-3.5', retaking && 'animate-spin')} />
+            {retaking ? 'Capturing…' : 'Retake'}
           </button>
           <InsertButton getDataURL={() => getExportURL()} onInsert={onInsert} />
         </div>
