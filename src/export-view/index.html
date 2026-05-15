@@ -7,11 +7,43 @@
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: system-ui, -apple-system, sans-serif; background: #fff; color: #0a0a0f; }
-    #bar { position: fixed; top: 0; left: 0; right: 0; height: 48px; background: #fff; border-bottom: 1px solid #e5e7eb; display: flex; align-items: center; gap: 8px; padding: 0 20px; z-index: 100; }
-    #bar-title { font-size: 13px; font-weight: 600; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #374151; }
-    #bar button { display: flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 6px; border: 1px solid #e5e7eb; background: #f9fafb; color: #374151; font-size: 12px; font-weight: 500; cursor: pointer; white-space: nowrap; transition: background 0.15s; }
-    #bar button:hover { background: #f3f4f6; }
-    #content { max-width: 720px; margin: 0 auto; padding: 72px 24px 60px; line-height: 1.65; font-size: 15px; }
+
+    #bar {
+      position: fixed; top: 0; left: 0; right: 0; height: 48px;
+      background: #fff; border-bottom: 1px solid #e5e7eb;
+      display: flex; align-items: center; gap: 6px; padding: 0 16px; z-index: 100;
+    }
+    #bar-title {
+      font-size: 13px; font-weight: 600; flex: 1;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #374151;
+    }
+    #bar button {
+      display: flex; align-items: center; gap: 4px;
+      padding: 5px 11px; border-radius: 6px; border: 1px solid #e5e7eb;
+      background: #f9fafb; color: #374151; font-size: 12px; font-weight: 500;
+      cursor: pointer; white-space: nowrap; transition: background 0.12s;
+    }
+    #bar button:hover:not(:disabled) { background: #f3f4f6; }
+    #bar button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* Image split-button */
+    .split-group { display: flex; align-items: stretch; }
+    .split-group button { border-radius: 6px 0 0 6px; border-right: none; }
+    .split-group select {
+      border-radius: 0 6px 6px 0; border: 1px solid #e5e7eb;
+      background: #f9fafb; color: #374151; font-size: 12px; font-weight: 500;
+      padding: 0 6px; cursor: pointer; outline: none;
+      transition: background 0.12s;
+    }
+    .split-group select:hover { background: #f3f4f6; }
+
+    /* Divider */
+    .bar-sep { width: 1px; height: 20px; background: #e5e7eb; margin: 0 2px; flex-shrink: 0; }
+
+    #content {
+      max-width: 720px; margin: 0 auto;
+      padding: 72px 24px 60px; line-height: 1.65; font-size: 15px;
+    }
     #content h1 { font-size: 2rem; font-weight: 700; margin: 0 0 2rem; letter-spacing: -0.02em; }
     #content h2 { font-size: 1.4rem; font-weight: 700; margin: 2rem 0 0.75rem; }
     #content h3 { font-size: 1.15rem; font-weight: 600; margin: 1.5rem 0 0.5rem; }
@@ -23,16 +55,38 @@
     #content pre { background: #1e293b; color: #e2e8f0; border-radius: 8px; padding: 1rem; overflow-x: auto; margin: 1em 0; }
     #content pre code { background: none; color: inherit; padding: 0; }
     #content img { max-width: 100%; border-radius: 6px; display: block; margin: 0.75rem 0; }
-    @media print { #bar { display: none !important; } #content { padding-top: 24px; } @page { margin: 1.5cm 2cm; } }
+
+    @media print {
+      #bar { display: none !important; }
+      #content { padding-top: 32px; }
+    }
   </style>
 </head>
 <body>
   <div id="bar">
     <span id="bar-title">Export</span>
-    <button id="btn-md">&#8595; Markdown</button>
+
+    <button id="btn-pdf">&#8595; PDF</button>
+
+    <div class="split-group">
+      <button id="btn-img">&#8595; Image</button>
+      <select id="img-width" title="Width">
+        <option value="800">800px</option>
+        <option value="1200" selected>1200px</option>
+        <option value="auto">Auto</option>
+      </select>
+    </div>
+
+    <div class="bar-sep"></div>
+
     <button id="btn-html">&#8595; HTML</button>
-    <button id="btn-print">&#128438; Print / PDF</button>
+    <button id="btn-md">&#8595; MD</button>
+
+    <div class="bar-sep"></div>
+
+    <button id="btn-print">&#128438; Print</button>
   </div>
+
   <div id="content"></div>
   <script type="module" src="./main.js"></script>
 </body>

@@ -79,6 +79,93 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true
   }
 
+  if (message.type === 'LOMU_FULL_PAGE') {
+    ;(async () => {
+      const tab = await new Promise(resolve => getActiveTab(resolve))
+      if (!tab || !tab.url || tab.url.startsWith('chrome://')) {
+        sendResponse({ ok: false, error: 'Cannot capture this page.' })
+        return
+      }
+      try {
+        // Get page dimensions and save current scroll position
+        const [{ result: metrics }] = await chrome.scripting.executeScript({
+          target: { tabId: tab.id },
+          func: () => ({
+            scrollHeight: Math.min(document.documentElement.scrollHeight, 12000),
+            viewportHeight: window.innerHeight,
+            viewportWidth: window.innerWidth,
+            dpr: window.devicePixelRatio || 1,
+            originalScrollY: window.scrollY,
+          }),
+        })
+        const { scrollHeight, viewportHeight, dpr, originalScrollY } = metrics
+
+        // Capture strips by scrolling through the page
+        const strips = []
+        let targetY = 0
+        while (true) {
+          const [{ result: actualY }] = await chrome.scripting.executeScript({
+            target: { tabId: tab.id },
+            func: (y) => { window.scrollTo(0, y); return window.scrollY },
+            args: [targetY],
+          })
+          await new Promise(r => setTimeout(r, 150))
+          const stripDataURL = await new Promise((resolve, reject) => {
+            chrome.tabs.captureVisibleTab(tab.windowId, { format: 'png' }, (d) => {
+              if (chrome.runtime.lastError) reject(new Error(chrome.runtime.lastError.message))
+              else resolve(d)
+            })
+          })
+          strips.push({ dataURL: stripDataURL, y: actualY })
+          if (actualY + viewportHeight >= scrollHeight) break
+          targetY = actualY + viewportHeight
+        }
+
+        // Restore original scroll position
+        await chrome.scripting.executeScript({
+          target: { tabId: tab.id },
+          func: (y) => window.scrollTo(0, y),
+          args: [originalScrollY],
+        })
+
+        // Stitch strips onto an OffscreenCanvas
+        const W = Math.round(metrics.viewportWidth * dpr)
+        const H = Math.round(scrollHeight * dpr)
+        const canvas = new OffscreenCanvas(W, H)
+        const ctx = canvas.getContext('2d')
+
+        function dataURLtoBlob(dataURL) {
+          const [header, b64] = dataURL.split(',')
+          const mime = header.split(':')[1].split(';')[0]
+          const binary = atob(b64)
+          const bytes = new Uint8Array(binary.length)
+          for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i)
+          return new Blob([bytes], { type: mime })
+        }
+
+        for (const strip of strips) {
+          const bitmap = await createImageBitmap(dataURLtoBlob(strip.dataURL))
+          ctx.drawImage(bitmap, 0, Math.round(strip.y * dpr))
+          bitmap.close()
+        }
+
+        // Export as WebP for smaller size
+        const outBlob = await canvas.convertToBlob({ type: 'image/webp', quality: 0.87 })
+        const buf = await outBlob.arrayBuffer()
+        const bytes = new Uint8Array(buf)
+        let binary = ''
+        const chunk = 8192
+        for (let i = 0; i < bytes.length; i += chunk) {
+          binary += String.fromCharCode(...bytes.subarray(i, Math.min(i + chunk, bytes.length)))
+        }
+        sendResponse({ ok: true, dataURL: `data:image/webp;base64,${btoa(binary)}` })
+      } catch (err) {
+        sendResponse({ ok: false, error: err.message ?? 'Capture failed' })
+      }
+    })()
+    return true
+  }
+
   if (message.type === 'LOMU_SCREENSHOT_EDIT') {
     getActiveTab((tab) => {
       if (tab) chrome.sidePanel.open({ windowId: tab.windowId })

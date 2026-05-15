@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef, lazy, Suspense } from 'react'
-import { Camera, Upload, ImageIcon } from 'lucide-react'
+import { Camera, Upload, ImageIcon, Maximize2 } from 'lucide-react'
 import { cn } from '@/shared/utils'
 
 const ScreenshotEditor = lazy(() => import('./ScreenshotEditor'))
@@ -42,6 +42,19 @@ function useScreenshot() {
     })
   }, [])
 
+  const captureFullPage = useCallback(() => {
+    setCapturing(true)
+    setError(null)
+    chrome.runtime.sendMessage({ type: 'LOMU_FULL_PAGE' }, (res) => {
+      setCapturing(false)
+      if (chrome.runtime.lastError || !res?.ok) {
+        setError(res?.error || 'Could not capture full page — try clicking on the page first.')
+        return
+      }
+      setDataURL(res.dataURL)
+    })
+  }, [])
+
   const openFromFile = useCallback(async (file) => {
     setError(null)
     try {
@@ -57,11 +70,11 @@ function useScreenshot() {
     chrome.storage.session.remove(['lomu_screenshot'])
   }, [])
 
-  return { dataURL, capturing, error, capture, openFromFile, clear }
+  return { dataURL, capturing, error, capture, captureFullPage, openFromFile, clear }
 }
 
 export default function ScreenshotSidePanel({ currentTab }) {
-  const { dataURL, capturing, error, capture, openFromFile, clear } = useScreenshot()
+  const { dataURL, capturing, error, capture, captureFullPage, openFromFile, clear } = useScreenshot()
   const fileInputRef = useRef(null)
   const [dragging, setDragging] = useState(false)
   const dragCounter = useRef(0)
@@ -156,7 +169,7 @@ export default function ScreenshotSidePanel({ currentTab }) {
           className="flex flex-1 items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-medium border border-input bg-background hover:bg-accent hover:text-accent-foreground transition-colors"
         >
           <Upload className="h-4 w-4" />
-          Open image
+          Open
         </button>
         <button
           onClick={capture}
@@ -169,7 +182,20 @@ export default function ScreenshotSidePanel({ currentTab }) {
           )}
         >
           <Camera className={cn('h-4 w-4', capturing && 'animate-pulse')} />
-          {capturing ? 'Capturing…' : 'Capture tab'}
+          {capturing ? 'Capturing…' : 'Capture'}
+        </button>
+        <button
+          onClick={captureFullPage}
+          disabled={capturing}
+          className={cn(
+            'flex flex-1 items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-medium border border-input transition-colors',
+            capturing
+              ? 'bg-muted text-muted-foreground cursor-not-allowed'
+              : 'bg-background hover:bg-accent hover:text-accent-foreground'
+          )}
+        >
+          <Maximize2 className={cn('h-4 w-4', capturing && 'animate-pulse')} />
+          Full page
         </button>
       </div>}
     </div>
