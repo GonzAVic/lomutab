@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Export</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: #fff; color: #0a0a0f; }
+    #bar { position: fixed; top: 0; left: 0; right: 0; height: 48px; background: #fff; border-bottom: 1px solid #e5e7eb; display: flex; align-items: center; gap: 8px; padding: 0 20px; z-index: 100; }
+    #bar-title { font-size: 13px; font-weight: 600; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #374151; }
+    #bar button { display: flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 6px; border: 1px solid #e5e7eb; background: #f9fafb; color: #374151; font-size: 12px; font-weight: 500; cursor: pointer; white-space: nowrap; transition: background 0.15s; }
+    #bar button:hover { background: #f3f4f6; }
+    #content { max-width: 720px; margin: 0 auto; padding: 72px 24px 60px; line-height: 1.65; font-size: 15px; }
+    #content h1 { font-size: 2rem; font-weight: 700; margin: 0 0 2rem; letter-spacing: -0.02em; }
+    #content h2 { font-size: 1.4rem; font-weight: 700; margin: 2rem 0 0.75rem; }
+    #content h3 { font-size: 1.15rem; font-weight: 600; margin: 1.5rem 0 0.5rem; }
+    #content p { margin: 0.85em 0; }
+    #content ul, #content ol { padding-left: 1.5rem; margin: 0.85em 0; }
+    #content li { margin-bottom: 0.35rem; }
+    #content blockquote { border-left: 3px solid #e5e7eb; padding-left: 1rem; color: #6b7280; margin: 1em 0; }
+    #content code { background: #f1f5f9; border-radius: 4px; padding: 0.15em 0.35em; font-size: 0.9em; font-family: ui-monospace, monospace; }
+    #content pre { background: #1e293b; color: #e2e8f0; border-radius: 8px; padding: 1rem; overflow-x: auto; margin: 1em 0; }
+    #content pre code { background: none; color: inherit; padding: 0; }
+    #content img { max-width: 100%; border-radius: 6px; display: block; margin: 0.75rem 0; }
+    @media print { #bar { display: none !important; } #content { padding-top: 24px; } @page { margin: 1.5cm 2cm; } }
+  </style>
+</head>
+<body>
+  <div id="bar">
+    <span id="bar-title">Export</span>
+    <button id="btn-md">&#8595; Markdown</button>
+    <button id="btn-html">&#8595; HTML</button>
+    <button id="btn-print">&#128438; Print / PDF</button>
+  </div>
+  <div id="content"></div>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

@@ -9,7 +9,7 @@ import Image from '@tiptap/extension-image'
 import {
   Bold, Italic, Heading2, Heading3, List, ListOrdered, Code, CodeSquare,
   Plus, Pencil, Trash2, Image as ImageIcon, Camera, CheckSquare, ScanLine,
-  FileDown, FileCode, Printer, Link,
+  Link, Copy, Check,
 } from 'lucide-react'
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
@@ -93,6 +93,8 @@ export default function DocsSidePanel() {
   const [shareStatus, setShareStatus] = useState(null) // null | { ok, url, error }
   const [shareLoading, setShareLoading] = useState(false) // false | 'sharing' | 'updating' | 'unsharing'
   const [shareInfo, setShareInfo] = useState(null) // null | { share_id, url, ... }
+  const [linkCopied, setLinkCopied] = useState(false)
+  const [unshareConfirm, setUnshareConfirm] = useState(false)
   const fileInputRef = useRef(null)
   const saveRef = useRef(null)
   const previewTimer = useRef(null)
@@ -104,6 +106,8 @@ export default function DocsSidePanel() {
   useEffect(() => {
     if (!activeId) { setShareInfo(null); return }
     getShareInfo(activeId).then(setShareInfo)
+    setUnshareConfirm(false)
+    setLinkCopied(false)
   }, [activeId])
 
   const handlePaste = useCallback((view, event) => {
@@ -239,26 +243,6 @@ export default function DocsSidePanel() {
     setAnnotateState(null)
   }
 
-  function handleDownloadMarkdown() {
-    if (!editor || !activeDoc) return
-    const td = new TurndownService({ headingStyle: 'atx', bulletListMarker: '-' })
-    td.addRule('stepBlock', {
-      filter: (node) => node.getAttribute('data-type') === 'step-block',
-      replacement: (content, node) => {
-        const img = node.querySelector('.step-img')
-        const imgMd = img ? `\n![step](${img.getAttribute('src')})\n` : ''
-        return `\n${imgMd}\n${content.trim()}\n`
-      },
-    })
-    const markdown = td.turndown(editor.getHTML())
-    const blob = new Blob([markdown], { type: 'text/markdown' })
-    const a = document.createElement('a')
-    a.href = URL.createObjectURL(blob)
-    a.download = `${activeDoc.name.replace(/[^a-z0-9]/gi, '-').toLowerCase()}.md`
-    a.click()
-    URL.revokeObjectURL(a.href)
-  }
-
   function convertStepsForExport(html) {
     const parser = new DOMParser()
     const doc = parser.parseFromString(html, 'text/html')
@@ -279,84 +263,25 @@ export default function DocsSidePanel() {
     return doc.body.innerHTML
   }
 
-  function handleDownloadHTML() {
+  function handleOpenExportView() {
     if (!editor || !activeDoc) return
-    const rawHTML = editor.getHTML()
-    const body = convertStepsForExport(rawHTML)
-    const fullHTML = `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${activeDoc.name}</title>
-  <style>
-    body { font-family: system-ui, -apple-system, sans-serif; max-width: 720px; margin: 0 auto; padding: 2rem; color: #0a0a0f; line-height: 1.65; }
-    h1 { font-size: 2rem; font-weight: 700; margin: 0 0 2rem; letter-spacing: -0.02em; }
-    h2 { font-size: 1.4rem; font-weight: 700; margin: 2rem 0 0.75rem; }
-    h3 { font-size: 1.15rem; font-weight: 600; margin: 1.5rem 0 0.5rem; }
-    p { margin: 0.85em 0; }
-    ul, ol { padding-left: 1.5rem; margin: 0.85em 0; }
-    code { background: #f1f5f9; border-radius: 4px; padding: 0.15em 0.35em; font-size: 0.9em; }
-    pre { background: #1e293b; color: #e2e8f0; border-radius: 8px; padding: 1rem; overflow-x: auto; }
-    pre code { background: none; color: inherit; padding: 0; }
-    img { max-width: 100%; border-radius: 6px; display: block; }
-  </style>
-</head>
-<body>
-  <h1>${activeDoc.name}</h1>
-  ${body}
-</body>
-</html>`
-    const blob = new Blob([fullHTML], { type: 'text/html' })
-    const a = document.createElement('a')
-    a.href = URL.createObjectURL(blob)
-    a.download = `${activeDoc.name.replace(/[^a-z0-9]/gi, '-').toLowerCase()}.html`
-    a.click()
-    URL.revokeObjectURL(a.href)
-  }
+    const td = new TurndownService({ headingStyle: 'atx', bulletListMarker: '-' })
+    td.addRule('stepBlock', {
+      filter: (node) => node.getAttribute('data-type') === 'step-block',
+      replacement: (content, node) => {
+        const img = node.querySelector('.step-img')
+        const imgMd = img ? `\n![step](${img.getAttribute('src')})\n` : ''
+        return `\n${imgMd}\n${content.trim()}\n`
+      },
+    })
+    const markdown = td.turndown(editor.getHTML())
+    const htmlBody = convertStepsForExport(editor.getHTML())
+    const title = activeDoc.name
+    const slug = title.replace(/[^a-z0-9]/gi, '-').toLowerCase()
 
-  function handleExportPDF() {
-    if (!editor || !activeDoc) return
-    const body = convertStepsForExport(editor.getHTML())
-    const html = `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>${activeDoc.name}</title>
-  <style>
-    @page { margin: 1.5cm 2cm; }
-    * { box-sizing: border-box; }
-    body { font-family: system-ui, -apple-system, sans-serif; font-size: 14px; color: #0a0a0f; line-height: 1.65; max-width: 760px; margin: 0 auto; padding: 2rem 2rem 4rem; }
-    h1 { font-size: 1.75rem; font-weight: 700; margin: 0 0 1.5rem; letter-spacing: -0.02em; }
-    h2 { font-size: 1.3rem; font-weight: 700; margin: 1.5rem 0 0.5rem; }
-    h3 { font-size: 1.1rem; font-weight: 600; margin: 1.2rem 0 0.4rem; }
-    p { margin: 0.7em 0; }
-    ul, ol { padding-left: 1.5rem; margin: 0.7em 0; }
-    li { margin-bottom: 0.4rem; }
-    code { background: #f1f5f9; border-radius: 3px; padding: 0.1em 0.3em; font-size: 0.88em; font-family: ui-monospace, monospace; }
-    pre { background: #1e293b; color: #e2e8f0; border-radius: 6px; padding: 0.75rem 1rem; page-break-inside: avoid; }
-    pre code { background: none; color: inherit; padding: 0; }
-    img { max-width: 100%; border-radius: 6px; display: block; margin: 0.5rem 0; page-break-inside: avoid; }
-    ol[start] { page-break-inside: avoid; }
-    .pdf-bar { position: fixed; top: 50px; left: 50%; transform: translateX(-50%); width: min(80%, 640px); background: #6366f1; color: #fff; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 13px 24px; border-radius: 14px; font-size: 13px; font-weight: 500; letter-spacing: 0.01em; box-shadow: 0 8px 32px rgba(99,102,241,0.35), 0 2px 8px rgba(0,0,0,0.1); z-index: 999; white-space: nowrap; }
-    .pdf-bar kbd { background: rgba(255,255,255,0.22); padding: 3px 8px; border-radius: 6px; font-family: inherit; font-size: 12px; font-weight: 600; border: 1px solid rgba(255,255,255,0.25); }
-    .pdf-bar .pdf-icon { opacity: 0.9; font-size: 16px; }
-    @media print { .pdf-bar { display: none !important; } }
-  </style>
-</head>
-<body>
-  <div class="pdf-bar">
-    <span class="pdf-icon">🖨️</span>
-    Press <kbd>Ctrl+P</kbd> / <kbd>⌘P</kbd> to save as PDF
-  </div>
-  <h1>${activeDoc.name}</h1>
-  ${body}
-</body>
-</html>`
-    const blob = new Blob([html], { type: 'text/html' })
-    const url = URL.createObjectURL(blob)
-    window.open(url, '_blank')
-    setTimeout(() => URL.revokeObjectURL(url), 30000)
+    chrome.storage.session.set({ lomu_export_data: { title, slug, markdown, htmlBody } }, () => {
+      chrome.tabs.create({ url: chrome.runtime.getURL('src/export-view/index.html') })
+    })
   }
 
   async function handleShare() {
@@ -574,60 +499,81 @@ export default function DocsSidePanel() {
           {/* Export / Share footer */}
           <div className="shrink-0 border-t px-3 py-1.5 flex flex-col gap-1">
             <div className="flex items-center gap-1">
-              <span className="text-[10px] text-muted-foreground mr-1">Export</span>
               <button
-                onClick={handleDownloadMarkdown}
-                title="Download as Markdown"
-                className="flex items-center gap-1 rounded px-2 py-1 text-[10px] font-medium text-muted-foreground hover:bg-accent transition-colors"
+                onClick={handleOpenExportView}
+                className="flex items-center gap-1 rounded px-2 py-1 text-[10px] font-medium border border-border text-muted-foreground hover:bg-accent transition-colors"
               >
-                <FileCode className="h-3 w-3" />
-                Markdown
-              </button>
-              <button
-                onClick={handleDownloadHTML}
-                title="Download HTML"
-                className="flex items-center gap-1 rounded px-2 py-1 text-[10px] font-medium text-muted-foreground hover:bg-accent transition-colors"
-              >
-                <FileDown className="h-3 w-3" />
-                HTML
-              </button>
-              <button
-                onClick={handleExportPDF}
-                title="Export as PDF"
-                className="flex items-center gap-1 rounded px-2 py-1 text-[10px] font-medium text-muted-foreground hover:bg-accent transition-colors"
-              >
-                <Printer className="h-3 w-3" />
-                PDF
+                Export ↗
               </button>
               <div className="flex-1" />
               {shareInfo ? (
                 <>
+                  {/* Open link */}
                   <a
                     href={shareInfo.url}
                     target="_blank"
                     rel="noreferrer"
-                    title="Open share link"
-                    className="flex items-center gap-1 rounded px-2 py-1 text-[10px] font-medium text-primary hover:bg-accent transition-colors"
+                    title="Open published page"
+                    className="flex items-center gap-1.5 rounded px-2 py-1 text-[10px] font-medium text-muted-foreground hover:bg-accent transition-colors"
                   >
-                    <Link className="h-3 w-3" />
-                    Shared ↗
+                    <span className="h-1.5 w-1.5 rounded-full bg-green-500 shrink-0" />
+                    Published ↗
                   </a>
+
+                  {/* Copy link — punto 3 */}
+                  <button
+                    onClick={() => {
+                      navigator.clipboard.writeText(shareInfo.url).then(() => {
+                        setLinkCopied(true)
+                        setTimeout(() => setLinkCopied(false), 1500)
+                      })
+                    }}
+                    title="Copy share link"
+                    className="flex items-center gap-1 rounded px-2 py-1 text-[10px] font-medium text-muted-foreground hover:bg-accent transition-colors"
+                  >
+                    {linkCopied
+                      ? <Check className="h-3 w-3 text-green-500" />
+                      : <Copy className="h-3 w-3" />}
+                  </button>
+
+                  {/* Publish — punto 7 */}
                   <button
                     onClick={handleUpdate}
                     disabled={!!shareLoading}
-                    title="Update shared content"
+                    title="Publish changes to share link"
                     className="flex items-center gap-1 rounded px-2 py-1 text-[10px] font-medium text-muted-foreground hover:bg-accent transition-colors disabled:opacity-50"
                   >
-                    {shareLoading === 'updating' ? 'Updating…' : 'Update'}
+                    {shareLoading === 'updating' ? 'Publishing…' : 'Publish'}
                   </button>
-                  <button
-                    onClick={handleUnshare}
-                    disabled={!!shareLoading}
-                    title="Remove share"
-                    className="flex items-center gap-1 rounded px-2 py-1 text-[10px] font-medium text-destructive hover:bg-accent transition-colors disabled:opacity-50"
-                  >
-                    {shareLoading === 'unsharing' ? 'Removing…' : 'Unshare'}
-                  </button>
+
+                  {/* Unshare con confirmación inline — punto 4 */}
+                  {unshareConfirm ? (
+                    <div className="flex items-center gap-0.5">
+                      <span className="text-[10px] text-muted-foreground">Remove?</span>
+                      <button
+                        onClick={() => { handleUnshare(); setUnshareConfirm(false) }}
+                        disabled={!!shareLoading}
+                        className="rounded px-1.5 py-0.5 text-[10px] font-semibold text-destructive hover:bg-destructive/10 transition-colors disabled:opacity-50"
+                      >
+                        Yes
+                      </button>
+                      <button
+                        onClick={() => setUnshareConfirm(false)}
+                        className="rounded px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground hover:bg-accent transition-colors"
+                      >
+                        No
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      onClick={() => setUnshareConfirm(true)}
+                      disabled={!!shareLoading}
+                      title="Remove share"
+                      className="flex items-center gap-1 rounded px-2 py-1 text-[10px] font-medium text-muted-foreground hover:text-destructive hover:bg-accent transition-colors disabled:opacity-50"
+                    >
+                      {shareLoading === 'unsharing' ? 'Removing…' : 'Unshare'}
+                    </button>
+                  )}
                 </>
               ) : (
                 <button

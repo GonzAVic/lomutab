@@ -51,5 +51,11 @@
   },
   "externally_connectable": {
     "matches": ["https://lomutab.com/*", "http://localhost:4321/*"]
-  }
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["src/export-view/index.html"],
+      "matches": ["<all_urls>"]
+    }
+  ]
 }

@@ -629,8 +629,6 @@ export default function ScreenshotEditor({ dataURL, onDiscard, onInsert, default
 
   function spawnTextarea({ naturalX, naturalY, initialText = '', onCommit }) {
     removeTextarea()
-    const stage = stageRef.current
-    const container = stage.container().getBoundingClientRect()
     const displayX = (naturalX + padNat) * scale
     const displayY = (naturalY + padNat + frameH) * scale
     const displayFontSize = Math.max(12, Math.round(16 * scale))
@@ -638,9 +636,9 @@ export default function ScreenshotEditor({ dataURL, onDiscard, onInsert, default
     const ta = document.createElement('textarea')
     ta.value = initialText
     ta.style.cssText = [
-      'position:fixed',
-      `left:${container.left + displayX}px`,
-      `top:${container.top + displayY}px`,
+      'position:absolute',
+      `left:${displayX}px`,
+      `top:${displayY}px`,
       'min-width:80px',
       'min-height:24px',
       `font-size:${displayFontSize}px`,
@@ -656,7 +654,7 @@ export default function ScreenshotEditor({ dataURL, onDiscard, onInsert, default
       'z-index:9999',
       'font-family:sans-serif',
     ].join(';')
-    document.body.appendChild(ta)
+    containerRef.current.appendChild(ta)
     ta.focus()
     if (initialText) ta.select()
     textareaRef.current = ta
@@ -1076,6 +1074,20 @@ export default function ScreenshotEditor({ dataURL, onDiscard, onInsert, default
                       fontSize={sh.fontSize}
                       fontStyle="bold"
                       fill={sh.color}
+                      onTransformEnd={(e) => {
+                        const node = e.target
+                        const newFontSize = Math.max(8, Math.round(sh.fontSize * node.scaleX()))
+                        node.scaleX(1)
+                        node.scaleY(1)
+                        pushHistory()
+                        setShapes((s) =>
+                          s.map((x) =>
+                            x.id === sh.id
+                              ? { ...x, x: node.x(), y: node.y(), fontSize: newFontSize }
+                              : x
+                          )
+                        )
+                      }}
                       onDblClick={() => {
                         spawnTextarea({
                           naturalX: sh.x,
@@ -1188,7 +1200,7 @@ export default function ScreenshotEditor({ dataURL, onDiscard, onInsert, default
               <Transformer
                 ref={trRef}
                 rotateEnabled={false}
-                keepRatio={false}
+                keepRatio={shapes.find((s) => s.id === selectedId)?.type === 'text'}
                 boundBoxFunc={(old, box) => (box.width < 5 || box.height < 5 ? old : box)}
               />
             </Group>

@@ -22,22 +22,6 @@
 
 ---
 
-**9. Text tool usa DOM textarea posicionado con `position:fixed`**
-- [ ] Estado: pendiente
-- Problema: el textarea se posiciona con `getBoundingClientRect()`. Si el side panel tiene scroll o está en un contexto embedded, puede aparecer en el lugar incorrecto.
-- Propuesta: migrar el texto en edición a un input nativo de Konva (`KonvaText` editable) o calcular la posición relativa al viewport correctamente incluyendo scroll offsets.
-- Prioridad: media
-
----
-
-**10. Texto no es redimensionable post-placement**
-- [ ] Estado: pendiente
-- Problema: el `Transformer` activo sobre texto solo mueve el nodo, no cambia el `fontSize`. Resize visual no tiene efecto real.
-- Propuesta: en el `onTransformEnd` del Transformer, recalcular el `fontSize` proporcional al scale aplicado y actualizar el shape.
-- Prioridad: baja
-
----
-
 ## Export / Acciones
 
 **15. "Share" es primary, "Copy PNG" es outline — prioridades invertidas**
@@ -49,12 +33,6 @@
 ---
 
 ## Flujo Doc Maker (contexto específico)
-
-**16. Sin botón "Retake" en modo insert**
-- [x] Estado: completado
-- Footer de insert mode ahora muestra `[ Cancel ] [ ↺ Retake ] [ Insert as Step ]`. Retake dispara `LOMU_CAPTURE_TAB`, reemplaza la imagen y resetea shapes/historia sin cerrar el editor. El icono hace spin mientras captura.
-
----
 
 **17. El editor overlay cubre todo el panel sin contexto del doc**
 - [ ] Estado: pendiente
@@ -70,8 +48,5 @@
 |---|--------|-----------|--------|
 | 5 | Circle/ellipse tool | Media | Pendiente |
 | 8 | Crop aspect ratio presets | Baja | Pendiente |
-| 9 | Fix textarea positioning | Media | Pendiente |
-| 10 | Texto redimensionable | Baja | Pendiente |
 | 15 | Jerarquía botones export | Baja | Pendiente |
-| 16 | Retake en modo insert | Alta | Pendiente |
 | 17 | Editor overlay sin contexto | Baja | Pendiente |
