@@ -355,7 +355,7 @@ function BrowserFrameGroup({ image, frameH, frameDark, frameUrl }) {
 
 // ── Editor ────────────────────────────────────────────────────────────────────
 
-export default function ScreenshotEditor({ dataURL, onDiscard, onInsert, defaultFrameUrl = '' }) {
+export default function ScreenshotEditor({ dataURL, onDiscard, onInsert, defaultFrameUrl = '', docName = '', stepNum = null }) {
   // Internal image URL — updated by crop; resets when prop changes (Retake)
   const [localDataURL, setLocalDataURL] = useState(dataURL)
   useEffect(() => {
@@ -625,6 +625,19 @@ export default function ScreenshotEditor({ dataURL, onDiscard, onInsert, default
     setTool('select')
   }
 
+  function applyRatio(rW, rH) {
+    if (!image) return
+    const n = cropRect ? normalizeRect(cropRect) : null
+    const area = n && n.width > 0 && n.height > 0
+      ? n.width * n.height
+      : Math.min(image.width, image.height) ** 2 * 0.36
+    const newW = Math.min(Math.sqrt(area * (rW / rH)), image.width)
+    const newH = Math.min(newW / (rW / rH), image.height)
+    const x = n ? Math.min(n.x, image.width - newW) : (image.width - newW) / 2
+    const y = n ? Math.min(n.y, image.height - newH) : (image.height - newH) / 2
+    setCropRect({ x: Math.max(0, x), y: Math.max(0, y), width: newW, height: newH })
+  }
+
   // ── Text tool ───────────────────────────────────────────────────────────────
 
   function spawnTextarea({ naturalX, naturalY, initialText = '', onCommit }) {
@@ -776,6 +789,15 @@ export default function ScreenshotEditor({ dataURL, onDiscard, onInsert, default
 
   return (
     <div className="flex flex-col h-full">
+      {/* ── Doc context bar ─────────────────────────────────────────────────── */}
+      {onInsert && (docName || stepNum !== null) && (
+        <div className="flex items-center gap-1.5 px-3 py-1 bg-primary/5 border-b text-[10px] text-muted-foreground shrink-0">
+          <span className="font-medium text-foreground truncate">{docName}</span>
+          {stepNum !== null && (
+            <span className="ml-auto shrink-0 font-medium text-primary">Step {stepNum}</span>
+          )}
+        </div>
+      )}
       {/* ── Annotation toolbar ──────────────────────────────────────────────── */}
       <div className="flex items-center gap-1 px-2 py-1.5 border-b shrink-0 flex-wrap">
         {TOOLS.map((t) => (
@@ -1208,25 +1230,37 @@ export default function ScreenshotEditor({ dataURL, onDiscard, onInsert, default
         </Stage>
 
         {/* ── Crop overlay ───────────────────────────────────────────────────── */}
-        {tool === 'crop' && croppedRegion && croppedRegion.w > 0 && croppedRegion.h > 0 && (
-          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2 rounded-lg border bg-background/95 shadow-lg backdrop-blur-sm px-3 py-1.5">
-            <span className="text-[10px] text-muted-foreground tabular-nums whitespace-nowrap">
-              {Math.round(croppedRegion.w)} × {Math.round(croppedRegion.h)} px
-            </span>
-            <div className="h-3 w-px bg-border shrink-0" />
-            <button
-              onClick={() => setCropRect(null)}
-              className="px-2 py-0.5 rounded text-[11px] font-medium text-muted-foreground hover:bg-muted transition-colors"
-            >
-              Cancel
-            </button>
-            <button
-              onClick={applyCrop}
-              disabled={croppedRegion.w < 10 || croppedRegion.h < 10}
-              className="px-3 py-0.5 rounded bg-emerald-600 text-white text-[11px] font-semibold hover:bg-emerald-700 disabled:opacity-50 transition-colors"
-            >
-              Apply crop
-            </button>
+        {tool === 'crop' && (
+          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1.5 rounded-lg border bg-background/95 shadow-lg backdrop-blur-sm px-3 py-1.5">
+            {[['1:1', 1, 1], ['4:3', 4, 3], ['16:9', 16, 9]].map(([label, rW, rH]) => (
+              <button
+                key={label}
+                onClick={() => applyRatio(rW, rH)}
+                className="px-2 py-0.5 rounded text-[11px] font-medium text-muted-foreground hover:bg-muted transition-colors"
+              >
+                {label}
+              </button>
+            ))}
+            {croppedRegion && croppedRegion.w > 0 && croppedRegion.h > 0 && (<>
+              <div className="h-3 w-px bg-border shrink-0 mx-0.5" />
+              <span className="text-[10px] text-muted-foreground tabular-nums whitespace-nowrap">
+                {Math.round(croppedRegion.w)} × {Math.round(croppedRegion.h)} px
+              </span>
+              <div className="h-3 w-px bg-border shrink-0 mx-0.5" />
+              <button
+                onClick={() => setCropRect(null)}
+                className="px-2 py-0.5 rounded text-[11px] font-medium text-muted-foreground hover:bg-muted transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={applyCrop}
+                disabled={croppedRegion.w < 10 || croppedRegion.h < 10}
+                className="px-3 py-0.5 rounded bg-emerald-600 text-white text-[11px] font-semibold hover:bg-emerald-700 disabled:opacity-50 transition-colors"
+              >
+                Apply crop
+              </button>
+            </>)}
           </div>
         )}
       </div>

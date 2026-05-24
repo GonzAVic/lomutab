@@ -56,6 +56,24 @@
     #content pre code { background: none; color: inherit; padding: 0; }
     #content img { max-width: 100%; border-radius: 6px; display: block; margin: 0.75rem 0; }
 
+    /* Task list */
+    #content ul[data-type="taskList"] { list-style: none; padding-left: 0; }
+    #content ul[data-type="taskList"] li[data-type="taskItem"] { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 0.4rem; }
+    #content ul[data-type="taskList"] li[data-type="taskItem"] label { flex-shrink: 0; margin-top: 2px; pointer-events: none; display: flex; }
+    #content ul[data-type="taskList"] li[data-type="taskItem"] label span { display: none; }
+    #content ul[data-type="taskList"] li[data-type="taskItem"] input[type="checkbox"] {
+      appearance: none; -webkit-appearance: none;
+      width: 15px; height: 15px; border: 1.5px solid #d1d5db; border-radius: 3px;
+      background: #fff; flex-shrink: 0; display: block; margin: 0; pointer-events: none;
+    }
+    #content ul[data-type="taskList"] li[data-type="taskItem"] input[type="checkbox"]:checked {
+      background: #6366f1; border-color: #6366f1;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='8' viewBox='0 0 10 8'%3E%3Cpath d='M1 3.5l3 3 5-5' stroke='%23fff' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: center;
+    }
+    #content ul[data-type="taskList"] li[data-type="taskItem"] > div { flex: 1; min-width: 0; }
+    #content ul[data-type="taskList"] li[data-type="taskItem"] > div p { margin: 0; }
+
     @media print {
       #bar { display: none !important; }
       #content { padding-top: 32px; }

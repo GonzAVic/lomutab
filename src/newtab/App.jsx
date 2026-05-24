@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import { Plus, Settings } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
-import { useLayout } from './useLayout'
+import { useLayout, buildLayoutShareUrl } from './useLayout'
 import GridLayout from './GridLayout'
 import WidgetPicker from './WidgetPicker'
 import PresetPicker from './PresetPicker'
@@ -18,6 +18,14 @@ export default function App() {
   const [pickerOpen, setPickerOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [skippedPreset, setSkippedPreset] = useState(false)
+  const [shareLayoutCopied, setShareLayoutCopied] = useState(false)
+
+  function handleShareLayout(name) {
+    const url = buildLayoutShareUrl(layout, widgets, name)
+    navigator.clipboard.writeText(url).catch(() => {})
+    setShareLayoutCopied(true)
+    setTimeout(() => setShareLayoutCopied(false), 2000)
+  }
   const { layout, widgets, loaded, addWidget, removeWidget, updateWidgetConfig, onLayoutChange, applyPreset } = useLayout()
   const { isPro } = usePro()
   useAppearance() // ensures theme is applied and reactive from app root
@@ -101,6 +109,8 @@ export default function App() {
           open={settingsOpen}
           onOpenChange={setSettingsOpen}
           onApplyPreset={(preset) => { applyPreset(preset); setSettingsOpen(false) }}
+          onShareLayout={handleShareLayout}
+          shareLayoutCopied={shareLayoutCopied}
         />
 
         <StatusBar />

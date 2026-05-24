@@ -2,6 +2,36 @@ import { useState, useEffect, useRef } from 'react'
 import { storage } from '../shared/storage'
 import { WIDGET_REGISTRY } from '../widgets/registry'
 
+const SENSITIVE_KEYS = ['apiKey', 'token', 'noteId', 'activeId']
+
+function sanitizeConfig(config) {
+  if (!config) return {}
+  const out = { ...config }
+  SENSITIVE_KEYS.forEach((k) => delete out[k])
+  return out
+}
+
+export function buildLayoutShareUrl(layout, widgets, name = '') {
+  const widgetList = layout.map((item) => {
+    const w = widgets[item.i]
+    if (!w) return null
+    return {
+      widgetId: w.widgetId,
+      x: item.x, y: item.y, w: item.w, h: item.h,
+      minW: item.minW, minH: item.minH,
+      config: sanitizeConfig(w.config),
+    }
+  }).filter(Boolean)
+
+  const payload = JSON.stringify({ type: 'layout', name, widgets: widgetList })
+  const bytes = new TextEncoder().encode(payload)
+  let binary = ''
+  for (let i = 0; i < bytes.length; i += 8192) binary += String.fromCharCode(...bytes.subarray(i, i + 8192))
+  const encoded = btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '')
+  const params = name ? `?k=layout&t=${encodeURIComponent(name)}` : '?k=layout'
+  return `https://lomutab.com/share${params}#lo=${encoded}`
+}
+
 export function useLayout() {
   const [layout, setLayout] = useState([])
   const [widgets, setWidgets] = useState({})

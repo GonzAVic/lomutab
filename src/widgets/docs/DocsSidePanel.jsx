@@ -9,7 +9,7 @@ import Image from '@tiptap/extension-image'
 import {
   Bold, Italic, Heading2, Heading3, List, ListOrdered, Code, CodeSquare,
   Plus, Pencil, Trash2, Image as ImageIcon, Camera, CheckSquare, ScanLine,
-  Link, Copy, Check,
+  Link, Copy, Check, CircleDot,
 } from 'lucide-react'
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
@@ -89,12 +89,16 @@ export default function DocsSidePanel() {
   const [activeId, setActiveId] = useState(null)
   const [renaming, setRenaming] = useState(null)
   const [capturing, setCapturing] = useState(false)
-  const [annotateState, setAnnotateState] = useState(null) // null | { dataURL }
+  const [annotateState, setAnnotateState] = useState(null) // null | { dataURL, docName, stepNum }
   const [shareStatus, setShareStatus] = useState(null) // null | { ok, url, error }
   const [shareLoading, setShareLoading] = useState(false) // false | 'sharing' | 'updating' | 'unsharing'
   const [shareInfo, setShareInfo] = useState(null) // null | { share_id, url, ... }
   const [linkCopied, setLinkCopied] = useState(false)
   const [unshareConfirm, setUnshareConfirm] = useState(false)
+  const [isDirty, setIsDirty] = useState(false)
+  const [autoDocActive, setAutoDocActive] = useState(false)
+  const [autoDocStepCount, setAutoDocStepCount] = useState(0)
+  const lastAutoDocTs = useRef(0)
   const fileInputRef = useRef(null)
   const saveRef = useRef(null)
   const previewTimer = useRef(null)
@@ -108,6 +112,7 @@ export default function DocsSidePanel() {
     getShareInfo(activeId).then(setShareInfo)
     setUnshareConfirm(false)
     setLinkCopied(false)
+    setIsDirty(false)
   }, [activeId])
 
   const handlePaste = useCallback((view, event) => {
@@ -170,6 +175,7 @@ export default function DocsSidePanel() {
     },
     onUpdate({ editor }) {
       saveRef.current?.(editor.getJSON())
+      setIsDirty(true)
       clearTimeout(previewTimer.current)
       previewTimer.current = setTimeout(() => {
         const text = editor.getText()
@@ -181,6 +187,35 @@ export default function DocsSidePanel() {
 
   const save = useDocContent(activeId, editor)
   saveRef.current = save
+
+  useEffect(() => {
+    if (!editor) return
+    function handleStorageChange(changes, area) {
+      if (area !== 'session' || !changes.lomu_autodoc_event) return
+      const ev = changes.lomu_autodoc_event.newValue
+      if (!ev || ev.ts === lastAutoDocTs.current) return
+      lastAutoDocTs.current = ev.ts
+      const desc = ev.elementText
+        ? `Clicked '${ev.elementText}' on ${ev.domain}`
+        : `Step ${ev.stepNum + 1} on ${ev.domain}`
+      editor.chain().insertContent({
+        type: 'stepBlock',
+        attrs: { src: ev.dataURL },
+        content: [{ type: 'text', text: desc }],
+      }).run()
+      setAutoDocStepCount(ev.stepNum + 1)
+    }
+    chrome.storage.onChanged.addListener(handleStorageChange)
+    return () => chrome.storage.onChanged.removeListener(handleStorageChange)
+  }, [editor])
+
+  useEffect(() => {
+    return () => {
+      if (autoDocActive) {
+        chrome.runtime.sendMessage({ type: 'LOMU_AUTODOC_STOP' }).catch(() => {})
+      }
+    }
+  }, [autoDocActive])
 
   function handleCreate() {
     if (!isPro && docs.length >= 1) return
@@ -228,7 +263,15 @@ export default function DocsSidePanel() {
     setCapturing(true)
     chrome.runtime.sendMessage({ type: 'LOMU_CAPTURE_TAB' }, (res) => {
       setCapturing(false)
-      if (res?.dataURL) setAnnotateState({ dataURL: res.dataURL })
+      if (res?.dataURL) {
+        let stepCount = 0
+        if (editor) {
+          editor.state.doc.descendants((node) => {
+            if (node.type.name === 'stepBlock') stepCount++
+          })
+        }
+        setAnnotateState({ dataURL: res.dataURL, docName: activeDoc?.name ?? '', stepNum: stepCount + 1 })
+      }
     })
   }
 
@@ -294,6 +337,7 @@ export default function DocsSidePanel() {
       const info = await getShareInfo(activeId)
       setShareInfo(info)
       setShareStatus({ ok: true, url, msg: '✓ Link copied!' })
+      setIsDirty(false)
       setTimeout(() => setShareStatus(null), 6000)
     } catch (err) {
       setShareStatus({ ok: false, error: err.message })
@@ -311,6 +355,7 @@ export default function DocsSidePanel() {
       const url = await updateDocShare(activeId, activeDoc.name, editor.getHTML())
       navigator.clipboard.writeText(url).catch(() => {})
       setShareStatus({ ok: true, url, msg: '✓ Updated — link copied!' })
+      setIsDirty(false)
       setTimeout(() => setShareStatus(null), 6000)
     } catch (err) {
       setShareStatus({ ok: false, error: err.message })
@@ -335,6 +380,24 @@ export default function DocsSidePanel() {
     } finally {
       setShareLoading(false)
     }
+  }
+
+  function handleAutoDocStart() {
+    if (!editor || autoDocActive) return
+    let startNum = 0
+    editor.state.doc.descendants((node) => { if (node.type.name === 'stepBlock') startNum++ })
+    chrome.runtime.sendMessage({ type: 'LOMU_AUTODOC_START', startNum }, (res) => {
+      if (res?.ok) {
+        setAutoDocActive(true)
+        setAutoDocStepCount(startNum)
+      }
+    })
+  }
+
+  function handleAutoDocStop() {
+    chrome.runtime.sendMessage({ type: 'LOMU_AUTODOC_STOP' }, () => {
+      setAutoDocActive(false)
+    })
   }
 
   function insertEmptyStep() {
@@ -478,6 +541,27 @@ export default function DocsSidePanel() {
             <ToolbarButton onClick={insertEmptyStep} active={editor?.isActive('stepBlock')} title="Insert Step Block">
               <span className="text-[10px] font-bold leading-none">S</span>
             </ToolbarButton>
+            <div className="mx-1 h-4 w-px bg-border" />
+            {/* Phase 3: Auto-doc */}
+            {autoDocActive ? (
+              <button
+                onMouseDown={(e) => { e.preventDefault(); handleAutoDocStop() }}
+                title="Stop Auto-doc"
+                className="flex items-center gap-1 rounded px-1.5 py-1 text-[10px] font-semibold bg-red-500/10 text-red-600 dark:text-red-400 hover:bg-red-500/20 transition-colors"
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-red-500 animate-pulse shrink-0" />
+                {autoDocStepCount} · Stop
+              </button>
+            ) : (
+              <button
+                onMouseDown={(e) => { e.preventDefault(); handleAutoDocStart() }}
+                title="Start Auto-doc — every click captures a step"
+                className="flex items-center gap-1 rounded px-1.5 py-1 text-[10px] font-medium text-muted-foreground hover:bg-accent transition-colors"
+              >
+                <CircleDot className="h-3 w-3" />
+                Auto-doc
+              </button>
+            )}
             <div className="ml-auto">
               <span className="text-[10px] text-muted-foreground tabular-nums">{charCount}</span>
             </div>
@@ -543,6 +627,7 @@ export default function DocsSidePanel() {
                     title="Publish changes to share link"
                     className="flex items-center gap-1 rounded px-2 py-1 text-[10px] font-medium text-muted-foreground hover:bg-accent transition-colors disabled:opacity-50"
                   >
+                    {isDirty && <span className="h-1.5 w-1.5 rounded-full bg-orange-400 shrink-0" />}
                     {shareLoading === 'updating' ? 'Publishing…' : 'Publish'}
                   </button>
 
@@ -616,6 +701,8 @@ export default function DocsSidePanel() {
               dataURL={annotateState.dataURL}
               onDiscard={() => setAnnotateState(null)}
               onInsert={handleInsertAnnotated}
+              docName={annotateState.docName}
+              stepNum={annotateState.stepNum}
             />
           </Suspense>
         </div>

@@ -85,6 +85,7 @@ function getTypeFromHash(hash) {
   if (hash.startsWith('#p='))      return 'palette'
   if (hash.startsWith('#n='))      return 'note'
   if (hash.startsWith('#d='))      return 'bookmarks'
+  if (hash.startsWith('#lo='))     return 'layout'
   return null
 }
 
@@ -474,6 +475,105 @@ function BookmarksView({ data, cta }) {
   )
 }
 
+// ── Layout view ───────────────────────────────────────────────────────────────
+
+const WIDGET_META = {
+  clock:          { emoji: '🕐', name: 'Clock' },
+  'world-clock':  { emoji: '🌍', name: 'World Clock' },
+  calendar:       { emoji: '📅', name: 'Calendar' },
+  calculator:     { emoji: '🔢', name: 'Calculator' },
+  bookmarks:      { emoji: '🔖', name: 'Bookmarks' },
+  notes:          { emoji: '📝', name: 'Notes' },
+  pomodoro:       { emoji: '🍅', name: 'Pomodoro' },
+  weather:        { emoji: '🌤', name: 'Weather' },
+  stocks:         { emoji: '📈', name: 'Stocks' },
+  'color-tools':  { emoji: '🎨', name: 'Color Tools' },
+  'tab-manager':  { emoji: '📑', name: 'Tab Manager' },
+  docs:           { emoji: '📄', name: 'Docs' },
+  'http-triggers':{ emoji: '⚡', name: 'Webhook Buttons' },
+  inspector:      { emoji: '🔍', name: 'Inspector' },
+  clipboard:      { emoji: '📋', name: 'Clipboard' },
+  screenshot:     { emoji: '📷', name: 'Screenshot' },
+  'qr-code':      { emoji: '▣', name: 'QR Code' },
+}
+
+function LayoutView({ data, cta, extensionId }) {
+  const [importState, setImportState] = useState(null)
+  const widgets = data.widgets ?? []
+
+  function handleImport() {
+    if (!extensionId) return
+    setImportState('loading')
+    window.chrome?.runtime?.sendMessage(extensionId, {
+      type: 'LOMU_IMPORT_LAYOUT',
+      widgets,
+    }, (response) => {
+      setImportState(response?.ok ? 'success' : 'error')
+    })
+  }
+
+  if (!widgets.length) {
+    return <EmptyView title="Empty layout" sub="This layout has no widgets." cta={cta} />
+  }
+
+  return (
+    <>
+      <div className="container">
+        <div className="share-main">
+          <p className="collection-label">Shared layout</p>
+          <h1 className="collection-title">{data.name || 'Dashboard Layout'}</h1>
+          <p className="collection-count">{widgets.length} widget{widgets.length !== 1 ? 's' : ''}</p>
+
+          {extensionId ? (
+            <button
+              className={`import-btn${importState === 'success' ? ' import-success' : ''}`}
+              style={{ display: 'inline-flex' }}
+              disabled={importState === 'loading' || importState === 'success'}
+              onClick={handleImport}
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+                <rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>
+              </svg>
+              {importState === 'loading' ? 'Importing…' : importState === 'success' ? '✓ Layout applied!' : importState === 'error' ? 'Failed — try again' : 'Import this layout'}
+            </button>
+          ) : (
+            <a className="install-prompt" href="https://chromewebstore.google.com/detail/lomutab/fmpbbobgkmdhahmdhdfleolejmfphdce" target="_blank" rel="noopener noreferrer" style={{ display: 'flex' }}>
+              <svg className="install-prompt-glyph" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <rect x="0" y="0" width="100" height="100" rx="22" fill="#6366f1"/>
+                <rect x="22" y="22" width="22" height="22" rx="6" fill="#fff" opacity="0.95"/>
+                <rect x="56" y="22" width="22" height="22" rx="6" fill="#fff" opacity="0.7"/>
+                <rect x="22" y="56" width="22" height="22" rx="6" fill="#fff" opacity="0.55"/>
+                <rect x="56" y="56" width="22" height="22" rx="6" fill="#fff" opacity="0.85"/>
+              </svg>
+              <div className="install-prompt-text">
+                <span className="install-prompt-title">Import this layout into Chrome in one click</span>
+                <span className="install-prompt-sub">Install LomuTab — free, no account needed →</span>
+              </div>
+            </a>
+          )}
+
+          <div className="bookmarks-grid" style={{ marginTop: '1.5rem' }}>
+            {widgets.map((w, i) => {
+              const meta = WIDGET_META[w.widgetId] ?? { emoji: '🧩', name: w.widgetId }
+              return (
+                <div key={i} className="bookmark-card" style={{ cursor: 'default' }}>
+                  <div className="bookmark-favicon-fallback">{meta.emoji}</div>
+                  <div className="bookmark-info">
+                    <div className="bookmark-title">{meta.name}</div>
+                    <div className="bookmark-domain">{w.w}×{w.h}</div>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      </div>
+      <CTASection pick={cta} />
+    </>
+  )
+}
+
 // ── Screenshot view ───────────────────────────────────────────────────────────
 
 function ScreenshotView({ b64, cta }) {
@@ -573,6 +673,12 @@ export default function ShareApp() {
       return
     }
 
+    if (hashType === 'layout' || data.type === 'layout') {
+      document.title = `${data.name || 'Dashboard Layout'} · LomuTab`
+      setView({ type: 'layout', data, cta })
+      return
+    }
+
     if (hashType === 'bookmarks' || Array.isArray(data.items)) {
       document.title = `${data.title || 'Collection'} · LomuTab`
       setView({ type: 'bookmarks', data, cta })
@@ -643,6 +749,7 @@ export default function ShareApp() {
       {view.type === 'palette'    && <PaletteView data={view.data} cta={view.cta} />}
       {view.type === 'note'       && <NoteView data={view.data} cta={view.cta} isLocal={view.isLocal} localId={view.localId} onCopy={handleCopy} extensionId={extensionId} />}
       {view.type === 'bookmarks'  && <BookmarksView data={view.data} cta={view.cta} />}
+      {view.type === 'layout'     && <LayoutView data={view.data} cta={view.cta} extensionId={extensionId} />}
       {(view.type === 'empty' || (!view.type && view.title)) && <EmptyView title={view.title} sub={view.sub} cta={view.cta} />}
       <ShareWatermark />
     </>

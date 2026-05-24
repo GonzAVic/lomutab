@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Sun, Moon, Monitor, Zap, Check, AlertCircle, KeyRound, LogOut } from 'lucide-react'
+import { Sun, Moon, Monitor, Zap, Check, AlertCircle, KeyRound, LogOut, Share2 } from 'lucide-react'
 import * as Icons from 'lucide-react'
 import { cn } from '@/shared/utils'
 import { useAppearance } from '@/shared/useAppearance'
@@ -116,7 +116,7 @@ function LicenseInput({ onActivate }) {
   )
 }
 
-export default function SettingsPanel({ onApplyPreset }) {
+export default function SettingsPanel({ onApplyPreset, onShareLayout, shareLayoutCopied }) {
   const { colorMode, setMode } = useAppearance()
   const { isPro, plan, licenseKey, activate, deactivate, isLoading } = usePro()
 
@@ -238,6 +238,16 @@ export default function SettingsPanel({ onApplyPreset }) {
                 </button>
               ))}
             </div>
+            {onShareLayout && (
+              <button
+                onClick={() => onShareLayout('My Dashboard')}
+                className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition-colors hover:border-primary hover:bg-accent"
+              >
+                {shareLayoutCopied
+                  ? <><Check className="h-3.5 w-3.5 text-green-500" /> Link copied!</>
+                  : <><Share2 className="h-3.5 w-3.5" /> Share this layout</>}
+              </button>
+            )}
           </Section>
         )}
 

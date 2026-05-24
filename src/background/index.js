@@ -52,6 +52,54 @@ function getActiveTab(cb) {
   chrome.tabs.query({ active: true, currentWindow: true }, ([tab]) => cb(tab ?? null))
 }
 
+// ── Auto-doc state ─────────────────────────────────────────────────────────
+let _autoDocTabId = null
+
+function _dataURLtoBlob(dataURL) {
+  const [header, b64] = dataURL.split(',')
+  const mime = header.split(':')[1].split(';')[0]
+  const binary = atob(b64)
+  const bytes = new Uint8Array(binary.length)
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i)
+  return new Blob([bytes], { type: mime })
+}
+
+async function drawAutoDocCallout(dataURL, viewX, viewY, dpr, stepNum) {
+  const bitmap = await createImageBitmap(_dataURLtoBlob(dataURL))
+  const canvas = new OffscreenCanvas(bitmap.width, bitmap.height)
+  const ctx = canvas.getContext('2d')
+  ctx.drawImage(bitmap, 0, 0)
+  bitmap.close()
+
+  const cx = Math.round(viewX * dpr)
+  const cy = Math.round(viewY * dpr)
+  const r = Math.round(16 * dpr)
+
+  ctx.shadowColor = 'rgba(0,0,0,0.4)'
+  ctx.shadowBlur = 4 * dpr
+  ctx.beginPath()
+  ctx.arc(cx, cy, r, 0, Math.PI * 2)
+  ctx.fillStyle = '#6366f1'
+  ctx.fill()
+  ctx.shadowBlur = 0
+
+  ctx.fillStyle = '#ffffff'
+  ctx.font = `bold ${Math.round(13 * dpr)}px sans-serif`
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.fillText(String(stepNum + 1), cx, cy)
+
+  const outBlob = await canvas.convertToBlob({ type: 'image/webp', quality: 0.85 })
+  const buf = await outBlob.arrayBuffer()
+  const bytes = new Uint8Array(buf)
+  let binary = ''
+  const chunk = 8192
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode(...bytes.subarray(i, Math.min(i + chunk, bytes.length)))
+  }
+  return `data:image/webp;base64,${btoa(binary)}`
+}
+
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.type === 'LOMU_CAPTURE_TAB') {
     getActiveTab((tab) => {
@@ -171,6 +219,97 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       if (tab) chrome.sidePanel.open({ windowId: tab.windowId })
     })
   }
+
+  if (message.type === 'LOMU_AUTODOC_START') {
+    ;(async () => {
+      const tab = await new Promise(resolve => getActiveTab(resolve))
+      if (!tab || !tab.url || tab.url.startsWith('chrome://')) {
+        sendResponse({ ok: false, error: 'Cannot auto-doc this page.' }); return
+      }
+      _autoDocTabId = tab.id
+      try {
+        await chrome.scripting.executeScript({
+          target: { tabId: tab.id },
+          func: (startNum) => {
+            if (!window._lomuAutoDocInstalled) {
+              window._lomuAutoDocInstalled = true
+              let _active = false
+              let _stepNum = 0
+              function _handleClick(e) {
+                if (!_active || e.button !== 0) return
+                const el = e.target
+                const text = (el.textContent || el.value || el.alt || el.title || el.placeholder || '')
+                  .trim().replace(/\s+/g, ' ').slice(0, 80)
+                _stepNum++
+                chrome.runtime.sendMessage({
+                  type: 'LOMU_AUTODOC_CLICK',
+                  stepNum: _stepNum - 1,
+                  viewX: e.clientX,
+                  viewY: e.clientY,
+                  dpr: window.devicePixelRatio || 1,
+                  elementText: text,
+                  domain: location.hostname,
+                }).catch(() => {})
+              }
+              window.startAutoDoc = (n) => {
+                _stepNum = typeof n === 'number' ? n : 0
+                _active = true
+                document.addEventListener('click', _handleClick, true)
+              }
+              window.stopAutoDoc = () => {
+                _active = false
+                document.removeEventListener('click', _handleClick, true)
+              }
+            }
+            window.startAutoDoc(startNum)
+          },
+          args: [message.startNum ?? 0],
+        })
+        await chrome.storage.session.set({ lomu_autodoc_active: true })
+        sendResponse({ ok: true })
+      } catch (err) {
+        sendResponse({ ok: false, error: err.message })
+      }
+    })()
+    return true
+  }
+
+  if (message.type === 'LOMU_AUTODOC_STOP') {
+    ;(async () => {
+      if (_autoDocTabId != null) {
+        try {
+          await chrome.scripting.executeScript({
+            target: { tabId: _autoDocTabId },
+            func: () => { window.stopAutoDoc?.() },
+          })
+        } catch (_) {}
+        _autoDocTabId = null
+      }
+      await chrome.storage.session.remove(['lomu_autodoc_active', 'lomu_autodoc_event'])
+      sendResponse({ ok: true })
+    })()
+    return true
+  }
+
+  if (message.type === 'LOMU_AUTODOC_CLICK') {
+    if (sender.tab?.id !== _autoDocTabId) return
+    const { stepNum, viewX, viewY, dpr, elementText, domain } = message
+    ;(async () => {
+      try {
+        const tab = await chrome.tabs.get(_autoDocTabId)
+        const rawURL = await new Promise((resolve, reject) => {
+          chrome.tabs.captureVisibleTab(tab.windowId, { format: 'png' }, (d) => {
+            if (chrome.runtime.lastError || !d) reject(new Error(chrome.runtime.lastError?.message ?? 'capture failed'))
+            else resolve(d)
+          })
+        })
+        const annotated = await drawAutoDocCallout(rawURL, viewX, viewY, dpr, stepNum)
+        await chrome.storage.session.set({
+          lomu_autodoc_event: { ts: Date.now(), stepNum, dataURL: annotated, elementText, domain },
+        })
+      } catch (_) {}
+    })()
+  }
 })
 
 chrome.runtime.onMessageExternal.addListener((message, sender, sendResponse) => {
@@ -202,6 +341,23 @@ chrome.runtime.onMessageExternal.addListener((message, sender, sendResponse) => 
       chrome.storage.local.set({ docs_meta: next, [`doc_content_${id}`]: { content: html } }, () => {
         sendResponse({ ok: true, id })
       })
+    })
+    return true
+  }
+
+  if (message.type === 'LOMU_IMPORT_LAYOUT') {
+    const { widgets: presetWidgets } = message
+    if (!Array.isArray(presetWidgets)) { sendResponse({ ok: false }); return }
+    const newLayout = []
+    const newWidgets = {}
+    const now = Date.now()
+    presetWidgets.forEach((item, idx) => {
+      const instanceId = `${item.widgetId}-${now + idx}-${Math.random().toString(36).slice(2, 5)}`
+      newLayout.push({ i: instanceId, x: item.x ?? 0, y: item.y ?? 0, w: item.w ?? 2, h: item.h ?? 2, minW: item.minW ?? 1, minH: item.minH ?? 1 })
+      newWidgets[instanceId] = { widgetId: item.widgetId, config: item.config ?? {} }
+    })
+    chrome.storage.sync.set({ lomutab_layout: newLayout, lomutab_widgets: newWidgets }, () => {
+      sendResponse({ ok: true })
     })
     return true
   }

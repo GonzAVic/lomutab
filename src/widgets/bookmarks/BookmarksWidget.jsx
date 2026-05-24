@@ -164,7 +164,7 @@ export default function BookmarksWidget({ config }) {
                 </div>
               )}
               <button
-                onClick={() => item.url ? window.open(item.url, '_blank') : enterFolder(item)}
+                onClick={() => item.url ? window.location.assign(item.url) : enterFolder(item)}
                 title={item.title}
                 className="flex flex-1 min-w-0 items-center gap-2.5 px-3 py-1.5 transition-colors hover:bg-accent"
               >
