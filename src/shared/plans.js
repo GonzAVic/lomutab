@@ -61,10 +61,10 @@ export const FEATURES = {
   'widgets:max':          { tier: 'free', limits: { free: 6, pro: Infinity } },
 
   // ── Notes ────────────────────────────────────────────────────────────────
-  'notes:max':            { tier: 'free', limits: { free: 1, pro: Infinity } },
+  'notes:max':            { tier: 'free', limits: { free: 4, pro: Infinity } },
 
   // ── Docs ─────────────────────────────────────────────────────────────────
-  'docs:max':             { tier: 'free', limits: { free: 1, pro: Infinity } },
+  'docs:max':             { tier: 'free', limits: { free: 2, pro: Infinity } },
 
   // ── Side panel tools ─────────────────────────────────────────────────────
   // Free panel tools
@@ -83,6 +83,17 @@ export const FEATURES = {
   'inspector:spacing':     { tier: 'pro' },
   'inspector:meta':        { tier: 'pro' },
   'inspector:breakpoints': { tier: 'pro' },
+
+  // ── Docs sub-features ────────────────────────────────────────────────────
+  'docs:share':            { tier: 'free' },   // share link — free (flywheel)
+  'docs:autodoc':          { tier: 'pro' },    // auto-capture clicks as steps
+  'docs:ai-describe':      { tier: 'pro' },    // AI step descriptions (backend pending)
+  'docs:export':           { tier: 'free' },   // export to PDF/MD view
+
+  // ── Screenshot sub-features ──────────────────────────────────────────────
+  'screenshot:capture':    { tier: 'free' },   // basic tab capture
+  'screenshot:annotate':   { tier: 'free' },   // annotation editor + step insert
+  'screenshot:full-page':  { tier: 'free' },   // full-page stitch capture
 
 }
 

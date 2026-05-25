@@ -165,7 +165,7 @@ export default function SettingsPanel({ onApplyPreset, onShareLayout, shareLayou
                 </span>
               </div>
               <button
-                onClick={deactivate}
+                onClick={() => window.confirm('Deactivate your Pro license on this device?') && deactivate()}
                 className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-destructive transition-colors"
               >
                 <LogOut className="h-3.5 w-3.5" />

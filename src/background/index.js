@@ -394,6 +394,27 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true
   }
 
+  if (message.type === 'LOMU_AI_DESCRIBE') {
+    chrome.storage.sync.get(['pro_license_key'], async ({ pro_license_key }) => {
+      if (!pro_license_key) { sendResponse({ ok: false }); return }
+      const { dataURL } = message
+      const mediaType = dataURL.split(';')[0].split(':')[1] || 'image/webp'
+      const imageBase64 = dataURL.split(',')[1]
+      try {
+        const res = await fetch('https://qowtisaugyqynevkmigy.supabase.co/functions/v1/ai-describe', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ imageBase64, mediaType, licenseKey: pro_license_key }),
+        })
+        const data = await res.json()
+        sendResponse(data)
+      } catch {
+        sendResponse({ ok: false })
+      }
+    })
+    return true
+  }
+
   if (message.type === 'FETCH_RSS') {
     fetch(message.url)
       .then((r) => r.text())

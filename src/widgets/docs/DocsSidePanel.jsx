@@ -20,6 +20,7 @@ import { useDocsStore, useDocContent } from './useDocsStore'
 import { uploadDocShare, updateDocShare, deleteDocShare, getShareInfo } from './useDocShare'
 import ProGate from '@/shared/ProGate'
 import { usePro } from '@/shared/ProContext'
+import { PLANS } from '@/shared/plans'
 import { StepBlock } from './StepBlock'
 
 const ScreenshotEditor = lazy(() => import('../screenshot/ScreenshotEditor'))
@@ -195,15 +196,18 @@ export default function DocsSidePanel() {
       const ev = changes.lomu_autodoc_event.newValue
       if (!ev || ev.ts === lastAutoDocTs.current) return
       lastAutoDocTs.current = ev.ts
-      const desc = ev.elementText
-        ? `Clicked '${ev.elementText}' on ${ev.domain}`
-        : `Step ${ev.stepNum + 1} on ${ev.domain}`
+      const desc = isPro
+        ? 'Describing…'
+        : ev.elementText
+          ? `Clicked '${ev.elementText}' on ${ev.domain}`
+          : `Step ${ev.stepNum + 1} on ${ev.domain}`
       editor.chain().insertContent({
         type: 'stepBlock',
         attrs: { src: ev.dataURL },
         content: [{ type: 'text', text: desc }],
       }).run()
       setAutoDocStepCount(ev.stepNum + 1)
+      if (isPro) triggerAIDescribe(ev.dataURL)
     }
     chrome.storage.onChanged.addListener(handleStorageChange)
     return () => chrome.storage.onChanged.removeListener(handleStorageChange)
@@ -218,7 +222,7 @@ export default function DocsSidePanel() {
   }, [autoDocActive])
 
   function handleCreate() {
-    if (!isPro && docs.length >= 1) return
+    if (!isPro && docs.length >= 2) return
     const id = createDoc('Untitled')
     setActiveId(id)
   }
@@ -275,15 +279,34 @@ export default function DocsSidePanel() {
     })
   }
 
+  function triggerAIDescribe(src) {
+    if (!isPro || !editor) return
+    let lastStepPos = null
+    editor.state.doc.descendants((node, pos) => {
+      if (node.type.name === 'stepBlock') lastStepPos = pos
+    })
+    if (lastStepPos === null) return
+    chrome.runtime.sendMessage({ type: 'LOMU_AI_DESCRIBE', dataURL: src }, (res) => {
+      if (!res?.ok || !res.description) return
+      const { state, dispatch } = editor.view
+      const node = state.doc.nodeAt(lastStepPos)
+      if (!node || node.type.name !== 'stepBlock') return
+      const from = lastStepPos + 1
+      const to = from + node.content.size
+      dispatch(state.tr.replaceWith(from, to, state.schema.text(res.description)))
+    })
+  }
+
   async function handleInsertAnnotated(dataURL) {
     if (!editor || !dataURL) return
     const src = await compressImage(dataURL)
     editor.chain().focus().insertContent({
       type: 'stepBlock',
       attrs: { src },
-      content: [{ type: 'text', text: 'Add description here' }],
+      content: [{ type: 'text', text: isPro ? 'Describing…' : 'Add description here' }],
     }).run()
     setAnnotateState(null)
+    if (isPro) triggerAIDescribe(src)
   }
 
   function convertStepsForExport(html) {
@@ -542,7 +565,7 @@ export default function DocsSidePanel() {
               <span className="text-[10px] font-bold leading-none">S</span>
             </ToolbarButton>
             <div className="mx-1 h-4 w-px bg-border" />
-            {/* Phase 3: Auto-doc */}
+            {/* Phase 3: Auto-doc — Pro only */}
             {autoDocActive ? (
               <button
                 onMouseDown={(e) => { e.preventDefault(); handleAutoDocStop() }}
@@ -552,11 +575,20 @@ export default function DocsSidePanel() {
                 <span className="h-1.5 w-1.5 rounded-full bg-red-500 animate-pulse shrink-0" />
                 {autoDocStepCount} · Stop
               </button>
-            ) : (
+            ) : isPro ? (
               <button
                 onMouseDown={(e) => { e.preventDefault(); handleAutoDocStart() }}
                 title="Start Auto-doc — every click captures a step"
                 className="flex items-center gap-1 rounded px-1.5 py-1 text-[10px] font-medium text-muted-foreground hover:bg-accent transition-colors"
+              >
+                <CircleDot className="h-3 w-3" />
+                Auto-doc
+              </button>
+            ) : (
+              <button
+                onMouseDown={(e) => { e.preventDefault(); window.open(PLANS.pro.lemonsqueezy.monthlyUrl, '_blank') }}
+                title="Auto-doc is a Pro feature"
+                className="flex items-center gap-1 rounded px-1.5 py-1 text-[10px] font-medium text-muted-foreground/50 hover:text-muted-foreground transition-colors"
               >
                 <CircleDot className="h-3 w-3" />
                 Auto-doc

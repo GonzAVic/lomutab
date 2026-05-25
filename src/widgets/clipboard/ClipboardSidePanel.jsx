@@ -6,7 +6,7 @@ import relativeTime from 'dayjs/plugin/relativeTime'
 
 dayjs.extend(relativeTime)
 
-const MAX_FREE = 20
+const MAX_FREE = 15
 const STORAGE_KEY = 'clipboard_history'
 
 function useClipboardHistory() {

@@ -86,7 +86,7 @@ export default function NotesSidePanel() {
   saveRef.current = save
 
   function handleCreate() {
-    if (!isPro && notes.length >= 1) return
+    if (!isPro && notes.length >= 4) return
     const id = createNote('Untitled')
     setActiveId(id)
   }
