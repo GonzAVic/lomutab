@@ -87,6 +87,8 @@ function toBase64Url(str) {
 export default function DocsSidePanel() {
   const { docs, createDoc, renameDoc, deleteDoc, updatePreview } = useDocsStore()
   const { isPro } = usePro()
+  const isProRef = useRef(isPro)
+  isProRef.current = isPro
   const [activeId, setActiveId] = useState(null)
   const [renaming, setRenaming] = useState(null)
   const [capturing, setCapturing] = useState(false)
@@ -196,7 +198,7 @@ export default function DocsSidePanel() {
       const ev = changes.lomu_autodoc_event.newValue
       if (!ev || ev.ts === lastAutoDocTs.current) return
       lastAutoDocTs.current = ev.ts
-      const desc = isPro
+      const desc = isProRef.current
         ? 'Describing…'
         : ev.elementText
           ? `Clicked '${ev.elementText}' on ${ev.domain}`
@@ -207,7 +209,11 @@ export default function DocsSidePanel() {
         content: [{ type: 'text', text: desc }],
       }).run()
       setAutoDocStepCount(ev.stepNum + 1)
-      if (isPro) triggerAIDescribe(ev.dataURL)
+      if (isProRef.current) triggerAIDescribe(ev.dataURL, ev.elementMeta)
+      requestAnimationFrame(() => {
+        const stepNodes = editor.view.dom.querySelectorAll('[data-type="step-block"]')
+        stepNodes[stepNodes.length - 1]?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+      })
     }
     chrome.storage.onChanged.addListener(handleStorageChange)
     return () => chrome.storage.onChanged.removeListener(handleStorageChange)
@@ -279,14 +285,14 @@ export default function DocsSidePanel() {
     })
   }
 
-  function triggerAIDescribe(src) {
-    if (!isPro || !editor) return
+  function triggerAIDescribe(src, elementMeta) {
+    if (!isProRef.current || !editor) return
     let lastStepPos = null
     editor.state.doc.descendants((node, pos) => {
       if (node.type.name === 'stepBlock') lastStepPos = pos
     })
     if (lastStepPos === null) return
-    chrome.runtime.sendMessage({ type: 'LOMU_AI_DESCRIBE', dataURL: src }, (res) => {
+    chrome.runtime.sendMessage({ type: 'LOMU_AI_DESCRIBE', dataURL: src, elementMeta }, (res) => {
       if (!res?.ok || !res.description) return
       const { state, dispatch } = editor.view
       const node = state.doc.nodeAt(lastStepPos)
@@ -482,7 +488,7 @@ export default function DocsSidePanel() {
         )}
         {activeDoc && !renaming && (
           <button
-            onClick={() => handleDelete(activeId)}
+            onClick={() => window.confirm('Delete this document? This cannot be undone.') && handleDelete(activeId)}
             className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-destructive transition-colors shrink-0"
             title="Delete"
           >

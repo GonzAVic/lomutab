@@ -75,19 +75,13 @@ async function drawAutoDocCallout(dataURL, viewX, viewY, dpr, stepNum) {
   const cy = Math.round(viewY * dpr)
   const r = Math.round(16 * dpr)
 
-  ctx.shadowColor = 'rgba(0,0,0,0.4)'
-  ctx.shadowBlur = 4 * dpr
   ctx.beginPath()
   ctx.arc(cx, cy, r, 0, Math.PI * 2)
-  ctx.fillStyle = '#6366f1'
+  ctx.fillStyle = 'rgba(99, 102, 241, 0.18)'
   ctx.fill()
-  ctx.shadowBlur = 0
-
-  ctx.fillStyle = '#ffffff'
-  ctx.font = `bold ${Math.round(13 * dpr)}px sans-serif`
-  ctx.textAlign = 'center'
-  ctx.textBaseline = 'middle'
-  ctx.fillText(String(stepNum + 1), cx, cy)
+  ctx.strokeStyle = '#6366f1'
+  ctx.lineWidth = Math.round(2 * dpr)
+  ctx.stroke()
 
   const outBlob = await canvas.convertToBlob({ type: 'image/webp', quality: 0.85 })
   const buf = await outBlob.arrayBuffer()
@@ -240,6 +234,14 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
                 const el = e.target
                 const text = (el.textContent || el.value || el.alt || el.title || el.placeholder || '')
                   .trim().replace(/\s+/g, ' ').slice(0, 80)
+                const meta = {
+                  tag: el.tagName?.toLowerCase() || null,
+                  type: el.getAttribute?.('type') || null,
+                  role: el.getAttribute?.('role') || el.role || null,
+                  ariaLabel: el.getAttribute?.('aria-label') || null,
+                  href: el.href ? el.href.slice(0, 120) : null,
+                  placeholder: el.placeholder || null,
+                }
                 _stepNum++
                 chrome.runtime.sendMessage({
                   type: 'LOMU_AUTODOC_CLICK',
@@ -249,16 +251,16 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
                   dpr: window.devicePixelRatio || 1,
                   elementText: text,
                   domain: location.hostname,
+                  elementMeta: meta,
                 }).catch(() => {})
               }
+              document.addEventListener('click', _handleClick, true)
               window.startAutoDoc = (n) => {
                 _stepNum = typeof n === 'number' ? n : 0
                 _active = true
-                document.addEventListener('click', _handleClick, true)
               }
               window.stopAutoDoc = () => {
                 _active = false
-                document.removeEventListener('click', _handleClick, true)
               }
             }
             window.startAutoDoc(startNum)
@@ -293,7 +295,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
   if (message.type === 'LOMU_AUTODOC_CLICK') {
     if (sender.tab?.id !== _autoDocTabId) return
-    const { stepNum, viewX, viewY, dpr, elementText, domain } = message
+    const { stepNum, viewX, viewY, dpr, elementText, domain, elementMeta } = message
     ;(async () => {
       try {
         const tab = await chrome.tabs.get(_autoDocTabId)
@@ -305,7 +307,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         })
         const annotated = await drawAutoDocCallout(rawURL, viewX, viewY, dpr, stepNum)
         await chrome.storage.session.set({
-          lomu_autodoc_event: { ts: Date.now(), stepNum, dataURL: annotated, elementText, domain },
+          lomu_autodoc_event: { ts: Date.now(), stepNum, dataURL: annotated, elementText, domain, elementMeta },
         })
       } catch (_) {}
     })()
@@ -397,14 +399,14 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.type === 'LOMU_AI_DESCRIBE') {
     chrome.storage.sync.get(['pro_license_key'], async ({ pro_license_key }) => {
       if (!pro_license_key) { sendResponse({ ok: false }); return }
-      const { dataURL } = message
+      const { dataURL, elementMeta } = message
       const mediaType = dataURL.split(';')[0].split(':')[1] || 'image/webp'
       const imageBase64 = dataURL.split(',')[1]
       try {
         const res = await fetch('https://qowtisaugyqynevkmigy.supabase.co/functions/v1/ai-describe', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ imageBase64, mediaType, licenseKey: pro_license_key }),
+          body: JSON.stringify({ imageBase64, mediaType, licenseKey: pro_license_key, elementMeta }),
         })
         const data = await res.json()
         sendResponse(data)
