@@ -16,7 +16,7 @@ import Base from '../layouts/Base.astro'
       </header>
 
       <div class="priv-lead">
-        <p>LomuTab is a browser extension that runs entirely on your device. <strong>We do not operate any servers, do not collect analytics, and do not have access to your data.</strong> This policy explains what data is stored locally, what leaves your device, and under what circumstances.</p>
+        <p>LomuTab is a browser extension that runs primarily on your device. <strong>We do not collect analytics and do not have access to your personal data.</strong> A small number of Pro features use our backend infrastructure (document sharing, AI step descriptions) — these are described in detail below. This policy explains what data is stored locally, what leaves your device, and under what circumstances.</p>
       </div>
 
       <div class="priv-body">
@@ -93,6 +93,11 @@ import Base from '../layouts/Base.astro'
               <p>When you click "Share" on a document, the document's HTML content is uploaded to our Supabase database. A short URL (<code>lomutab.com/share?s=…</code>) is generated and copied to your clipboard. The content is stored on Supabase's servers (AWS us-east-1) for up to 90 days.</p>
               <p>Only the content you explicitly click "Share" on is uploaded. Documents you never share are never sent anywhere. You can delete a shared document at any time using the "Unshare" button in the extension — this permanently removes the content from our servers. If you reinstall the extension or use a different device, the ownership token needed to delete the share is no longer available and the share will expire automatically after 90 days.</p>
               <p>We do not access shared document content except for routine infrastructure operations (backups, security monitoring). Your IP address is logged temporarily by Supabase's infrastructure. Supabase privacy policy: <a href="https://supabase.com/privacy" target="_blank" rel="noopener noreferrer">supabase.com/privacy</a>.</p>
+            </div>
+            <div class="priv-service">
+              <div class="priv-service-name">AI Step Descriptions — Anthropic <span>anthropic.com · Pro feature</span></div>
+              <p>When the AI Step Descriptions feature is active (Pro plan only), screenshots taken during Auto-doc or Capture &amp; Annotate sessions are sent to our Supabase Edge Function, which forwards them to Anthropic's API to generate a short text description of the action performed. The image is transmitted in memory and <strong>is not stored on our servers or by Anthropic</strong> beyond the duration of the API call. Only Pro users who have activated this feature are affected. The description returned (plain text) is stored locally in your document. Anthropic's privacy policy applies: <a href="https://www.anthropic.com/privacy" target="_blank" rel="noopener noreferrer">anthropic.com/privacy</a>.</p>
+              <p>To disable this feature, downgrade to the Free plan or remove your license key from Settings.</p>
             </div>
             <div class="priv-service">
               <div class="priv-service-name">Google Fonts</div>

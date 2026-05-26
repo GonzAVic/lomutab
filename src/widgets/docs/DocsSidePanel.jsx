@@ -105,6 +105,7 @@ export default function DocsSidePanel() {
   const fileInputRef = useRef(null)
   const saveRef = useRef(null)
   const previewTimer = useRef(null)
+  const editorScrollRef = useRef(null)
 
   useEffect(() => {
     if (!activeId && docs.length > 0) setActiveId(docs[0].id)
@@ -210,10 +211,11 @@ export default function DocsSidePanel() {
       }).run()
       setAutoDocStepCount(ev.stepNum + 1)
       if (isProRef.current) triggerAIDescribe(ev.dataURL, ev.elementMeta)
-      requestAnimationFrame(() => {
-        const stepNodes = editor.view.dom.querySelectorAll('[data-type="step-block"]')
-        stepNodes[stepNodes.length - 1]?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
-      })
+      setTimeout(() => {
+        if (editorScrollRef.current) {
+          editorScrollRef.current.scrollTop = editorScrollRef.current.scrollHeight
+        }
+      }, 50)
     }
     chrome.storage.onChanged.addListener(handleStorageChange)
     return () => chrome.storage.onChanged.removeListener(handleStorageChange)
@@ -613,10 +615,12 @@ export default function DocsSidePanel() {
             onChange={onFileChange}
           />
 
-          <EditorContent
-            editor={editor}
-            className="flex-1 overflow-y-auto px-4 py-3 [&_.tiptap]:h-full [&_.tiptap]:outline-none [&_.tiptap_p.is-editor-empty:first-child::before]:text-muted-foreground [&_.tiptap_p.is-editor-empty:first-child::before]:content-[attr(data-placeholder)] [&_.tiptap_p.is-editor-empty:first-child::before]:pointer-events-none [&_.tiptap_p.is-editor-empty:first-child::before]:float-left [&_.tiptap_p.is-editor-empty:first-child::before]:h-0 [&_.tiptap_img]:max-w-full [&_.tiptap_img]:rounded-md [&_.tiptap_img]:my-2"
-          />
+          <div ref={editorScrollRef} className="flex-1 overflow-y-auto">
+            <EditorContent
+              editor={editor}
+              className="px-4 py-3 [&_.tiptap]:outline-none [&_.tiptap_p.is-editor-empty:first-child::before]:text-muted-foreground [&_.tiptap_p.is-editor-empty:first-child::before]:content-[attr(data-placeholder)] [&_.tiptap_p.is-editor-empty:first-child::before]:pointer-events-none [&_.tiptap_p.is-editor-empty:first-child::before]:float-left [&_.tiptap_p.is-editor-empty:first-child::before]:h-0 [&_.tiptap_img]:max-w-full [&_.tiptap_img]:rounded-md [&_.tiptap_img]:my-2"
+            />
+          </div>
 
           {/* Export / Share footer */}
           <div className="shrink-0 border-t px-3 py-1.5 flex flex-col gap-1">
