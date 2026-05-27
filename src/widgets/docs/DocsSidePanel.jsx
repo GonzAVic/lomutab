@@ -85,21 +85,37 @@ function runSlashCommand(id, editor, from) {
   chain.run()
 }
 
-function SlashCommandMenu({ menu, onSelect }) {
+function SlashCommandMenu({ menu, onSelect, onClose }) {
   const filtered = filterSlashCommands(menu.query)
   const listRef = useRef(null)
+  const menuRef = useRef(null)
 
   useEffect(() => {
     listRef.current?.children[menu.idx]?.scrollIntoView({ block: 'nearest' })
   }, [menu.idx])
 
+  useEffect(() => {
+    function handleOutsideMouseDown(e) {
+      if (menuRef.current && !menuRef.current.contains(e.target)) {
+        onClose()
+      }
+    }
+    document.addEventListener('mousedown', handleOutsideMouseDown)
+    return () => document.removeEventListener('mousedown', handleOutsideMouseDown)
+  }, [onClose])
+
   if (!filtered.length) return null
 
+  const MENU_HEIGHT = Math.min(288, filtered.length * 34 + 8)
   const left = Math.max(8, Math.min(menu.coords.left - 8, window.innerWidth - 200))
-  const top = menu.coords.bottom + 4
+  const spaceBelow = window.innerHeight - menu.coords.bottom - 6
+  const top = spaceBelow >= MENU_HEIGHT
+    ? menu.coords.bottom + 4
+    : menu.coords.top - MENU_HEIGHT - 4
 
   return (
     <div
+      ref={menuRef}
       style={{ position: 'fixed', top, left, zIndex: 9999 }}
       className="bg-popover border border-border rounded-lg shadow-lg py-1 w-48 max-h-72 overflow-y-auto"
     >
@@ -314,6 +330,14 @@ export default function DocsSidePanel() {
         const from = $from.pos - $from.parentOffset // position of '/'
         setSlashMenu(m => ({ query, from, coords, idx: m?.from === from ? (m.idx ?? 0) : 0 }))
       } else if (slashMenuRef.current) {
+        setSlashMenu(null)
+      }
+    },
+    onSelectionUpdate({ editor }) {
+      if (!slashMenuRef.current) return
+      const { $from } = editor.state.selection
+      const textBefore = $from.parent.textContent.slice(0, $from.parentOffset)
+      if (!textBefore.startsWith('/') || textBefore.slice(1).includes(' ')) {
         setSlashMenu(null)
       }
     },
@@ -804,6 +828,7 @@ export default function DocsSidePanel() {
           {slashMenu && (
             <SlashCommandMenu
               menu={slashMenu}
+              onClose={() => setSlashMenu(null)}
               onSelect={(id) => {
                 if (editor) runSlashCommand(id, editor, slashMenu.from)
                 setSlashMenu(null)
