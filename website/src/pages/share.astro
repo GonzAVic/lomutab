@@ -33,6 +33,15 @@ const ogDesc  = meta.desc
     min-height: 60vh;
   }
 
+  /* Embed mode — hide chrome, reset spacing */
+  :global(html.embed-mode .topnav),
+  :global(html.embed-mode footer) {
+    display: none !important;
+  }
+  :global(html.embed-mode) .share-section {
+    padding-top: 24px;
+  }
+
   :global(.share-main) {
     max-width: 720px;
     margin: 0 auto;

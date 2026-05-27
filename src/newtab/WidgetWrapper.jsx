@@ -9,6 +9,7 @@ import WidgetErrorBoundary from '../shared/WidgetErrorBoundary'
 export default function WidgetWrapper({ instanceId, widgetId, config, onRemove, onConfigChange }) {
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [draftConfig, setDraftConfig] = useState(config)
+  const [headerRight, setHeaderRight] = useState(null)
 
   const descriptor = getWidget(widgetId)
 
@@ -29,15 +30,18 @@ export default function WidgetWrapper({ instanceId, widgetId, config, onRemove, 
         <span className="text-xs font-medium text-muted-foreground truncate">
           {descriptor?.name ?? widgetId}
         </span>
-        <div className="flex gap-1 opacity-0 transition-opacity group-hover/header:opacity-100">
-          {descriptor?.settingsComponent && (
-            <Button variant="ghost" size="icon" className="h-6 w-6" onClick={openSettings} aria-label="Widget settings">
-              <Settings className="h-3 w-3" />
+        <div className="flex items-center gap-1">
+          {headerRight}
+          <div className="flex gap-1 opacity-0 transition-opacity group-hover/header:opacity-100">
+            {descriptor?.settingsComponent && (
+              <Button variant="ghost" size="icon" className="h-6 w-6" onClick={openSettings} aria-label="Widget settings">
+                <Settings className="h-3 w-3" />
+              </Button>
+            )}
+            <Button variant="ghost" size="icon" className="h-6 w-6" onClick={onRemove} aria-label="Remove widget">
+              <X className="h-3 w-3" />
             </Button>
-          )}
-          <Button variant="ghost" size="icon" className="h-6 w-6" onClick={onRemove} aria-label="Remove widget">
-            <X className="h-3 w-3" />
-          </Button>
+          </div>
         </div>
       </div>
 
@@ -56,6 +60,7 @@ export default function WidgetWrapper({ instanceId, widgetId, config, onRemove, 
                 config={config}
                 onConfigChange={onConfigChange}
                 instanceId={instanceId}
+                setHeaderRight={setHeaderRight}
               />
             </React.Suspense>
           ) : (

@@ -9,7 +9,7 @@ import Image from '@tiptap/extension-image'
 import {
   Bold, Italic, Heading2, Heading3, List, ListOrdered, Code, CodeSquare,
   Plus, Pencil, Trash2, Image as ImageIcon, Camera, CheckSquare, ScanLine,
-  Link, Copy, Check, CircleDot,
+  Link, Copy, Check, CircleDot, Code2,
 } from 'lucide-react'
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
@@ -683,7 +683,7 @@ export default function DocsSidePanel() {
                     Published ↗
                   </a>
 
-                  {/* Copy link — punto 3 */}
+                  {/* Copy link */}
                   <button
                     onClick={() => {
                       navigator.clipboard.writeText(shareInfo.url).then(() => {
@@ -697,6 +697,19 @@ export default function DocsSidePanel() {
                     {linkCopied
                       ? <Check className="h-3 w-3 text-green-500" />
                       : <Copy className="h-3 w-3" />}
+                  </button>
+
+                  {/* Copy embed code */}
+                  <button
+                    onClick={() => {
+                      const embedUrl = shareInfo.url + '&embed=1'
+                      const code = `<iframe src="${embedUrl}" width="100%" height="600" style="border:1px solid #e2e8f0;border-radius:8px;" frameborder="0"></iframe>`
+                      navigator.clipboard.writeText(code)
+                    }}
+                    title="Copy embed code for Notion, Confluence, etc."
+                    className="flex items-center gap-1 rounded px-2 py-1 text-[10px] font-medium text-muted-foreground hover:bg-accent transition-colors"
+                  >
+                    <Code2 className="h-3 w-3" />
                   </button>
 
                   {/* Publish — punto 7 */}

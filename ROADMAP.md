@@ -34,6 +34,17 @@
 - Cache 30min en `chrome.storage.local`. Free: HN / Pro: todos los sources
 - Archivos: `src/widgets/news-feed/`
 
+**Embed code en Docs** · Baja complejidad
+- Botón "Copy embed code" en la share page y en el footer del side panel
+- Genera `<iframe src="https://lomutab.com/share?s=abc123" ...>` listo para Notion (/embed), Confluence, Jira, GitBook
+- Cero backend adicional — la share page ya renderiza el doc correctamente
+- Solo visible cuando el doc tiene share link activo
+
+**Copy as Markdown desde side panel** · Baja complejidad
+- Botón inline en el footer del side panel que copia el Markdown al clipboard sin abrir nueva pestaña
+- TurndownService ya está importado — solo falta el botón
+- Habilita pegar en GitHub wikis, Linear, Basecamp, Slack y cualquier herramienta que acepte Markdown
+
 **"Copy as AI context" en Docs** · Baja complejidad
 - Botón en el footer de Doc Maker que serializa los StepBlocks en texto optimizado para pegar en Claude / ChatGPT
 - Posiciona LomuTab como puente entre flujos de trabajo humanos y herramientas de IA

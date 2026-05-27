@@ -347,6 +347,39 @@ function NoteView({ data, cta, isLocal, localId, onCopy, extensionId }) {
   )
 }
 
+// ── Embed button ─────────────────────────────────────────────────────────────
+
+function EmbedButton({ shareUrl }) {
+  const [copied, setCopied] = useState(false)
+
+  function copy() {
+    const embedUrl = shareUrl.includes('?')
+      ? shareUrl + '&embed=1'
+      : shareUrl + '?embed=1'
+    const code = `<iframe src="${embedUrl}" width="100%" height="600" style="border:1px solid #e2e8f0;border-radius:8px;" frameborder="0"></iframe>`
+    navigator.clipboard.writeText(code).then(() => {
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    })
+  }
+
+  return (
+    <button className="badge-btn" onClick={copy}>
+      {copied ? (
+        <>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          Copied!
+        </>
+      ) : (
+        <>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          Copy embed code
+        </>
+      )}
+    </button>
+  )
+}
+
 // ── Badge button ──────────────────────────────────────────────────────────────
 
 function BadgeButton({ docName }) {
@@ -388,14 +421,45 @@ function BadgeButton({ docName }) {
 
 // ── Doc view ──────────────────────────────────────────────────────────────────
 
-function DocView({ data, cta, isLocal, localId, onCopy, extensionId }) {
+function DocView({ data, cta, isLocal, localId, onCopy, extensionId, isEmbed }) {
   const [saved, setSaved] = useState(true)
+  const shareUrl = typeof window !== 'undefined' ? window.location.href.replace(/[?&]embed=1/, '') : ''
 
   function handleChange(html) {
     setSaved(false)
     const updated = { ...data, html }
     saveLocal(localId, updated)
     setSaved(true)
+  }
+
+  if (isEmbed) {
+    return (
+      <div className="container">
+        <div className="share-main">
+          <h1 className="collection-title" style={{ fontSize: 22, marginBottom: 16 }}>{data.name || 'Document'}</h1>
+          <DocReadOnlyEditor html={data.html || ''} />
+          <a
+            href={shareUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="share-watermark"
+            style={{ marginTop: 24, display: 'inline-flex' }}
+          >
+            <svg className="share-watermark-glyph" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect x="0" y="0" width="100" height="100" rx="22" fill="#6366f1"/>
+              <rect x="22" y="22" width="22" height="22" rx="6" fill="#fff" opacity="0.95"/>
+              <rect x="56" y="22" width="22" height="22" rx="6" fill="#fff" opacity="0.7"/>
+              <rect x="22" y="56" width="22" height="22" rx="6" fill="#fff" opacity="0.55"/>
+              <rect x="56" y="56" width="22" height="22" rx="6" fill="#fff" opacity="0.85"/>
+            </svg>
+            <div className="share-watermark-text">
+              <span className="share-watermark-label">Made with</span>
+              <span className="share-watermark-brand">LomuTab</span>
+            </div>
+          </a>
+        </div>
+      </div>
+    )
   }
 
   return (
@@ -408,7 +472,10 @@ function DocView({ data, cta, isLocal, localId, onCopy, extensionId }) {
             ? <LocalIndicator saved={saved} />
             : <>
                 <CopyBanner extensionId={extensionId} onCopy={(mode, opts) => onCopy(mode, 'doc', data, opts)} />
-                <BadgeButton docName={data.name} />
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <EmbedButton shareUrl={shareUrl} />
+                  <BadgeButton docName={data.name} />
+                </div>
               </>
           }
           <div style={{ marginTop: 24 }}>
@@ -667,6 +734,11 @@ function EmptyView({ title, sub, cta }) {
 export default function ShareApp() {
   const [view, setView] = useState(null)
   const extensionId = useExtensionId()
+  const isEmbed = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('embed') === '1'
+
+  useEffect(() => {
+    if (isEmbed) document.documentElement.classList.add('embed-mode')
+  }, [isEmbed])
 
   function resolveView(hash, cta) {
     // Local copy stored in localStorage
@@ -787,7 +859,7 @@ export default function ShareApp() {
   return (
     <>
       {view.type === 'screenshot' && <ScreenshotView b64={view.b64} cta={view.cta} />}
-      {view.type === 'doc'        && <DocView data={view.data} cta={view.cta} isLocal={view.isLocal} localId={view.localId} onCopy={handleCopy} extensionId={extensionId} />}
+      {view.type === 'doc'        && <DocView data={view.data} cta={view.cta} isLocal={view.isLocal} localId={view.localId} onCopy={handleCopy} extensionId={extensionId} isEmbed={isEmbed} />}
       {view.type === 'palette'    && <PaletteView data={view.data} cta={view.cta} />}
       {view.type === 'note'       && <NoteView data={view.data} cta={view.cta} isLocal={view.isLocal} localId={view.localId} onCopy={handleCopy} extensionId={extensionId} />}
       {view.type === 'bookmarks'  && <BookmarksView data={view.data} cta={view.cta} />}
