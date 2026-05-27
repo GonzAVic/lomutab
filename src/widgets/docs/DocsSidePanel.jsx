@@ -7,9 +7,9 @@ import TaskList from '@tiptap/extension-task-list'
 import TaskItem from '@tiptap/extension-task-item'
 import Image from '@tiptap/extension-image'
 import {
-  Bold, Italic, Heading2, Heading3, List, ListOrdered, Code, CodeSquare,
+  Bold, Italic, Heading1, Heading2, Heading3, List, ListOrdered, Code, CodeSquare,
   Plus, Pencil, Trash2, Image as ImageIcon, Camera, CheckSquare, ScanLine,
-  Link, Copy, Check, CircleDot, Code2, ZoomIn,
+  Link, Copy, Check, CircleDot, Code2, ZoomIn, Minus, TextQuote,
 } from 'lucide-react'
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
@@ -42,6 +42,83 @@ function ToolbarButton({ onClick, active, children, title }) {
     >
       {children}
     </button>
+  )
+}
+
+// ── Slash command menu ────────────────────────────────────────────────────────
+
+const SLASH_COMMANDS = [
+  { id: 'h1',       label: 'Heading 1',     Icon: Heading1,    keys: ['h1','heading','title'] },
+  { id: 'h2',       label: 'Heading 2',     Icon: Heading2,    keys: ['h2','heading'] },
+  { id: 'h3',       label: 'Heading 3',     Icon: Heading3,    keys: ['h3','heading'] },
+  { id: 'bullet',   label: 'Bullet list',   Icon: List,        keys: ['bullet','ul','list'] },
+  { id: 'numbered', label: 'Numbered list', Icon: ListOrdered, keys: ['numbered','ol','list','ordered'] },
+  { id: 'todo',     label: 'To-do',         Icon: CheckSquare, keys: ['todo','task','check','checkbox'] },
+  { id: 'code',     label: 'Code block',    Icon: CodeSquare,  keys: ['code','pre'] },
+  { id: 'quote',    label: 'Quote',         Icon: TextQuote,   keys: ['quote','blockquote'] },
+  { id: 'divider',  label: 'Divider',       Icon: Minus,       keys: ['divider','hr','line','rule'] },
+]
+
+function filterSlashCommands(query) {
+  if (!query) return SLASH_COMMANDS
+  const q = query.toLowerCase()
+  return SLASH_COMMANDS.filter(c =>
+    c.label.toLowerCase().includes(q) || c.keys.some(k => k.includes(q))
+  )
+}
+
+function runSlashCommand(id, editor, from) {
+  const to = editor.state.selection.to
+  const chain = editor.chain().focus().deleteRange({ from, to })
+  switch (id) {
+    case 'text':     chain.setParagraph(); break
+    case 'h1':       chain.setHeading({ level: 1 }); break
+    case 'h2':       chain.setHeading({ level: 2 }); break
+    case 'h3':       chain.setHeading({ level: 3 }); break
+    case 'bullet':   chain.toggleBulletList(); break
+    case 'numbered': chain.toggleOrderedList(); break
+    case 'todo':     chain.toggleTaskList(); break
+    case 'code':     chain.toggleCodeBlock(); break
+    case 'quote':    chain.toggleBlockquote(); break
+    case 'divider':  chain.setHorizontalRule(); break
+  }
+  chain.run()
+}
+
+function SlashCommandMenu({ menu, onSelect }) {
+  const filtered = filterSlashCommands(menu.query)
+  const listRef = useRef(null)
+
+  useEffect(() => {
+    listRef.current?.children[menu.idx]?.scrollIntoView({ block: 'nearest' })
+  }, [menu.idx])
+
+  if (!filtered.length) return null
+
+  const left = Math.max(8, Math.min(menu.coords.left - 8, window.innerWidth - 200))
+  const top = menu.coords.bottom + 4
+
+  return (
+    <div
+      style={{ position: 'fixed', top, left, zIndex: 9999 }}
+      className="bg-popover border border-border rounded-lg shadow-lg py-1 w-48 max-h-72 overflow-y-auto"
+    >
+      <ul ref={listRef}>
+        {filtered.map((cmd, i) => (
+          <li
+            key={cmd.id}
+            className={cn(
+              'flex items-center gap-2 px-2.5 py-1.5 cursor-pointer select-none',
+              i === menu.idx ? 'bg-accent' : 'hover:bg-accent/50'
+            )}
+            onMouseDown={(e) => { e.preventDefault(); onSelect(cmd.id) }}
+          >
+            <cmd.Icon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+            <span className="text-xs font-medium text-foreground">{cmd.label}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
 
@@ -111,6 +188,16 @@ export default function DocsSidePanel() {
     try { return JSON.parse(localStorage.getItem(SCREENSHOT_SETTINGS_KEY) || '{}').zoomCrop ?? true }
     catch { return true }
   })
+
+  // Slash command menu
+  const [slashMenu, _setSlashMenu] = useState(null)
+  const slashMenuRef = useRef(null)
+  function setSlashMenu(val) {
+    const next = typeof val === 'function' ? val(slashMenuRef.current) : val
+    slashMenuRef.current = next
+    _setSlashMenu(next)
+  }
+  const handleKeyDownRef = useRef(null)
   const fileInputRef = useRef(null)
   const saveRef = useRef(null)
   const previewTimer = useRef(null)
@@ -206,6 +293,7 @@ export default function DocsSidePanel() {
       },
       handlePaste,
       handleDrop,
+      handleKeyDown: (view, event) => handleKeyDownRef.current?.(view, event) ?? false,
     },
     onUpdate({ editor }) {
       saveRef.current?.(editor.getJSON())
@@ -216,11 +304,46 @@ export default function DocsSidePanel() {
         const preview = text.slice(0, 120).trim()
         if (activeId) updatePreview(activeId, preview)
       }, 1200)
+
+      // Slash command detection
+      const { $from } = editor.state.selection
+      const textBefore = $from.parent.textContent.slice(0, $from.parentOffset)
+      if (textBefore.startsWith('/') && !textBefore.slice(1).includes(' ')) {
+        const query = textBefore.slice(1).toLowerCase()
+        const coords = editor.view.coordsAtPos($from.pos)
+        const from = $from.pos - $from.parentOffset // position of '/'
+        setSlashMenu(m => ({ query, from, coords, idx: m?.from === from ? (m.idx ?? 0) : 0 }))
+      } else if (slashMenuRef.current) {
+        setSlashMenu(null)
+      }
     },
   })
 
   const save = useDocContent(activeId, editor)
   saveRef.current = save
+
+  // Always keep handleKeyDown up to date (runs inside editor callback via ref)
+  handleKeyDownRef.current = (view, event) => {
+    const menu = slashMenuRef.current
+    if (!menu) return false
+    const filtered = filterSlashCommands(menu.query)
+    if (!filtered.length) { setSlashMenu(null); return false }
+    if (event.key === 'Escape') { setSlashMenu(null); return true }
+    if (event.key === 'ArrowDown') {
+      setSlashMenu(m => ({ ...m, idx: Math.min((m?.idx ?? 0) + 1, filtered.length - 1) }))
+      return true
+    }
+    if (event.key === 'ArrowUp') {
+      setSlashMenu(m => ({ ...m, idx: Math.max((m?.idx ?? 0) - 1, 0) }))
+      return true
+    }
+    if (event.key === 'Enter' && filtered[menu.idx]) {
+      runSlashCommand(filtered[menu.idx].id, editor, menu.from)
+      setSlashMenu(null)
+      return true
+    }
+    return false
+  }
 
   useEffect(() => {
     if (!editor) return
@@ -588,29 +711,20 @@ export default function DocsSidePanel() {
             <ToolbarButton onClick={() => editor.chain().focus().toggleItalic().run()} active={editor?.isActive('italic')} title="Italic">
               <Italic className="h-3.5 w-3.5" />
             </ToolbarButton>
-            <ToolbarButton onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()} active={editor?.isActive('heading', { level: 2 })} title="Heading 2">
-              <Heading2 className="h-3.5 w-3.5" />
-            </ToolbarButton>
-            <ToolbarButton onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()} active={editor?.isActive('heading', { level: 3 })} title="Heading 3">
-              <Heading3 className="h-3.5 w-3.5" />
-            </ToolbarButton>
-            <div className="mx-1 h-4 w-px bg-border" />
-            <ToolbarButton onClick={() => editor.chain().focus().toggleBulletList().run()} active={editor?.isActive('bulletList')} title="Bullet list">
-              <List className="h-3.5 w-3.5" />
-            </ToolbarButton>
-            <ToolbarButton onClick={() => editor.chain().focus().toggleOrderedList().run()} active={editor?.isActive('orderedList')} title="Numbered list">
-              <ListOrdered className="h-3.5 w-3.5" />
-            </ToolbarButton>
-            <ToolbarButton onClick={() => editor.chain().focus().toggleTaskList().run()} active={editor?.isActive('taskList')} title="Checklist">
-              <CheckSquare className="h-3.5 w-3.5" />
-            </ToolbarButton>
-            <div className="mx-1 h-4 w-px bg-border" />
             <ToolbarButton onClick={() => editor.chain().focus().toggleCode().run()} active={editor?.isActive('code')} title="Inline code">
               <Code className="h-3.5 w-3.5" />
             </ToolbarButton>
-            <ToolbarButton onClick={() => editor.chain().focus().toggleCodeBlock().run()} active={editor?.isActive('codeBlock')} title="Code block">
-              <CodeSquare className="h-3.5 w-3.5" />
-            </ToolbarButton>
+            <button
+              onMouseDown={(e) => {
+                e.preventDefault()
+                if (!editor) return
+                editor.chain().focus().insertContent('/').run()
+              }}
+              title="Type / to open formatting menu"
+              className="rounded px-1.5 py-0.5 text-[11px] font-mono font-semibold text-muted-foreground hover:bg-accent hover:text-foreground transition-colors leading-none"
+            >
+              /
+            </button>
             <div className="mx-1 h-4 w-px bg-border" />
             <ToolbarButton onClick={handleImageFile} active={false} title="Insert image from file">
               <ImageIcon className="h-3.5 w-3.5" />
@@ -687,6 +801,15 @@ export default function DocsSidePanel() {
               className="px-4 py-3 [&_.tiptap]:outline-none [&_.tiptap_p.is-editor-empty:first-child::before]:text-muted-foreground [&_.tiptap_p.is-editor-empty:first-child::before]:content-[attr(data-placeholder)] [&_.tiptap_p.is-editor-empty:first-child::before]:pointer-events-none [&_.tiptap_p.is-editor-empty:first-child::before]:float-left [&_.tiptap_p.is-editor-empty:first-child::before]:h-0 [&_.tiptap_img]:max-w-full [&_.tiptap_img]:rounded-md [&_.tiptap_img]:my-2"
             />
           </div>
+          {slashMenu && (
+            <SlashCommandMenu
+              menu={slashMenu}
+              onSelect={(id) => {
+                if (editor) runSlashCommand(id, editor, slashMenu.from)
+                setSlashMenu(null)
+              }}
+            />
+          )}
 
           {/* Export / Share footer */}
           <div className="shrink-0 border-t px-3 py-1.5 flex flex-col gap-1">

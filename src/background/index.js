@@ -1,3 +1,58 @@
+// ── Extension action icon ─────────────────────────────────────────────────────
+
+function drawLomuIcon(ctx, size, recording) {
+  const s = size / 100
+  ctx.clearRect(0, 0, size, size)
+
+  // Background
+  ctx.beginPath()
+  ctx.roundRect(0, 0, size, size, 22 * s)
+  ctx.fillStyle = '#6366f1'
+  ctx.fill()
+
+  // Four squares
+  const squares = [
+    { x: 22, y: 22, a: 0.95 },
+    { x: 56, y: 22, a: 0.70 },
+    { x: 22, y: 56, a: 0.55 },
+    { x: 56, y: 56, a: 0.85 },
+  ]
+  for (const sq of squares) {
+    ctx.beginPath()
+    ctx.roundRect(sq.x * s, sq.y * s, 22 * s, 22 * s, 6 * s)
+    ctx.fillStyle = `rgba(255,255,255,${sq.a})`
+    ctx.fill()
+  }
+
+  if (recording) {
+    const r = size * 0.2
+    const cx = size - r * 0.85
+    const cy = size - r * 0.85
+    // White halo for contrast
+    ctx.beginPath()
+    ctx.arc(cx, cy, r + Math.max(1, size * 0.03), 0, Math.PI * 2)
+    ctx.fillStyle = 'white'
+    ctx.fill()
+    // Red dot
+    ctx.beginPath()
+    ctx.arc(cx, cy, r, 0, Math.PI * 2)
+    ctx.fillStyle = '#ef4444'
+    ctx.fill()
+  }
+}
+
+async function setActionIcon(recording) {
+  const sizes = [16, 32, 48, 128]
+  const imageData = {}
+  for (const size of sizes) {
+    const canvas = new OffscreenCanvas(size, size)
+    const ctx = canvas.getContext('2d')
+    drawLomuIcon(ctx, size, recording)
+    imageData[size] = ctx.getImageData(0, 0, size, size)
+  }
+  await chrome.action.setIcon({ imageData })
+}
+
 function openSidePanel() {
   chrome.tabs.query({ active: true, currentWindow: true }, ([tab]) => {
     if (tab) chrome.sidePanel.open({ windowId: tab.windowId })
@@ -374,6 +429,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           args: [message.startNum ?? 0],
         })
         await chrome.storage.session.set({ lomu_autodoc_active: true })
+        setActionIcon(true).catch(() => {})
         sendResponse({ ok: true })
       } catch (err) {
         sendResponse({ ok: false, error: err.message })
@@ -394,6 +450,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         _autoDocTabId = null
       }
       await chrome.storage.session.remove(['lomu_autodoc_active', 'lomu_autodoc_event'])
+      setActionIcon(false).catch(() => {})
       sendResponse({ ok: true })
     })()
     return true
