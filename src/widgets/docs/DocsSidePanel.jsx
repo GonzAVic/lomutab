@@ -9,7 +9,7 @@ import Image from '@tiptap/extension-image'
 import {
   Bold, Italic, Heading2, Heading3, List, ListOrdered, Code, CodeSquare,
   Plus, Pencil, Trash2, Image as ImageIcon, Camera, CheckSquare, ScanLine,
-  Link, Copy, Check, CircleDot, Code2,
+  Link, Copy, Check, CircleDot, Code2, ZoomIn,
 } from 'lucide-react'
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
@@ -107,6 +107,10 @@ export default function DocsSidePanel() {
   const [autoDocActive, setAutoDocActive] = useState(false)
   const [autoDocStepCount, setAutoDocStepCount] = useState(0)
   const lastAutoDocTs = useRef(0)
+  const [zoomCrop, setZoomCrop] = useState(() => {
+    try { return JSON.parse(localStorage.getItem(SCREENSHOT_SETTINGS_KEY) || '{}').zoomCrop ?? true }
+    catch { return true }
+  })
   const fileInputRef = useRef(null)
   const saveRef = useRef(null)
   const previewTimer = useRef(null)
@@ -447,6 +451,18 @@ export default function DocsSidePanel() {
     }
   }
 
+  function toggleZoomCrop() {
+    setZoomCrop((prev) => {
+      const next = !prev
+      try {
+        const s = JSON.parse(localStorage.getItem(SCREENSHOT_SETTINGS_KEY) || '{}')
+        s.zoomCrop = next
+        localStorage.setItem(SCREENSHOT_SETTINGS_KEY, JSON.stringify(s))
+      } catch {}
+      return next
+    })
+  }
+
   function handleAutoDocStart() {
     if (!editor || autoDocActive) return
     const startNum = countSteps(editor.state.doc)
@@ -457,6 +473,7 @@ export default function DocsSidePanel() {
       bgGradient: preset ? { dir: preset.dir, stops: preset.stops } : null,
       showFrame,
       frameDark,
+      zoomCrop,
     }
     chrome.runtime.sendMessage({ type: 'LOMU_AUTODOC_START', startNum, screenshotSettings }, (res) => {
       if (res?.ok) {
@@ -611,6 +628,18 @@ export default function DocsSidePanel() {
             </ToolbarButton>
             <div className="mx-1 h-4 w-px bg-border" />
             {/* Phase 3: Auto-doc — Pro only */}
+            {!autoDocActive && isPro && (
+              <button
+                onMouseDown={(e) => { e.preventDefault(); toggleZoomCrop() }}
+                title={zoomCrop ? 'Zoom mode — crops around click (toggle for full page)' : 'Full page mode (toggle for zoom)'}
+                className={cn(
+                  'rounded p-1 transition-colors',
+                  zoomCrop ? 'text-primary bg-primary/10' : 'text-muted-foreground hover:bg-accent'
+                )}
+              >
+                <ZoomIn className="h-3 w-3" />
+              </button>
+            )}
             {autoDocActive ? (
               <button
                 onMouseDown={(e) => { e.preventDefault(); handleAutoDocStop() }}

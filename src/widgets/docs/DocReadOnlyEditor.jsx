@@ -23,5 +23,10 @@ export function DocReadOnlyEditor({ html, editable = false, onChange }) {
     },
   })
 
-  return <EditorContent editor={editor} />
+  return (
+    <EditorContent
+      editor={editor}
+      className="[&_.tiptap_img]:max-w-full [&_.tiptap_img]:rounded-md [&_.tiptap_img]:my-2"
+    />
+  )
 }

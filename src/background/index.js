@@ -66,11 +66,28 @@ function _dataURLtoBlob(dataURL) {
 }
 
 async function drawAutoDocCallout(dataURL, viewX, viewY, dpr, stepNum, settings = {}) {
-  const { padFrac = 0, bgGradient = null, showFrame = false, frameDark = true } = settings
+  const { padFrac = 0, bgGradient = null, showFrame = false, frameDark = true, zoomCrop = false } = settings
 
   const bitmap = await createImageBitmap(_dataURLtoBlob(dataURL))
-  const imgW = bitmap.width
-  const imgH = bitmap.height
+  const fullW = bitmap.width
+  const fullH = bitmap.height
+
+  // Zoom crop: crop ~480×320 viewport-px around the click instead of full page
+  let srcX = 0, srcY = 0
+  let imgW = fullW
+  let imgH = fullH
+  if (zoomCrop) {
+    const vpW = fullW / dpr
+    const vpH = fullH / dpr
+    const cropVpW = Math.min(480, vpW)
+    const cropVpH = Math.min(320, vpH)
+    imgW = Math.round(cropVpW * dpr)
+    imgH = Math.round(cropVpH * dpr)
+    const clickX = Math.round(viewX * dpr)
+    const clickY = Math.round(viewY * dpr)
+    srcX = Math.max(0, Math.min(fullW - imgW, clickX - Math.round(imgW / 2)))
+    srcY = Math.max(0, Math.min(fullH - imgH, clickY - Math.round(imgH / 2)))
+  }
 
   const padNat = padFrac > 0 ? Math.round(imgW * padFrac) : 0
   const frameH = showFrame ? Math.round(imgW * 0.05) : 0
@@ -151,14 +168,16 @@ async function drawAutoDocCallout(dataURL, viewX, viewY, dpr, stepNum, settings 
     ctx.roundRect(imgX, imgY, imgW, imgH, cornerR)
     ctx.clip()
   }
-  ctx.drawImage(bitmap, imgX, imgY)
+  ctx.drawImage(bitmap, srcX, srcY, imgW, imgH, imgX, imgY, imgW, imgH)
   bitmap.close()
   if (cornerR > 0) ctx.restore()
   if (shadowBlur > 0) ctx.restore()
 
-  // Callout circle — offset by padding and frame
-  const cx = Math.round(viewX * dpr) + padNat
-  const cy = Math.round(viewY * dpr) + padNat + frameH
+  // Callout circle — relative to crop origin (or full image origin when not zoomed)
+  const clickNatX = Math.round(viewX * dpr)
+  const clickNatY = Math.round(viewY * dpr)
+  const cx = (clickNatX - srcX) + padNat
+  const cy = (clickNatY - srcY) + padNat + frameH
   const r = Math.round(16 * dpr)
 
   ctx.beginPath()

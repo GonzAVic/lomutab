@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LomuTab — Annotation mockup</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      min-height: 100vh;
+      display: flex;
+      gap: 0;
+    }
+
+    /* ── Side panel ─────────────────────────────────── */
+    .sidepanel {
+      width: 320px;
+      min-width: 320px;
+      background: #fff;
+      border-right: 1px solid #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      position: sticky;
+      top: 0;
+    }
+
+    .sidepanel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-bottom: 1px solid #e2e8f0;
+      gap: 8px;
+    }
+
+    .sidepanel-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748b;
+    }
+
+    .doc-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: #0f172a;
+      flex: 1;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      padding: 6px 10px;
+      border-bottom: 1px solid #e2e8f0;
+      flex-wrap: wrap;
+    }
+
+    .tb-btn {
+      width: 26px;
+      height: 26px;
+      border: none;
+      background: none;
+      border-radius: 5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #64748b;
+      font-size: 11px;
+      font-weight: 700;
+      transition: background 0.1s;
+    }
+    .tb-btn:hover { background: #f1f5f9; }
+    .tb-btn.active { background: #f1f5f9; color: #0f172a; }
+    .tb-btn.pin-btn {
+      background: #eef2ff;
+      color: #6366f1;
+      font-size: 13px;
+    }
+    .tb-btn.pin-btn:hover { background: #e0e7ff; }
+
+    .tb-sep { width: 1px; height: 16px; background: #e2e8f0; margin: 0 3px; }
+
+    .doc-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 14px;
+    }
+
+    /* ── Steps ──────────────────────────────────────── */
+    .steps { list-style: none; display: flex; flex-direction: column; gap: 20px; }
+
+    .step { display: flex; gap: 10px; align-items: flex-start; }
+
+    .step-num {
+      width: 20px;
+      height: 20px;
+      min-width: 20px;
+      border-radius: 50%;
+      background: #6366f1;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
+    .step-body { flex: 1; min-width: 0; }
+
+    .step-text {
+      font-size: 13px;
+      line-height: 1.5;
+      color: #0f172a;
+      margin-bottom: 8px;
+    }
+
+    /* ── Regular screenshot ─────────────────────────── */
+    .step-screenshot {
+      width: 100%;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid #e2e8f0;
+      position: relative;
+    }
+
+    .step-screenshot img {
+      width: 100%;
+      display: block;
+    }
+
+    /* Callout circle — auto-doc style */
+    .callout-circle {
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid #6366f1;
+      background: rgba(99,102,241,0.15);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    /* ── Annotated screenshot ───────────────────────── */
+    .annotated-screenshot {
+      width: 100%;
+      border-radius: 8px;
+      overflow: visible;
+      border: 1px solid #e2e8f0;
+      position: relative;
+      background: #fff;
+    }
+
+    .annotated-screenshot img {
+      width: 100%;
+      display: block;
+      border-radius: 8px;
+    }
+
+    /* Pin */
+    .pin {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      cursor: pointer;
+      z-index: 10;
+    }
+
+    .pin-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50% 50% 50% 0;
+      background: #6366f1;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 8px rgba(99,102,241,0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      transform: rotate(-45deg);
+      transition: transform 0.15s, background 0.15s;
+    }
+
+    .pin-dot span {
+      transform: rotate(45deg);
+    }
+
+    .pin:hover .pin-dot {
+      background: #4f46e5;
+      transform: rotate(-45deg) scale(1.15);
+    }
+
+    /* Comment bubble */
+    .pin-bubble {
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 11px;
+      line-height: 1.45;
+      padding: 8px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
+      max-width: 200px;
+      white-space: normal;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+      display: none;
+      pointer-events: none;
+    }
+
+    .pin-bubble::after {
+      content: '';
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      border: 5px solid transparent;
+      border-top-color: #1e293b;
+    }
+
+    .pin:hover .pin-bubble { display: block; }
+
+    .pin-bubble-author {
+      font-size: 10px;
+      font-weight: 600;
+      color: #a5b4fc;
+      margin-bottom: 3px;
+    }
+
+    /* ── Annotation mode overlay ────────────────────── */
+    .annotation-mode-bar {
+      background: #eef2ff;
+      border-top: 1px solid #c7d2fe;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: #4338ca;
+      font-weight: 500;
+    }
+
+    .annotation-mode-bar svg { flex-shrink: 0; }
+
+    .cancel-btn {
+      margin-left: auto;
+      font-size: 11px;
+      color: #64748b;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .cancel-btn:hover { background: #e0e7ff; }
+
+    /* ── Page preview (right side) ──────────────────── */
+    .page-preview {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .browser-bar {
+      background: #f1f5f9;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .browser-dots { display: flex; gap: 5px; }
+    .browser-dots span {
+      width: 10px; height: 10px; border-radius: 50%;
+    }
+    .browser-dots span:nth-child(1) { background: #ff5f57; }
+    .browser-dots span:nth-child(2) { background: #ffbd2e; }
+    .browser-dots span:nth-child(3) { background: #28c840; }
+
+    .browser-url {
+      flex: 1;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 11px;
+      color: #475569;
+      font-family: monospace;
+    }
+
+    .page-content {
+      flex: 1;
+      overflow-y: auto;
+      position: relative;
+      background: #fff;
+    }
+
+    /* Fake webpage */
+    .fake-page {
+      padding: 32px 40px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .fake-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 32px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .fake-logo {
+      font-size: 16px;
+      font-weight: 700;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .fake-logo-icon {
+      width: 28px; height: 28px;
+      background: #6366f1;
+      border-radius: 7px;
+    }
+
+    .fake-nav { display: flex; gap: 20px; }
+    .fake-nav a {
+      font-size: 13px;
+      color: #64748b;
+      text-decoration: none;
+    }
+    .fake-nav a.active { color: #6366f1; font-weight: 600; }
+
+    .fake-section-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+
+    .fake-form { display: flex; flex-direction: column; gap: 16px; max-width: 480px; }
+
+    .fake-field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 5px;
+    }
+
+    .fake-field input, .fake-field select {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 7px;
+      font-size: 13px;
+      color: #0f172a;
+      background: #fff;
+    }
+
+    .fake-field input:focus, .fake-field select:focus {
+      outline: none;
+      border-color: #6366f1;
+      box-shadow: 0 0 0 3px rgba(99,102,241,0.1);
+    }
+
+    .fake-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 18px;
+      background: #6366f1;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+      width: fit-content;
+    }
+    .fake-btn:hover { background: #4f46e5; }
+
+    .fake-btn.secondary {
+      background: #f1f5f9;
+      color: #374151;
+    }
+    .fake-btn.secondary:hover { background: #e2e8f0; }
+
+    /* Live pins on the real page */
+    .live-pin {
+      position: absolute;
+      cursor: pointer;
+      z-index: 100;
+    }
+
+    .live-pin-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50% 50% 50% 0;
+      background: #6366f1;
+      border: 2.5px solid #fff;
+      box-shadow: 0 2px 12px rgba(99,102,241,0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      transform: rotate(-45deg);
+      transition: transform 0.15s, background 0.15s;
+    }
+
+    .live-pin-dot span { transform: rotate(45deg); }
+
+    .live-pin:hover .live-pin-dot {
+      background: #4f46e5;
+      transform: rotate(-45deg) scale(1.12);
+    }
+
+    .live-pin-bubble {
+      position: absolute;
+      top: calc(100% + 10px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 12px;
+      line-height: 1.5;
+      padding: 10px 12px;
+      border-radius: 10px;
+      width: 220px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+      display: none;
+      z-index: 200;
+    }
+
+    .live-pin-bubble::before {
+      content: '';
+      position: absolute;
+      bottom: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      border: 6px solid transparent;
+      border-bottom-color: #1e293b;
+    }
+
+    .live-pin:hover .live-pin-bubble { display: block; }
+
+    .live-pin-bubble-author {
+      font-size: 10px;
+      font-weight: 600;
+      color: #a5b4fc;
+      margin-bottom: 4px;
+    }
+
+    /* Annotation cursor overlay */
+    .annotation-cursor-overlay {
+      position: absolute;
+      inset: 0;
+      cursor: crosshair;
+      z-index: 50;
+      background: rgba(99,102,241,0.04);
+      border: 2px dashed rgba(99,102,241,0.3);
+      display: none;
+    }
+
+    .annotation-cursor-overlay.active { display: block; }
+
+    /* Comment input popup */
+    .comment-popup {
+      position: absolute;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px;
+      width: 240px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+      z-index: 200;
+      display: none;
+    }
+
+    .comment-popup.visible { display: block; }
+
+    .comment-popup textarea {
+      width: 100%;
+      border: 1px solid #e2e8f0;
+      border-radius: 7px;
+      padding: 8px;
+      font-size: 12px;
+      font-family: inherit;
+      resize: none;
+      height: 72px;
+      outline: none;
+      color: #0f172a;
+    }
+
+    .comment-popup textarea:focus { border-color: #6366f1; }
+
+    .comment-popup-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .comment-popup-actions button {
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-cancel { background: #f1f5f9; color: #64748b; }
+    .btn-save { background: #6366f1; color: #fff; }
+    .btn-save:hover { background: #4f46e5; }
+
+    /* ── Tabs ───────────────────────────────────────── */
+    .view-tabs {
+      display: flex;
+      gap: 0;
+      border-bottom: 1px solid #e2e8f0;
+      background: #f8fafc;
+      padding: 0 14px;
+    }
+
+    .view-tab {
+      padding: 8px 14px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #94a3b8;
+      border: none;
+      background: none;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      transition: color 0.1s;
+    }
+
+    .view-tab.active {
+      color: #6366f1;
+      border-bottom-color: #6366f1;
+    }
+
+    /* ── Badges ─────────────────────────────────────── */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 20px;
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    .badge-annotation {
+      background: #eef2ff;
+      color: #6366f1;
+    }
+
+    .step-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    /* ── Highlight on page ──────────────────────────── */
+    .page-highlight {
+      outline: 2px dashed rgba(99,102,241,0.4);
+      outline-offset: 3px;
+      border-radius: 4px;
+      transition: outline 0.15s;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── SIDE PANEL ─────────────────────────────────── -->
+  <div class="sidepanel">
+    <div class="sidepanel-header">
+      <span class="sidepanel-title">Docs</span>
+      <span class="doc-name">GitHub Webhook Setup</span>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <button class="tb-btn active" title="Bold"><b>B</b></button>
+      <button class="tb-btn" title="Italic"><i>I</i></button>
+      <div class="tb-sep"></div>
+      <button class="tb-btn" title="List">≡</button>
+      <button class="tb-btn" title="Ordered list">1.</button>
+      <div class="tb-sep"></div>
+      <button class="tb-btn" title="Screenshot">📷</button>
+      <button class="tb-btn pin-btn" title="Pin comment on page" id="toggleAnnotate">📍</button>
+    </div>
+
+    <!-- Doc content -->
+    <div class="doc-content">
+      <ol class="steps">
+
+        <!-- Step 1 — regular step with callout circle -->
+        <li class="step">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <div class="step-text">Go to your repository <strong>Settings</strong> and click on <strong>Webhooks</strong> in the left sidebar.</div>
+            <div class="step-screenshot" style="background:#f8fafc;">
+              <!-- Fake screenshot: GitHub settings sidebar -->
+              <svg viewBox="0 0 280 140" xmlns="http://www.w3.org/2000/svg" style="width:100%;display:block;">
+                <rect width="280" height="140" fill="#f6f8fa"/>
+                <!-- sidebar -->
+                <rect x="0" y="0" width="90" height="140" fill="#fff" />
+                <rect x="0" y="0" width="90" height="140" fill="none" stroke="#d0d7de" stroke-width="0.5"/>
+                <text x="10" y="20" font-size="8" fill="#24292f" font-weight="600">Settings</text>
+                <rect x="6" y="27" width="78" height="14" rx="4" fill="#f6f8fa"/>
+                <text x="12" y="37" font-size="7" fill="#57606a">General</text>
+                <rect x="6" y="44" width="78" height="14" rx="4" fill="#f6f8fa"/>
+                <text x="12" y="54" font-size="7" fill="#57606a">Collaborators</text>
+                <rect x="6" y="61" width="78" height="14" rx="4" fill="#0969da" opacity="0.1"/>
+                <text x="12" y="71" font-size="7" fill="#0969da" font-weight="600">Webhooks</text>
+                <rect x="6" y="78" width="78" height="14" rx="4" fill="#f6f8fa"/>
+                <text x="12" y="88" font-size="7" fill="#57606a">Branches</text>
+                <!-- main area -->
+                <text x="105" y="25" font-size="9" fill="#24292f" font-weight="600">Webhooks</text>
+                <rect x="100" y="32" width="80" height="20" rx="5" fill="#2da44e"/>
+                <text x="122" y="45" font-size="7" fill="#fff" font-weight="600">Add webhook</text>
+                <!-- callout circle on Webhooks menu item -->
+                <circle cx="45" cy="68" r="11" fill="rgba(99,102,241,0.15)" stroke="#6366f1" stroke-width="1.5"/>
+              </svg>
+            </div>
+          </div>
+        </li>
+
+        <!-- Step 2 — annotated screenshot -->
+        <li class="step">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <div class="step-meta">
+              <span class="badge badge-annotation">📍 2 annotations</span>
+            </div>
+            <div class="step-text">Fill in the webhook URL and select the events you want to trigger it.</div>
+
+            <!-- Annotated screenshot with pins -->
+            <div class="annotated-screenshot" id="annotated">
+              <svg viewBox="0 0 280 200" xmlns="http://www.w3.org/2000/svg" style="width:100%;display:block;border-radius:8px;">
+                <rect width="280" height="200" fill="#f6f8fa"/>
+                <text x="14" y="22" font-size="9" fill="#24292f" font-weight="600">Add webhook</text>
+
+                <text x="14" y="42" font-size="7" fill="#57606a" font-weight="600">Payload URL</text>
+                <rect x="14" y="47" width="180" height="18" rx="4" fill="#fff" stroke="#d0d7de" stroke-width="1"/>
+                <text x="19" y="59" font-size="7" fill="#8c959f">https://</text>
+
+                <text x="14" y="80" font-size="7" fill="#57606a" font-weight="600">Content type</text>
+                <rect x="14" y="85" width="100" height="18" rx="4" fill="#fff" stroke="#d0d7de" stroke-width="1"/>
+                <text x="19" y="97" font-size="7" fill="#24292f">application/json</text>
+
+                <text x="14" y="120" font-size="7" fill="#57606a" font-weight="600">Which events?</text>
+                <rect x="14" y="127" width="8" height="8" rx="2" fill="#0969da"/>
+                <text x="26" y="134" font-size="7" fill="#24292f">Just the push event</text>
+                <rect x="14" y="141" width="8" height="8" rx="2" fill="#fff" stroke="#d0d7de" stroke-width="1"/>
+                <text x="26" y="148" font-size="7" fill="#24292f">Send me everything</text>
+                <rect x="14" y="155" width="8" height="8" rx="2" fill="#fff" stroke="#d0d7de" stroke-width="1"/>
+                <text x="26" y="162" font-size="7" fill="#24292f">Let me select individual events</text>
+
+                <rect x="14" y="178" width="70" height="16" rx="4" fill="#2da44e"/>
+                <text x="27" y="189" font-size="7" fill="#fff" font-weight="600">Add webhook</text>
+              </svg>
+
+              <!-- Pin 1 — Payload URL field -->
+              <div class="pin" style="left: 72%; top: 32%;" title="">
+                <div class="pin-dot"><span>1</span></div>
+                <div class="pin-bubble">
+                  <div class="pin-bubble-author">Victor</div>
+                  Paste your backend URL here. Must be HTTPS and publicly accessible — use ngrok for local development.
+                </div>
+              </div>
+
+              <!-- Pin 2 — Events selection -->
+              <div class="pin" style="left: 30%; top: 74%;" title="">
+                <div class="pin-dot"><span>2</span></div>
+                <div class="pin-bubble">
+                  <div class="pin-bubble-author">Victor</div>
+                  For CI/CD pipelines, "Just the push event" is enough. Select "Let me select" only if you need PR or release events too.
+                </div>
+              </div>
+            </div>
+          </div>
+        </li>
+
+        <!-- Step 3 — regular -->
+        <li class="step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <div class="step-text">Click <strong>Add webhook</strong>. GitHub will send a test ping to verify the URL responds.</div>
+          </div>
+        </li>
+
+      </ol>
+    </div>
+
+    <!-- Annotation mode bar (shown when active) -->
+    <div class="annotation-mode-bar" id="annotateBar" style="display:none;">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      Click anywhere on the page to add a comment
+      <button class="cancel-btn" id="cancelAnnotate">Cancel</button>
+    </div>
+  </div>
+
+  <!-- ── PAGE PREVIEW ───────────────────────────────── -->
+  <div class="page-preview">
+    <div class="browser-bar">
+      <div class="browser-dots"><span></span><span></span><span></span></div>
+      <div class="browser-url">github.com/org/repo/settings/hooks/new</div>
+      <div style="display:flex;gap:6px;margin-left:auto;">
+        <div style="font-size:11px;color:#64748b;background:#f1f5f9;padding:3px 10px;border-radius:20px;display:flex;align-items:center;gap:5px;">
+          <span style="width:6px;height:6px;border-radius:50%;background:#6366f1;display:inline-block;"></span>
+          2 annotations on this page
+        </div>
+      </div>
+    </div>
+
+    <div class="page-content" id="pageContent">
+      <!-- Annotation cursor overlay -->
+      <div class="annotation-cursor-overlay" id="annotationOverlay"></div>
+
+      <!-- Comment popup -->
+      <div class="comment-popup" id="commentPopup">
+        <textarea placeholder="Add a comment…" id="commentText"></textarea>
+        <div class="comment-popup-actions">
+          <button class="btn-cancel" id="cancelComment">Cancel</button>
+          <button class="btn-save" id="saveComment">Save pin</button>
+        </div>
+      </div>
+
+      <!-- Fake GitHub page -->
+      <div class="fake-page">
+        <div class="fake-topbar">
+          <div class="fake-logo">
+            <div class="fake-logo-icon"></div>
+            org / repo
+          </div>
+          <nav class="fake-nav">
+            <a href="#">Code</a>
+            <a href="#">Issues</a>
+            <a href="#">Pull requests</a>
+            <a href="#" class="active">Settings</a>
+          </nav>
+        </div>
+
+        <h2 class="fake-section-title">Add webhook</h2>
+
+        <div class="fake-form">
+          <div class="fake-field" id="fieldPayload">
+            <label>Payload URL *</label>
+            <input type="text" placeholder="https://example.com/webhook" />
+          </div>
+
+          <div class="fake-field">
+            <label>Content type</label>
+            <select>
+              <option>application/json</option>
+              <option>application/x-www-form-urlencoded</option>
+            </select>
+          </div>
+
+          <div class="fake-field">
+            <label>Secret</label>
+            <input type="password" placeholder="Optional secret token" />
+          </div>
+
+          <div class="fake-field" id="fieldEvents">
+            <label>Which events would you like to trigger this webhook?</label>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-top:6px;">
+              <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:400;">
+                <input type="radio" name="events" checked /> Just the <code style="background:#f1f5f9;padding:1px 5px;border-radius:4px;font-size:12px;">push</code> event
+              </label>
+              <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:400;">
+                <input type="radio" name="events" /> Send me everything
+              </label>
+              <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:400;">
+                <input type="radio" name="events" /> Let me select individual events
+              </label>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:10px;">
+            <button class="fake-btn">Add webhook</button>
+            <button class="fake-btn secondary">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live pins on page -->
+      <div class="live-pin" id="livePin1" style="left: 52%; top: 246px;">
+        <div class="live-pin-dot"><span>1</span></div>
+        <div class="live-pin-bubble">
+          <div class="live-pin-bubble-author">Victor · Step 2</div>
+          Paste your backend URL here. Must be HTTPS and publicly accessible — use ngrok for local development.
+        </div>
+      </div>
+
+      <div class="live-pin" id="livePin2" style="left: 18%; top: 406px;">
+        <div class="live-pin-dot"><span>2</span></div>
+        <div class="live-pin-bubble">
+          <div class="live-pin-bubble-author">Victor · Step 2</div>
+          For CI/CD pipelines, "Just the push event" is enough. Select "Let me select" only if you need PR or release events too.
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const toggleBtn   = document.getElementById('toggleAnnotate')
+  const annotateBar = document.getElementById('annotateBar')
+  const cancelBtn   = document.getElementById('cancelAnnotate')
+  const overlay     = document.getElementById('annotationOverlay')
+  const popup       = document.getElementById('commentPopup')
+  const cancelComment = document.getElementById('cancelComment')
+  const saveComment   = document.getElementById('saveComment')
+  const pageContent   = document.getElementById('pageContent')
+
+  let annotating = false
+  let pendingX = 0, pendingY = 0
+  let pinCounter = 3
+
+  function startAnnotating() {
+    annotating = true
+    annotateBar.style.display = 'flex'
+    overlay.classList.add('active')
+    toggleBtn.style.background = '#c7d2fe'
+  }
+
+  function stopAnnotating() {
+    annotating = false
+    annotateBar.style.display = 'none'
+    overlay.classList.remove('active')
+    popup.classList.remove('visible')
+    toggleBtn.style.background = ''
+  }
+
+  toggleBtn.addEventListener('click', () => {
+    annotating ? stopAnnotating() : startAnnotating()
+  })
+
+  cancelBtn.addEventListener('click', stopAnnotating)
+  cancelComment.addEventListener('click', () => {
+    popup.classList.remove('visible')
+  })
+
+  overlay.addEventListener('click', (e) => {
+    const rect = pageContent.getBoundingClientRect()
+    pendingX = e.clientX - rect.left
+    pendingY = e.clientY - rect.top
+
+    popup.style.left = (pendingX + 16) + 'px'
+    popup.style.top  = (pendingY - 20) + 'px'
+    popup.classList.add('visible')
+    document.getElementById('commentText').value = ''
+    document.getElementById('commentText').focus()
+  })
+
+  saveComment.addEventListener('click', () => {
+    const text = document.getElementById('commentText').value.trim()
+    if (!text) return
+
+    // Add live pin to page
+    const pin = document.createElement('div')
+    pin.className = 'live-pin'
+    pin.style.left = pendingX + 'px'
+    pin.style.top  = pendingY + 'px'
+    pin.innerHTML = `
+      <div class="live-pin-dot"><span>${pinCounter}</span></div>
+      <div class="live-pin-bubble">
+        <div class="live-pin-bubble-author">You · Step 2</div>
+        ${text}
+      </div>`
+    pageContent.appendChild(pin)
+
+    // Add pin to doc screenshot
+    const annotated = document.getElementById('annotated')
+    const docPin = document.createElement('div')
+    docPin.className = 'pin'
+    docPin.style.left = '60%'
+    docPin.style.top  = '50%'
+    docPin.innerHTML = `
+      <div class="pin-dot"><span>${pinCounter}</span></div>
+      <div class="pin-bubble">
+        <div class="pin-bubble-author">You</div>
+        ${text}
+      </div>`
+    annotated.appendChild(docPin)
+
+    pinCounter++
+    popup.classList.remove('visible')
+    stopAnnotating()
+  })
+</script>
+</body>
+</html>
