@@ -28,6 +28,7 @@ import {
   RefreshCw,
 } from 'lucide-react'
 import { cn } from '@/shared/utils'
+import { BG_PRESETS } from './bgPresets'
 
 const TOOLS = [
   { id: 'select', icon: MousePointer2, label: 'Select', key: 'v' },
@@ -40,72 +41,6 @@ const TOOLS = [
 ]
 
 const COLORS = ['#ef4444', '#f97316', '#eab308', '#22c55e', '#3b82f6', '#ffffff']
-
-const BG_PRESETS = [
-  {
-    id: 'white',
-    name: 'White',
-    dir: [0, 0, 0, 1],
-    stops: [0, '#f1f5f9', 1, '#e2e8f0'],
-    css: 'linear-gradient(180deg,#f1f5f9,#e2e8f0)',
-  },
-  {
-    id: 'dark',
-    name: 'Dark',
-    dir: [0, 0, 0, 1],
-    stops: [0, '#18181b', 1, '#27272a'],
-    css: 'linear-gradient(180deg,#18181b,#27272a)',
-  },
-  {
-    id: 'slate',
-    name: 'Slate',
-    dir: [0, 0, 1, 1],
-    stops: [0, '#334155', 1, '#0f172a'],
-    css: 'linear-gradient(135deg,#334155,#0f172a)',
-  },
-  {
-    id: 'purple-pink',
-    name: 'Purple-Pink',
-    dir: [0, 0, 1, 1],
-    stops: [0, '#7c3aed', 1, '#ec4899'],
-    css: 'linear-gradient(135deg,#7c3aed,#ec4899)',
-  },
-  {
-    id: 'blue-purple',
-    name: 'Blue-Purple',
-    dir: [0, 0, 1, 1],
-    stops: [0, '#3b82f6', 1, '#8b5cf6'],
-    css: 'linear-gradient(135deg,#3b82f6,#8b5cf6)',
-  },
-  {
-    id: 'indigo-sky',
-    name: 'Indigo-Sky',
-    dir: [0, 0, 0, 1],
-    stops: [0, '#4f46e5', 1, '#0ea5e9'],
-    css: 'linear-gradient(180deg,#4f46e5,#0ea5e9)',
-  },
-  {
-    id: 'green-teal',
-    name: 'Green-Teal',
-    dir: [0, 0, 1, 1],
-    stops: [0, '#22c55e', 1, '#14b8a6'],
-    css: 'linear-gradient(135deg,#22c55e,#14b8a6)',
-  },
-  {
-    id: 'orange-red',
-    name: 'Orange-Red',
-    dir: [0, 0, 1, 1],
-    stops: [0, '#f97316', 1, '#ef4444'],
-    css: 'linear-gradient(135deg,#f97316,#ef4444)',
-  },
-  {
-    id: 'rose-orange',
-    name: 'Rose-Orange',
-    dir: [0, 0, 0, 1],
-    stops: [0, '#f43f5e', 1, '#f97316'],
-    css: 'linear-gradient(180deg,#f43f5e,#f97316)',
-  },
-]
 
 const PADDING_PRESETS = [
   { label: 'None', frac: 0 },

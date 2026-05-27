@@ -4,16 +4,13 @@ import StarterKit from '@tiptap/starter-kit'
 import TaskList from '@tiptap/extension-task-list'
 import TaskItem from '@tiptap/extension-task-item'
 import Image from '@tiptap/extension-image'
-import { StepBlock } from './StepBlock'
-
 export function DocReadOnlyEditor({ html, editable = false, onChange }) {
   const editor = useEditor({
     extensions: [
       StarterKit,
       TaskList,
       TaskItem.configure({ nested: true }),
-      Image.configure({ inline: false, allowBase64: true }),
-      StepBlock,
+      Image.configure({ inline: true, allowBase64: true }),
     ],
     content: html || '',
     editable,

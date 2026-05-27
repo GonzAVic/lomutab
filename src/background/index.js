@@ -54,6 +54,7 @@ function getActiveTab(cb) {
 
 // ── Auto-doc state ─────────────────────────────────────────────────────────
 let _autoDocTabId = null
+let _autoDocSettings = {}
 
 function _dataURLtoBlob(dataURL) {
   const [header, b64] = dataURL.split(',')
@@ -64,15 +65,100 @@ function _dataURLtoBlob(dataURL) {
   return new Blob([bytes], { type: mime })
 }
 
-async function drawAutoDocCallout(dataURL, viewX, viewY, dpr, stepNum) {
-  const bitmap = await createImageBitmap(_dataURLtoBlob(dataURL))
-  const canvas = new OffscreenCanvas(bitmap.width, bitmap.height)
-  const ctx = canvas.getContext('2d')
-  ctx.drawImage(bitmap, 0, 0)
-  bitmap.close()
+async function drawAutoDocCallout(dataURL, viewX, viewY, dpr, stepNum, settings = {}) {
+  const { padFrac = 0, bgGradient = null, showFrame = false, frameDark = true } = settings
 
-  const cx = Math.round(viewX * dpr)
-  const cy = Math.round(viewY * dpr)
+  const bitmap = await createImageBitmap(_dataURLtoBlob(dataURL))
+  const imgW = bitmap.width
+  const imgH = bitmap.height
+
+  const padNat = padFrac > 0 ? Math.round(imgW * padFrac) : 0
+  const frameH = showFrame ? Math.round(imgW * 0.05) : 0
+  const canvasW = imgW + 2 * padNat
+  const canvasH = imgH + 2 * padNat + frameH
+
+  const canvas = new OffscreenCanvas(canvasW, canvasH)
+  const ctx = canvas.getContext('2d')
+
+  // Background gradient
+  if (bgGradient && padNat > 0) {
+    const { dir, stops } = bgGradient
+    const grad = ctx.createLinearGradient(
+      dir[0] * canvasW, dir[1] * canvasH,
+      dir[2] * canvasW, dir[3] * canvasH
+    )
+    for (let i = 0; i < stops.length; i += 2) {
+      grad.addColorStop(stops[i], stops[i + 1])
+    }
+    ctx.fillStyle = grad
+    ctx.fillRect(0, 0, canvasW, canvasH)
+  }
+
+  // Browser frame bar
+  if (showFrame) {
+    const bg = frameDark ? '#1e1e1e' : '#e8e8e8'
+    const urlBg = frameDark ? '#3a3a3a' : '#ffffff'
+    const frameR = Math.round(frameH * 0.22)
+    const dotR = Math.round(frameH * 0.18)
+    const dotSpacing = dotR * 2 + Math.round(frameH * 0.18)
+    const dotX1 = padNat + Math.round(frameH * 0.55)
+    const dotY = padNat + Math.round(frameH / 2)
+    const urlH = Math.round(frameH * 0.5)
+    const urlW = Math.round(imgW * 0.36)
+    const urlX = padNat + Math.round((imgW - urlW) / 2)
+    const urlY = padNat + Math.round((frameH - urlH) / 2)
+
+    // Frame background with rounded top corners
+    ctx.beginPath()
+    ctx.roundRect(padNat, padNat, imgW, frameH + frameR, [frameR, frameR, 0, 0])
+    ctx.fillStyle = bg
+    ctx.fill()
+    // Square bottom of frame (covering rounded corners)
+    ctx.fillRect(padNat, padNat + frameH, imgW, frameR)
+
+    // Traffic light dots
+    const dotColors = ['#ff5f57', '#ffbd2e', '#28c840']
+    dotColors.forEach((c, i) => {
+      ctx.beginPath()
+      ctx.arc(dotX1 + i * dotSpacing, dotY, dotR, 0, Math.PI * 2)
+      ctx.fillStyle = c
+      ctx.fill()
+    })
+
+    // URL bar
+    ctx.beginPath()
+    ctx.roundRect(urlX, urlY, urlW, urlH, Math.round(urlH / 2))
+    ctx.fillStyle = urlBg
+    ctx.fill()
+  }
+
+  // Screenshot with shadow and rounded corners
+  const imgX = padNat
+  const imgY = padNat + frameH
+  const cornerR = padNat > 0 || showFrame ? 12 : 0
+  const shadowBlur = padNat > 0 || showFrame ? Math.round(Math.max(padNat, frameH) * 0.5) : 0
+
+  if (shadowBlur > 0) {
+    ctx.save()
+    ctx.shadowColor = 'rgba(0,0,0,0.28)'
+    ctx.shadowBlur = shadowBlur
+    ctx.shadowOffsetY = Math.round(Math.max(padNat, frameH) * 0.08)
+  }
+
+  if (cornerR > 0) {
+    ctx.save()
+    ctx.beginPath()
+    ctx.roundRect(imgX, imgY, imgW, imgH, cornerR)
+    ctx.clip()
+  }
+  ctx.drawImage(bitmap, imgX, imgY)
+  bitmap.close()
+  if (cornerR > 0) ctx.restore()
+  if (shadowBlur > 0) ctx.restore()
+
+  // Callout circle — offset by padding and frame
+  const cx = Math.round(viewX * dpr) + padNat
+  const cy = Math.round(viewY * dpr) + padNat + frameH
   const r = Math.round(16 * dpr)
 
   ctx.beginPath()
@@ -221,6 +307,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         sendResponse({ ok: false, error: 'Cannot auto-doc this page.' }); return
       }
       _autoDocTabId = tab.id
+      _autoDocSettings = message.screenshotSettings ?? {}
       try {
         await chrome.scripting.executeScript({
           target: { tabId: tab.id },
@@ -305,7 +392,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
             else resolve(d)
           })
         })
-        const annotated = await drawAutoDocCallout(rawURL, viewX, viewY, dpr, stepNum)
+        const annotated = await drawAutoDocCallout(rawURL, viewX, viewY, dpr, stepNum, _autoDocSettings)
         await chrome.storage.session.set({
           lomu_autodoc_event: { ts: Date.now(), stepNum, dataURL: annotated, elementText, domain, elementMeta },
         })

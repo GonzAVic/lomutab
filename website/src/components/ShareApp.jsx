@@ -347,6 +347,45 @@ function NoteView({ data, cta, isLocal, localId, onCopy, extensionId }) {
   )
 }
 
+// ── Badge button ──────────────────────────────────────────────────────────────
+
+function BadgeButton({ docName }) {
+  const [copied, setCopied] = useState(false)
+
+  function shieldsLabel(name) {
+    return encodeURIComponent(
+      (name || 'docs').replace(/-/g, '--').replace(/_/g, '__').replace(/\s+/g, '_').slice(0, 40)
+    )
+  }
+
+  function copy() {
+    const url = window.location.href
+    const label = shieldsLabel(docName)
+    const badgeImg = `https://img.shields.io/badge/docs-${label}-6366f1?style=flat-square`
+    const md = `[![${docName || 'Docs'} on LomuTab](${badgeImg})](${url})`
+    navigator.clipboard.writeText(md).then(() => {
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    })
+  }
+
+  return (
+    <button className="badge-btn" onClick={copy}>
+      {copied ? (
+        <>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          Copied!
+        </>
+      ) : (
+        <>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+          Copy README badge
+        </>
+      )}
+    </button>
+  )
+}
+
 // ── Doc view ──────────────────────────────────────────────────────────────────
 
 function DocView({ data, cta, isLocal, localId, onCopy, extensionId }) {
@@ -367,7 +406,10 @@ function DocView({ data, cta, isLocal, localId, onCopy, extensionId }) {
           <h1 className="collection-title">{data.name || 'Document'}</h1>
           {isLocal
             ? <LocalIndicator saved={saved} />
-            : <CopyBanner extensionId={extensionId} onCopy={(mode, opts) => onCopy(mode, 'doc', data, opts)} />
+            : <>
+                <CopyBanner extensionId={extensionId} onCopy={(mode, opts) => onCopy(mode, 'doc', data, opts)} />
+                <BadgeButton docName={data.name} />
+              </>
           }
           <div style={{ marginTop: 24 }}>
             <DocReadOnlyEditor

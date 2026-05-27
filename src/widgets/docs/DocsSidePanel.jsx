@@ -21,9 +21,14 @@ import { uploadDocShare, updateDocShare, deleteDocShare, getShareInfo } from './
 import ProGate from '@/shared/ProGate'
 import { usePro } from '@/shared/ProContext'
 import { PLANS } from '@/shared/plans'
-import { StepBlock } from './StepBlock'
+import { BG_PRESETS } from '../screenshot/bgPresets'
 
 const ScreenshotEditor = lazy(() => import('../screenshot/ScreenshotEditor'))
+
+const SCREENSHOT_SETTINGS_KEY = 'lomu_screenshot_settings'
+function loadScreenshotSettings() {
+  try { return JSON.parse(localStorage.getItem(SCREENSHOT_SETTINGS_KEY) || '{}') } catch { return {} }
+}
 
 function ToolbarButton({ onClick, active, children, title }) {
   return (
@@ -108,8 +113,30 @@ export default function DocsSidePanel() {
   const editorScrollRef = useRef(null)
 
   useEffect(() => {
-    if (!activeId && docs.length > 0) setActiveId(docs[0].id)
-  }, [docs, activeId])
+    if (docs.length === 0) return
+    chrome.storage.session.get(['lomu_open_doc'], (data) => {
+      const pending = data.lomu_open_doc
+      if (pending && docs.find((d) => d.id === pending)) {
+        setActiveId(pending)
+        chrome.storage.session.remove(['lomu_open_doc'])
+      } else if (!activeId) {
+        setActiveId(docs[0].id)
+      }
+    })
+  }, [docs])
+
+  // When panel is already open and user clicks a doc from the new tab widget
+  useEffect(() => {
+    function onChanged(changes, area) {
+      if (area !== 'session' || !changes.lomu_open_doc) return
+      const docId = changes.lomu_open_doc.newValue
+      if (!docId) return
+      setActiveId(docId)
+      chrome.storage.session.remove(['lomu_open_doc'])
+    }
+    chrome.storage.onChanged.addListener(onChanged)
+    return () => chrome.storage.onChanged.removeListener(onChanged)
+  }, [])
 
   useEffect(() => {
     if (!activeId) { setShareInfo(null); return }
@@ -167,8 +194,7 @@ export default function DocsSidePanel() {
       CharacterCount,
       TaskList,
       TaskItem.configure({ nested: true }),
-      Image.configure({ inline: false, allowBase64: true }),
-      StepBlock,
+      Image.configure({ inline: true, allowBase64: true }),
     ],
     editorProps: {
       attributes: {
@@ -204,11 +230,7 @@ export default function DocsSidePanel() {
         : ev.elementText
           ? `Clicked '${ev.elementText}' on ${ev.domain}`
           : `Step ${ev.stepNum + 1} on ${ev.domain}`
-      editor.chain().insertContent({
-        type: 'stepBlock',
-        attrs: { src: ev.dataURL },
-        content: [{ type: 'text', text: desc }],
-      }).run()
+      insertStepNode(editor, desc, ev.dataURL || null)
       setAutoDocStepCount(ev.stepNum + 1)
       if (isProRef.current) triggerAIDescribe(ev.dataURL, ev.elementMeta)
       setTimeout(() => {
@@ -270,18 +292,54 @@ export default function DocsSidePanel() {
     })
   }
 
+  function countSteps(doc) {
+    let n = 0
+    doc.descendants((node, _pos, parent) => {
+      if (node.type.name === 'listItem' && parent?.type.name === 'orderedList') n++
+    })
+    return n
+  }
+
+  function insertStepNode(editorInstance, text, src) {
+    editorInstance.chain().command(({ state, dispatch }) => {
+      const { doc, schema, tr } = state
+
+      // Build paragraph: text [+ hardBreak + inline image] — all in one <p>
+      // so the image stays inside the <li> without breaking the orderedList structure
+      const inlineNodes = [schema.text(text)]
+      if (src) {
+        inlineNodes.push(schema.nodes.hardBreak.create())
+        inlineNodes.push(schema.nodes.image.create({ src }))
+      }
+      const paragraph = schema.nodes.paragraph.create(null, inlineNodes)
+      const listItem = schema.nodes.listItem.create(null, [paragraph])
+
+      // Find the last orderedList at the top level (ignore images/paragraphs after it)
+      let lastOlOffset = -1
+      let lastOlSize = 0
+      doc.forEach((node, offset) => {
+        if (node.type.name === 'orderedList') {
+          lastOlOffset = offset
+          lastOlSize = node.nodeSize
+        }
+      })
+
+      if (lastOlOffset !== -1) {
+        dispatch(tr.insert(lastOlOffset + lastOlSize - 1, listItem))
+      } else {
+        dispatch(tr.insert(doc.content.size, schema.nodes.orderedList.create(null, [listItem])))
+      }
+      return true
+    }).run()
+  }
+
   function handleCaptureAnnotate() {
     if (capturing) return
     setCapturing(true)
     chrome.runtime.sendMessage({ type: 'LOMU_CAPTURE_TAB' }, (res) => {
       setCapturing(false)
       if (res?.dataURL) {
-        let stepCount = 0
-        if (editor) {
-          editor.state.doc.descendants((node) => {
-            if (node.type.name === 'stepBlock') stepCount++
-          })
-        }
+        const stepCount = editor ? countSteps(editor.state.doc) : 0
         setAnnotateState({ dataURL: res.dataURL, docName: activeDoc?.name ?? '', stepNum: stepCount + 1 })
       }
     })
@@ -289,18 +347,26 @@ export default function DocsSidePanel() {
 
   function triggerAIDescribe(src, elementMeta) {
     if (!isProRef.current || !editor) return
-    let lastStepPos = null
-    editor.state.doc.descendants((node, pos) => {
-      if (node.type.name === 'stepBlock') lastStepPos = pos
+    // Capture positions now — editor state may change before the response arrives.
+    // Only replace the text portion (before hardBreak/image) inside the paragraph.
+    let from = null, to = null
+    editor.state.doc.descendants((node, pos, parent) => {
+      if (node.type.name === 'listItem' && parent?.type.name === 'orderedList') {
+        const para = node.firstChild
+        if (para?.type.name === 'paragraph') {
+          from = pos + 2 // first content position inside the paragraph
+          let textSize = 0
+          para.content.forEach((inline) => {
+            if (inline.type.name === 'text') textSize += inline.nodeSize
+          })
+          to = from + textSize
+        }
+      }
     })
-    if (lastStepPos === null) return
+    if (from === null) return
     chrome.runtime.sendMessage({ type: 'LOMU_AI_DESCRIBE', dataURL: src, elementMeta }, (res) => {
       if (!res?.ok || !res.description) return
       const { state, dispatch } = editor.view
-      const node = state.doc.nodeAt(lastStepPos)
-      if (!node || node.type.name !== 'stepBlock') return
-      const from = lastStepPos + 1
-      const to = from + node.content.size
       dispatch(state.tr.replaceWith(from, to, state.schema.text(res.description)))
     })
   }
@@ -308,48 +374,16 @@ export default function DocsSidePanel() {
   async function handleInsertAnnotated(dataURL) {
     if (!editor || !dataURL) return
     const src = await compressImage(dataURL)
-    editor.chain().focus().insertContent({
-      type: 'stepBlock',
-      attrs: { src },
-      content: [{ type: 'text', text: isPro ? 'Describing…' : 'Add description here' }],
-    }).run()
+    insertStepNode(editor, isPro ? 'Describing…' : 'Add description here', src)
     setAnnotateState(null)
     if (isPro) triggerAIDescribe(src)
-  }
-
-  function convertStepsForExport(html) {
-    const parser = new DOMParser()
-    const doc = parser.parseFromString(html, 'text/html')
-    let stepNum = 0
-    doc.querySelectorAll('[data-type="step-block"]').forEach((step) => {
-      stepNum++
-      const img = step.querySelector('.step-img')
-      const content = step.querySelector('.step-content')
-      const descHTML = content ? content.innerHTML.trim() : ''
-
-      const ol = doc.createElement('ol')
-      ol.setAttribute('start', stepNum)
-      const li = doc.createElement('li')
-      li.innerHTML = descHTML + (img ? `<br><img src="${img.getAttribute('src')}" style="max-width:100%;border-radius:6px;margin-top:8px;display:block;">` : '')
-      ol.appendChild(li)
-      step.replaceWith(ol)
-    })
-    return doc.body.innerHTML
   }
 
   function handleOpenExportView() {
     if (!editor || !activeDoc) return
     const td = new TurndownService({ headingStyle: 'atx', bulletListMarker: '-' })
-    td.addRule('stepBlock', {
-      filter: (node) => node.getAttribute('data-type') === 'step-block',
-      replacement: (content, node) => {
-        const img = node.querySelector('.step-img')
-        const imgMd = img ? `\n![step](${img.getAttribute('src')})\n` : ''
-        return `\n${imgMd}\n${content.trim()}\n`
-      },
-    })
     const markdown = td.turndown(editor.getHTML())
-    const htmlBody = convertStepsForExport(editor.getHTML())
+    const htmlBody = editor.getHTML()
     const title = activeDoc.name
     const slug = title.replace(/[^a-z0-9]/gi, '-').toLowerCase()
 
@@ -415,9 +449,16 @@ export default function DocsSidePanel() {
 
   function handleAutoDocStart() {
     if (!editor || autoDocActive) return
-    let startNum = 0
-    editor.state.doc.descendants((node) => { if (node.type.name === 'stepBlock') startNum++ })
-    chrome.runtime.sendMessage({ type: 'LOMU_AUTODOC_START', startNum }, (res) => {
+    const startNum = countSteps(editor.state.doc)
+    const { padFrac = 0, bgId = null, showFrame = false, frameDark = true } = loadScreenshotSettings()
+    const preset = bgId ? BG_PRESETS.find((p) => p.id === bgId) ?? null : null
+    const screenshotSettings = {
+      padFrac,
+      bgGradient: preset ? { dir: preset.dir, stops: preset.stops } : null,
+      showFrame,
+      frameDark,
+    }
+    chrome.runtime.sendMessage({ type: 'LOMU_AUTODOC_START', startNum, screenshotSettings }, (res) => {
       if (res?.ok) {
         setAutoDocActive(true)
         setAutoDocStepCount(startNum)
@@ -433,11 +474,7 @@ export default function DocsSidePanel() {
 
   function insertEmptyStep() {
     if (!editor) return
-    editor.chain().focus().insertContent({
-      type: 'stepBlock',
-      attrs: { src: null },
-      content: [{ type: 'text', text: 'Describe this step' }],
-    }).run()
+    insertStepNode(editor, 'Describe this step', null)
   }
 
   const charCount = editor?.storage.characterCount.characters() ?? 0
@@ -569,7 +606,7 @@ export default function DocsSidePanel() {
               <ScanLine className={cn('h-3.5 w-3.5', capturing && !annotateState && 'animate-pulse')} />
             </ToolbarButton>
             {/* Phase 2: Insert empty Step Block */}
-            <ToolbarButton onClick={insertEmptyStep} active={editor?.isActive('stepBlock')} title="Insert Step Block">
+            <ToolbarButton onClick={insertEmptyStep} active={editor?.isActive('orderedList')} title="Insert Step Block">
               <span className="text-[10px] font-bold leading-none">S</span>
             </ToolbarButton>
             <div className="mx-1 h-4 w-px bg-border" />

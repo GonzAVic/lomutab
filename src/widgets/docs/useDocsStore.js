@@ -100,6 +100,33 @@ export function useDocsStore() {
   return { docs, createDoc, renameDoc, deleteDoc, updatePreview }
 }
 
+// Converts legacy stepBlock nodes to orderedList+listItem so old docs still open correctly.
+function migrateStepBlocks(json) {
+  if (!json || typeof json !== 'object' || json.type !== 'doc') return json
+  function process(nodes) {
+    if (!Array.isArray(nodes)) return nodes
+    const out = []
+    let i = 0
+    while (i < nodes.length) {
+      if (nodes[i].type === 'stepBlock') {
+        const items = []
+        while (i < nodes.length && nodes[i].type === 'stepBlock') {
+          const n = nodes[i++]
+          const liContent = [{ type: 'paragraph', content: n.content ?? [] }]
+          if (n.attrs?.src) liContent.push({ type: 'image', attrs: { src: n.attrs.src } })
+          items.push({ type: 'listItem', content: liContent })
+        }
+        out.push({ type: 'orderedList', content: items })
+      } else {
+        out.push({ ...nodes[i], content: process(nodes[i].content) })
+        i++
+      }
+    }
+    return out
+  }
+  return { ...json, content: process(json.content) }
+}
+
 export function useDocContent(docId, editor) {
   const myWriteIds = useRef(new Set())
   const saveTimer = useRef(null)
@@ -110,7 +137,11 @@ export function useDocContent(docId, editor) {
     if (!editor || !docId) return
     storage.getLocal([docContentKey(docId)]).then((data) => {
       const saved = data[docContentKey(docId)]
-      editor.commands.setContent(saved?.content ?? saved ?? '', false)
+      const raw = saved?.content ?? saved ?? ''
+      editor.commands.setContent(
+        raw && typeof raw === 'object' ? migrateStepBlocks(raw) : raw,
+        false
+      )
     })
   }, [editor, docId])
 
@@ -126,8 +157,11 @@ export function useDocContent(docId, editor) {
         myWriteIds.current.delete(newVal._wid)
         return
       }
-      // false = don't emit onUpdate — prevents the cross-tab save feedback loop
-      editor.commands.setContent(newVal.content ?? newVal, false)
+      const raw = newVal.content ?? newVal
+      editor.commands.setContent(
+        raw && typeof raw === 'object' ? migrateStepBlocks(raw) : raw,
+        false
+      )
     }
 
     if (typeof chrome !== 'undefined' && chrome.storage?.onChanged) {

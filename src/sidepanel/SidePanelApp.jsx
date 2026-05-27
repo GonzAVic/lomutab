@@ -71,11 +71,6 @@ export default function SidePanelApp() {
   return (
     <TooltipProvider>
       <div className="flex h-screen flex-col bg-background text-foreground">
-        {/* Header */}
-        <div className="flex items-center justify-between border-b px-4 py-3 shrink-0">
-          <span className="text-sm font-semibold text-primary">LomuTab</span>
-        </div>
-
         {/* Tool selector */}
         <div className="flex items-center gap-1 border-b px-3 py-2 shrink-0">
           {SIDE_PANEL_WIDGETS.map((w) => {

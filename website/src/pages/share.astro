@@ -192,6 +192,29 @@ const ogDesc  = meta.desc
   }
   :global(.copy-banner-install:hover) { opacity: 0.75; }
 
+  /* README badge button */
+  :global(.badge-btn) {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 24px;
+    padding: 6px 12px;
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-family: inherit;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
+  }
+  :global(.badge-btn:hover) {
+    border-color: var(--text-muted);
+    color: var(--text-dark);
+    background: white;
+  }
+
   /* Local indicator */
   :global(.local-indicator) {
     display: inline-flex;
